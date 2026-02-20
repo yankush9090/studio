@@ -15,19 +15,19 @@ import {
 import { appointments, employees, inventory, patients, beds } from '@/lib/data';
 
 const patientAdmissionsData = [
-    { name: 'Jan', total: Math.floor(Math.random() * 200) + 50 },
-    { name: 'Feb', total: Math.floor(Math.random() * 200) + 50 },
-    { name: 'Mar', total: Math.floor(Math.random() * 200) + 50 },
-    { name: 'Apr', total: Math.floor(Math.random() * 200) + 50 },
-    { name: 'May', total: Math.floor(Math.random() * 200) + 50 },
-    { name: 'Jun', total: Math.floor(Math.random() * 200) + 50 },
-    { name: 'Jul', total: Math.floor(Math.random() * 200) + 50 },
+    { name: 'Jan', total: 186 },
+    { name: 'Feb', total: 205 },
+    { name: 'Mar', total: 237 },
+    { name: 'Apr', total: 173 },
+    { name: 'May', total: 209 },
+    { name: 'Jun', total: 214 },
+    { name: 'Jul', total: 250 },
 ];
 
 export default function DashboardPage() {
   const lowStockItems = inventory.filter(item => item.stock < item.reorderLevel);
   const occupiedBeds = beds.filter(bed => bed.status === 'Occupied').length;
-  const bedOccupancyPercentage = Math.round((occupiedBeds / beds.length) * 100);
+  const bedOccupancyPercentage = beds.length > 0 ? Math.round((occupiedBeds / beds.length) * 100) : 0;
   const activeEmployees = employees.filter(emp => emp.status === 'Active').length;
 
   return (

@@ -27,17 +27,32 @@ export const patients: Patient[] = [
 
 export const beds: Bed[] = Array.from({ length: 20 }, (_, i) => {
     const ward = i < 5 ? 'ICU' : i < 10 ? 'Maternity' : i < 15 ? 'Pediatric' : 'General';
-    const status = Math.random() > 0.6 ? 'Occupied' : Math.random() > 0.2 ? 'Available' : 'Cleaning';
+    let status: Bed['status'];
+    switch (i % 4) {
+        case 0:
+            status = 'Occupied';
+            break;
+        case 1:
+            status = 'Available';
+            break;
+        case 2:
+            status = 'Cleaning';
+            break;
+        default:
+            status = 'Available';
+            break;
+    }
+    const patientIds = ['PAT001', 'PAT002', 'PAT003', 'PAT004'];
     return {
         id: `B${ward.charAt(0)}${(i + 1).toString().padStart(2, '0')}`,
         ward,
         status,
-        patientId: status === 'Occupied' ? `PAT${(Math.floor(Math.random() * 4) + 1).toString().padStart(3, '0')}` : undefined,
+        patientId: status === 'Occupied' ? patientIds[i % patientIds.length] : undefined,
     }
 });
 
 export const appointments: Appointment[] = [
     { id: 'APP001', patientName: 'Mary Williams', doctorName: 'Dr. Evelyn Reed', date: '2024-08-05 10:00 AM', reason: 'Follow-up consultation' },
     { id: 'APP002', patientName: 'John Doe', doctorName: 'Dr. Kenji Tanaka', date: '2024-08-05 11:30 AM', reason: 'Annual Check-up' },
-    { id: 'APP003', patientName: 'Jane Smith', doctorName: 'Dr. Evelyn Reed', date: '2024-08-06 02:00 PM', reason: 'Post-operative care' },
+    { id: 'APP003', name: 'Jane Smith', doctorName: 'Dr. Evelyn Reed', date: '2024-08-06 02:00 PM', reason: 'Post-operative care' },
 ];
