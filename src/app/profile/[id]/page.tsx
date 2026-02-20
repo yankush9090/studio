@@ -1,20 +1,14 @@
-'use client';
-
-import { Suspense } from 'react';
-import { notFound, useSearchParams } from 'next/navigation';
 import { AppLayout } from '@/components/layout/app-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { employees } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Mail, Briefcase, CalendarCheck, Activity } from 'lucide-react';
+import { notFound } from 'next/navigation';
 
-function ProfilePageContent() {
-  const searchParams = useSearchParams();
-  const employeeId = searchParams.get('id');
-  const employee = employees.find(e => e.id === employeeId);
+export default function ProfilePage({ params }: { params: { id: string } }) {
+  const employee = employees.find(e => e.id === params.id);
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
 
   if (!employee) {
@@ -22,7 +16,7 @@ function ProfilePageContent() {
   }
 
   return (
-    <>
+    <AppLayout>
       <div className="flex flex-col items-center gap-4 sm:flex-row">
         <Avatar className="h-24 w-24 border-4 border-card">
           {userAvatar && <AvatarImage src={userAvatar.imageUrl} data-ai-hint={userAvatar.imageHint} alt={employee.name} />}
@@ -77,69 +71,6 @@ function ProfilePageContent() {
           </CardContent>
         </Card>
       </div>
-    </>
-  );
-}
-
-function ProfilePageSkeleton() {
-    return (
-        <>
-            <div className="flex flex-col items-center gap-4 sm:flex-row">
-                <Skeleton className="h-24 w-24 rounded-full" />
-                <div>
-                    <Skeleton className="h-9 w-48" />
-                    <Skeleton className="mt-2 h-6 w-24" />
-                </div>
-            </div>
-            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                <Card>
-                    <CardHeader>
-                        <Skeleton className="h-7 w-1/2" />
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center gap-3">
-                            <Skeleton className="h-4 w-4" />
-                            <Skeleton className="h-5 flex-1" />
-                        </div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <Skeleton className="h-7 w-1/2" />
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center gap-3">
-                            <Skeleton className="h-4 w-4" />
-                            <Skeleton className="h-5 flex-1" />
-                        </div>
-                        <div className="flex items-center gap-3">
-                             <Skeleton className="h-4 w-4" />
-                            <Skeleton className="h-6 w-20" />
-                        </div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <Skeleton className="h-7 w-1/2" />
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center gap-3">
-                            <Skeleton className="h-4 w-4" />
-                            <Skeleton className="h-5 flex-1" />
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-        </>
-    );
-}
-
-export default function ProfilePage() {
-  return (
-    <AppLayout>
-      <Suspense fallback={<ProfilePageSkeleton />}>
-        <ProfilePageContent />
-      </Suspense>
     </AppLayout>
   );
 }

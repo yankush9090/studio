@@ -30,9 +30,14 @@ export function SidebarNav() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const role = searchParams.get('role') as EmployeeRole | null;
+  const id = searchParams.get('id');
   const queryString = searchParams.toString();
 
   const createHref = (baseHref: string) => {
+    if (baseHref === '/profile' && id) {
+      const roleParam = role ? `?role=${role}` : '';
+      return `/profile/${id}${roleParam}`;
+    }
     return queryString ? `${baseHref}?${queryString}` : baseHref;
   }
   

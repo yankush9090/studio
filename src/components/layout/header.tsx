@@ -22,11 +22,15 @@ export function Header() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
+  const role = searchParams.get('role');
   const currentUser = employees.find(emp => emp.id === id);
   const queryString = searchParams.toString();
 
-
   const createHref = (baseHref: string) => {
+    if (baseHref === '/profile' && id) {
+      const roleParam = role ? `?role=${role}` : '';
+      return `/profile/${id}${roleParam}`;
+    }
     return queryString ? `${baseHref}?${queryString}` : baseHref;
   }
 
