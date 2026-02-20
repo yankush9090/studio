@@ -1,8 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
-import { useAppSearchParams } from '@/lib/search-params';
+import { notFound, useSearchParams } from 'next/navigation';
 import { AppLayout } from '@/components/layout/app-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +12,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Mail, Briefcase, CalendarCheck, Activity } from 'lucide-react';
 
 function ProfilePageContent() {
-  const searchParams = useAppSearchParams();
+  const searchParams = useSearchParams();
   const employeeId = searchParams.get('id');
   const employee = employees.find(e => e.id === employeeId);
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');

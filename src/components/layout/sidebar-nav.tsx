@@ -11,8 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useAppSearchParams } from '@/lib/search-params';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import type { EmployeeRole } from '@/lib/types';
 
@@ -29,7 +28,7 @@ const allNavItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const searchParams = useAppSearchParams();
+  const searchParams = useSearchParams();
   const role = searchParams.get('role') as EmployeeRole | null;
   const queryString = searchParams.toString();
 

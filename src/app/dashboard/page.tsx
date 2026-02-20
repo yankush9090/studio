@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
-import { useAppSearchParams } from '@/lib/search-params';
+import { useSearchParams } from 'next/navigation';
 import { AppLayout } from '@/components/layout/app-layout';
 import type { EmployeeRole } from '@/lib/types';
 import { AdminDashboard } from '@/components/dashboards/admin-dashboard';
@@ -11,7 +11,7 @@ import { PharmacistDashboard } from '@/components/dashboards/pharmacist-dashboar
 import { Skeleton } from '@/components/ui/skeleton';
 
 function DashboardView() {
-  const searchParams = useAppSearchParams();
+  const searchParams = useSearchParams();
   const role = searchParams.get('role') as EmployeeRole | null;
 
   const renderDashboard = () => {

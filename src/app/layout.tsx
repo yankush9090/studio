@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import { SearchParamsProvider } from '@/lib/search-params';
+import { Suspense } from 'react';
 
 export const metadata: Metadata = {
   title: 'MediTrack Pro',
@@ -24,10 +24,10 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased" suppressHydrationWarning>
-        <SearchParamsProvider>
+        <Suspense>
           {children}
-          <Toaster />
-        </SearchParamsProvider>
+        </Suspense>
+        <Toaster />
       </body>
     </html>
   );

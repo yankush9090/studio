@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useAppSearchParams } from '@/lib/search-params';
+import { useSearchParams } from 'next/navigation';
 import { Stethoscope } from 'lucide-react';
 import { SidebarNav } from './sidebar-nav';
 
 export function DesktopSidebar() {
-  const searchParams = useAppSearchParams();
+  const searchParams = useSearchParams();
   const queryString = searchParams.toString();
 
   const createHref = (baseHref: string) => {
