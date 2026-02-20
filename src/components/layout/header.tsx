@@ -21,20 +21,12 @@ import { employees } from '@/lib/data';
 export function Header() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
   const searchParams = useSearchParams();
-  const role = searchParams.get('role');
   const id = searchParams.get('id');
   const currentUser = employees.find(emp => emp.id === id);
+  const queryString = searchParams.toString();
 
 
   const createHref = (baseHref: string) => {
-    const params = new URLSearchParams();
-    if (role) {
-      params.set('role', role);
-    }
-    if (id) {
-      params.set('id', id);
-    }
-    const queryString = params.toString();
     return queryString ? `${baseHref}?${queryString}` : baseHref;
   }
 
