@@ -12,21 +12,22 @@ import {
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import type { EmployeeRole } from '@/lib/types';
 
-const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/employees', icon: Users, label: 'Employees' },
-  { href: '/inventory', icon: Package, label: 'Inventory' },
-  { href: '/patients', icon: ClipboardList, label: 'Patients' },
-  { href: '/beds', icon: BedDouble, label: 'Beds' },
-  { href: '/orders', icon: Pill, label: 'Orders' },
-  { href: '/smart-order', icon: Bot, label: 'Smart Order' },
+const allNavItems = [
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', roles: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
+  { href: '/employees', icon: Users, label: 'Employees', roles: ['Admin', 'Receptionist'] as EmployeeRole[] },
+  { href: '/inventory', icon: Package, label: 'Inventory', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
+  { href: '/patients', icon: ClipboardList, label: 'Patients', roles: ['Admin', 'Doctor', 'Nurse', 'Receptionist'] as EmployeeRole[] },
+  { href: '/beds', icon: BedDouble, label: 'Beds', roles: ['Admin', 'Doctor', 'Nurse', 'Receptionist'] as EmployeeRole[] },
+  { href: '/orders', icon: Pill, label: 'Orders', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
+  { href: '/smart-order', icon: Bot, label: 'Smart Order', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
 ];
 
 export function SidebarNav() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const role = searchParams.get('role');
+  const role = searchParams.get('role') as EmployeeRole | null;
 
   const createHref = (baseHref: string) => {
     const params = new URLSearchParams();
@@ -36,6 +37,9 @@ export function SidebarNav() {
     const queryString = params.toString();
     return queryString ? `${baseHref}?${queryString}` : baseHref;
   }
+  
+  const currentRole = role || 'Admin'; // Default to Admin if role not set
+  const navItems = allNavItems.filter(item => item.roles.includes(currentRole));
 
   return (
     <nav className="grid items-start gap-1 p-2 text-sm font-medium lg:p-4">
