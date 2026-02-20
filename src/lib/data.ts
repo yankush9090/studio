@@ -1,12 +1,12 @@
 import type { Employee, InventoryItem, Patient, Bed, Appointment } from './types';
 
 export const employees: Employee[] = [
-  { id: 'EMP001', name: 'Dr. Evelyn Reed', email: 'e.reed@meditrack.pro', role: 'Doctor', status: 'Active', lastLogin: '2024-07-29 08:15 AM' },
-  { id: 'EMP002', name: 'Markus Vance', email: 'm.vance@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:55 AM' },
-  { id: 'EMP003', name: 'Aria Chen', email: 'a.chen@meditrack.pro', role: 'Admin', status: 'Active', lastLogin: '2024-07-29 09:02 AM' },
-  { id: 'EMP004', name: 'Leo Martinez', email: 'l.martinez@meditrack.pro', role: 'Pharmacist', status: 'Active', lastLogin: '2024-07-29 08:30 AM' },
-  { id: 'EMP005', name: 'Dr. Kenji Tanaka', email: 'k.tanaka@meditrack.pro', role: 'Doctor', status: 'On Leave', lastLogin: '2024-07-25 05:00 PM' },
-  { id: 'EMP006', name: 'Sofia Rossi', email: 's.rossi@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:48 AM' },
+  { id: 'EMP001', name: 'Dr. Evelyn Reed', email: 'e.reed@meditrack.pro', role: 'Doctor', status: 'Active', lastLogin: '2024-07-29 08:15 AM', password: 'password123' },
+  { id: 'EMP002', name: 'Markus Vance', email: 'm.vance@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:55 AM', password: 'password123' },
+  { id: 'EMP003', name: 'Aria Chen', email: 'a.chen@meditrack.pro', role: 'Admin', status: 'Active', lastLogin: '2024-07-29 09:02 AM', password: 'password123' },
+  { id: 'EMP004', name: 'Leo Martinez', email: 'l.martinez@meditrack.pro', role: 'Pharmacist', status: 'Active', lastLogin: '2024-07-29 08:30 AM', password: 'password123' },
+  { id: 'EMP005', name: 'Dr. Kenji Tanaka', email: 'k.tanaka@meditrack.pro', role: 'Doctor', status: 'On Leave', lastLogin: '2024-07-25 05:00 PM', password: 'password123' },
+  { id: 'EMP006', name: 'Sofia Rossi', email: 's.rossi@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:48 AM', password: 'password123' },
 ];
 
 export const inventory: InventoryItem[] = [
@@ -54,5 +54,5 @@ export const beds: Bed[] = Array.from({ length: 20 }, (_, i) => {
 export const appointments: Appointment[] = [
     { id: 'APP001', patientName: 'Mary Williams', doctorName: 'Dr. Evelyn Reed', date: '2024-08-05 10:00 AM', reason: 'Follow-up consultation' },
     { id: 'APP002', patientName: 'John Doe', doctorName: 'Dr. Kenji Tanaka', date: '2024-08-05 11:30 AM', reason: 'Annual Check-up' },
-    { id: 'APP003', name: 'Jane Smith', doctorName: 'Dr. Evelyn Reed', date: '2024-08-06 02:00 PM', reason: 'Post-operative care' },
+    { id: 'APP003', patientName: 'Jane Smith', doctorName: 'Dr. Evelyn Reed', date: '2024-08-06 02:00 PM', reason: 'Post-operative care' },
 ];

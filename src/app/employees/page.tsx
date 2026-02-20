@@ -1,12 +1,37 @@
+'use client';
+
+import { useState } from 'react';
 import { AppLayout } from '@/components/layout/app-layout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { employees } from '@/lib/data';
+import { employees as initialEmployees } from '@/lib/data';
+import type { Employee, EmployeeRole } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
+import { AddEmployeeForm } from '@/components/employees/add-employee-form';
+
+// For this prototype, we'll assume the logged-in user is an Admin.
+// In a real app, this would come from an authentication context.
+// You can change this to 'Receptionist' to test the other role.
+const CURRENT_USER_ROLE: EmployeeRole = 'Admin';
 
 export default function EmployeesPage() {
+  const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const handleAddEmployee = (newEmployeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {
+    const newEmployee: Employee = {
+      ...newEmployeeData,
+      id: `EMP${(employees.length + 1).toString().padStart(3, '0')}`,
+      status: 'Active',
+      lastLogin: new Date().toLocaleDateString(),
+    };
+    setEmployees(prev => [...prev, newEmployee]);
+    setIsDialogOpen(false);
+  };
+
   return (
     <AppLayout>
       <div className="flex items-center justify-between">
@@ -14,9 +39,22 @@ export default function EmployeesPage() {
           <h1 className="text-2xl font-bold tracking-tight">Employee Management</h1>
           <p className="text-muted-foreground">Manage employee profiles, roles, and permissions.</p>
         </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add Employee
-        </Button>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" /> Add Employee
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Add New Employee</DialogTitle>
+            </DialogHeader>
+            <AddEmployeeForm
+              currentUserRole={CURRENT_USER_ROLE}
+              onAddEmployee={handleAddEmployee}
+            />
+          </DialogContent>
+        </Dialog>
       </div>
 
       <Card className="mt-6">

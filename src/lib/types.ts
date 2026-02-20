@@ -1,10 +1,13 @@
+export type EmployeeRole = 'Admin' | 'Doctor' | 'Nurse' | 'Pharmacist' | 'Receptionist';
+
 export type Employee = {
   id: string;
   name: string;
   email: string;
-  role: 'Doctor' | 'Nurse' | 'Admin' | 'Pharmacist';
+  role: EmployeeRole;
   status: 'Active' | 'On Leave';
   lastLogin: string;
+  password?: string;
 };
 
 export type InventoryItem = {
