@@ -40,13 +40,6 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-card/80 px-4 backdrop-blur-sm md:px-6">
-      <div className="hidden md:block">
-        <Link href={createHref("/dashboard")} className="flex items-center gap-2 font-semibold">
-          <Stethoscope className="h-6 w-6" />
-          <span>MediTrack Pro</span>
-        </Link>
-      </div>
-
       <Sheet>
         <SheetTrigger asChild>
           <Button variant="outline" size="icon" className="shrink-0 md:hidden">
