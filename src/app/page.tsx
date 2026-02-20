@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Stethoscope, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { employees } from '@/lib/data';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,17 +23,21 @@ export default function LoginPage() {
 
     // Simulate API call
     setTimeout(() => {
-      if (email && password) {
+      const employee = employees.find(
+        (emp) => emp.email === email && emp.password === password
+      );
+
+      if (employee) {
         toast({
           title: 'Login Successful',
-          description: 'Welcome back!',
+          description: `Welcome back, ${employee.name}!`,
         });
-        router.push('/dashboard');
+        router.push(`/dashboard?role=${employee.role}`);
       } else {
         toast({
           variant: 'destructive',
           title: 'Login Failed',
-          description: 'Please enter both email and password.',
+          description: 'Invalid email or password.',
         });
         setIsLoading(false);
       }
@@ -56,7 +61,7 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="doctor@meditrack.pro"
+                placeholder="e.g., a.chen@meditrack.pro"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -68,7 +73,7 @@ export default function LoginPage() {
               <Input
                 id="password"
                 type="password"
-                placeholder="••••••••"
+                placeholder="password123"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required

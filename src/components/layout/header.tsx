@@ -1,3 +1,5 @@
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,16 +13,28 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Stethoscope } from 'lucide-react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { SidebarNav } from './sidebar-nav';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export function Header() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
+  const searchParams = useSearchParams();
+  const role = searchParams.get('role');
+
+  const createHref = (baseHref: string) => {
+    const params = new URLSearchParams();
+    if (role) {
+      params.set('role', role);
+    }
+    const queryString = params.toString();
+    return queryString ? `${baseHref}?${queryString}` : baseHref;
+  }
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-card/80 px-4 backdrop-blur-sm md:px-6">
       <div className="hidden md:block">
-        <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
+        <Link href={createHref("/dashboard")} className="flex items-center gap-2 font-semibold">
           <Stethoscope className="h-6 w-6" />
           <span>MediTrack Pro</span>
         </Link>
@@ -36,7 +50,7 @@ export function Header() {
         <SheetContent side="left" className="p-0 bg-sidebar text-sidebar-foreground">
           <div className="flex h-full flex-col">
             <div className="flex h-16 items-center border-b border-sidebar-border px-4">
-              <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-sidebar-foreground">
+              <Link href={createHref("/dashboard")} className="flex items-center gap-2 font-semibold text-sidebar-foreground">
                 <Stethoscope className="h-6 w-6" />
                 <span>MediTrack Pro</span>
               </Link>

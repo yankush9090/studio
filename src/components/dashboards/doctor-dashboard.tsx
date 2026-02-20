@@ -1,0 +1,86 @@
+'use client';
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
+import { ArrowUpRight, UserPlus, CalendarCheck, Stethoscope } from 'lucide-react';
+import Link from 'next/link';
+import { appointments, patients } from '@/lib/data';
+import { Button } from '@/components/ui/button';
+
+// Assuming a logged-in doctor, you'd get this from auth context
+const CURRENT_DOCTOR_NAME = 'Dr. Emily Carter'; 
+
+export function DoctorDashboard() {
+  const doctorAppointments = appointments.filter(a => a.doctorName === CURRENT_DOCTOR_NAME);
+  const todaysAppointments = doctorAppointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString());
+  const uniquePatientIds = new Set(doctorAppointments.map(a => a.patientName)); // Simplified for prototype
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-3xl font-bold tracking-tight">Doctor's Dashboard</h1>
+      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">My Patients</CardTitle>
+            <UserPlus className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{uniquePatientIds.size}</div>
+            <p className="text-xs text-muted-foreground">Total unique patients assigned.</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Today's Appointments</CardTitle>
+            <CalendarCheck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{todaysAppointments.length}</div>
+            <p className="text-xs text-muted-foreground">Appointments for today.</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Appointments</CardTitle>
+            <Stethoscope className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{doctorAppointments.length}</div>
+            <p className="text-xs text-muted-foreground">Total appointments scheduled.</p>
+          </CardContent>
+        </Card>
+      </div>
+      <div className="grid gap-4 md:gap-8">
+        <Card>
+          <CardHeader className="flex flex-row items-center">
+            <div className="grid gap-2">
+              <CardTitle>My Upcoming Appointments</CardTitle>
+              <CardDescription>Your scheduled appointments.</CardDescription>
+            </div>
+            <Button asChild size="sm" className="ml-auto gap-1">
+              <Link href="/patients"> 
+                View All
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableBody>
+                {doctorAppointments.slice(0, 5).map((appointment) => (
+                  <TableRow key={appointment.id}>
+                    <TableCell>
+                      <div className="font-medium">{appointment.patientName}</div>
+                       <div className="hidden text-sm text-muted-foreground md:inline">{appointment.reason}</div>
+                    </TableCell>
+                    <TableCell className="text-right">{appointment.date}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -10,7 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -25,13 +25,24 @@ const navItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const role = searchParams.get('role');
+
+  const createHref = (baseHref: string) => {
+    const params = new URLSearchParams();
+    if (role) {
+      params.set('role', role);
+    }
+    const queryString = params.toString();
+    return queryString ? `${baseHref}?${queryString}` : baseHref;
+  }
 
   return (
     <nav className="grid items-start gap-1 p-2 text-sm font-medium lg:p-4">
       {navItems.map((item) => (
         <Link
           key={item.href}
-          href={item.href}
+          href={createHref(item.href)}
           className={cn(
             'flex items-center gap-3 rounded-lg px-3 py-2 text-sidebar-foreground/80 transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
             {

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { AppLayout } from '@/components/layout/app-layout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,13 +12,14 @@ import { employees as initialEmployees } from '@/lib/data';
 import type { Employee, EmployeeRole } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
 import { AddEmployeeForm } from '@/components/employees/add-employee-form';
+import { Skeleton } from '@/components/ui/skeleton';
 
-// For this prototype, we'll assume the logged-in user is an Admin.
-// In a real app, this would come from an authentication context.
-// You can change this to 'Receptionist' to test the other role.
-const CURRENT_USER_ROLE: EmployeeRole = 'Admin';
 
-export default function EmployeesPage() {
+function EmployeesPageContent() {
+  const searchParams = useSearchParams();
+  // Default to 'Admin' for prototype robustness if role is not present
+  const currentUserRole = (searchParams.get('role') as EmployeeRole) || 'Admin';
+
   const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -33,7 +35,7 @@ export default function EmployeesPage() {
   };
 
   return (
-    <AppLayout>
+    <>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Employee Management</h1>
@@ -50,7 +52,7 @@ export default function EmployeesPage() {
               <DialogTitle>Add New Employee</DialogTitle>
             </DialogHeader>
             <AddEmployeeForm
-              currentUserRole={CURRENT_USER_ROLE}
+              currentUserRole={currentUserRole}
               onAddEmployee={handleAddEmployee}
             />
           </DialogContent>
@@ -92,6 +94,35 @@ export default function EmployeesPage() {
           </Table>
         </CardContent>
       </Card>
+    </>
+  );
+}
+
+function EmployeesPageSkeleton() {
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <div>
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="mt-2 h-5 w-96" />
+        </div>
+        <Skeleton className="h-10 w-32" />
+      </div>
+      <Card className="mt-6">
+        <CardContent className="pt-6">
+          <Skeleton className="h-96 w-full" />
+        </CardContent>
+      </Card>
+    </>
+  );
+}
+
+export default function EmployeesPage() {
+  return (
+    <AppLayout>
+      <Suspense fallback={<EmployeesPageSkeleton />}>
+        <EmployeesPageContent />
+      </Suspense>
     </AppLayout>
   );
 }
