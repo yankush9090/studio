@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Package,
   Pill,
+  User,
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -16,6 +17,7 @@ import type { EmployeeRole } from '@/lib/types';
 
 const allNavItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', roles: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
+  { href: '/profile', icon: User, label: 'Profile', roles: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
   { href: '/employees', icon: Users, label: 'Employees', roles: ['Admin', 'Receptionist'] as EmployeeRole[] },
   { href: '/inventory', icon: Package, label: 'Inventory', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
   { href: '/patients', icon: ClipboardList, label: 'Patients', roles: ['Admin', 'Doctor', 'Nurse', 'Receptionist'] as EmployeeRole[] },
@@ -28,11 +30,15 @@ export function SidebarNav() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const role = searchParams.get('role') as EmployeeRole | null;
+  const id = searchParams.get('id');
 
   const createHref = (baseHref: string) => {
     const params = new URLSearchParams();
     if (role) {
       params.set('role', role);
+    }
+    if (id) {
+      params.set('id', id);
     }
     const queryString = params.toString();
     return queryString ? `${baseHref}?${queryString}` : baseHref;

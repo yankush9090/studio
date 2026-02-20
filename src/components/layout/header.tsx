@@ -16,16 +16,23 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { SidebarNav } from './sidebar-nav';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { employees } from '@/lib/data';
 
 export function Header() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
   const searchParams = useSearchParams();
   const role = searchParams.get('role');
+  const id = searchParams.get('id');
+  const currentUser = employees.find(emp => emp.id === id);
+
 
   const createHref = (baseHref: string) => {
     const params = new URLSearchParams();
     if (role) {
       params.set('role', role);
+    }
+    if (id) {
+      params.set('id', id);
     }
     const queryString = params.toString();
     return queryString ? `${baseHref}?${queryString}` : baseHref;
@@ -68,14 +75,17 @@ export function Header() {
             <Button variant="secondary" size="icon" className="rounded-full">
               <Avatar>
                 {userAvatar && <AvatarImage src={userAvatar.imageUrl} data-ai-hint={userAvatar.imageHint} alt="User Avatar" />}
-                <AvatarFallback>AD</AvatarFallback>
+                <AvatarFallback>{currentUser ? currentUser.name.split(' ').map(n => n[0]).join('') : 'U'}</AvatarFallback>
               </Avatar>
               <span className="sr-only">Toggle user menu</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Dr. Aria Doe</DropdownMenuLabel>
+            <DropdownMenuLabel>{currentUser ? currentUser.name : 'User Profile'}</DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <Link href={createHref('/profile')}>
+              <DropdownMenuItem>Profile</DropdownMenuItem>
+            </Link>
             <DropdownMenuItem>Settings</DropdownMenuItem>
             <DropdownMenuItem>Support</DropdownMenuItem>
             <DropdownMenuSeparator />

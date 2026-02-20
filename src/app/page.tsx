@@ -32,7 +32,7 @@ export default function LoginPage() {
           title: 'Login Successful',
           description: `Welcome back, ${employee.name}!`,
         });
-        router.push(`/dashboard?role=${employee.role}`);
+        router.push(`/dashboard?role=${employee.role}&id=${employee.id}`);
       } else {
         toast({
           variant: 'destructive',
