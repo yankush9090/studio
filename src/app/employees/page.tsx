@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useAppSearchParams } from '@/lib/search-params';
 import { AppLayout } from '@/components/layout/app-layout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 
 function EmployeesPageContent() {
-  const searchParams = useSearchParams();
+  const searchParams = useAppSearchParams();
   // Default to 'Admin' for prototype robustness if role is not present
   const currentUserRole = (searchParams.get('role') as EmployeeRole) || 'Admin';
 

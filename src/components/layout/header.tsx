@@ -13,14 +13,14 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Stethoscope } from 'lucide-react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useAppSearchParams } from '@/lib/search-params';
 import { SidebarNav } from './sidebar-nav';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { employees } from '@/lib/data';
 
 export function Header() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
-  const searchParams = useSearchParams();
+  const searchParams = useAppSearchParams();
   const id = searchParams.get('id');
   const currentUser = employees.find(emp => emp.id === id);
   const queryString = searchParams.toString();
