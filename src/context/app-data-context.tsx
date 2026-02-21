@@ -88,6 +88,15 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   // The data is considered loaded only when all hooks have loaded their data from localStorage.
   const isDataLoaded = inventoryLoaded && ordersLoaded && billsLoaded && patientsLoaded && notificationsLoaded && employeesLoaded && bedsLoaded && appointmentsLoaded;
 
+  // Self-healing mechanism for employee data.
+  // If local storage is corrupted or empty, it resets to the initial default data.
+  useEffect(() => {
+    if (employeesLoaded && (!employees || employees.length === 0)) {
+      setEmployees(initialEmployees);
+    }
+  }, [employeesLoaded, employees, setEmployees]);
+
+
   // Effect to synchronize bed status with patient data on load and on any patient change.
   // This acts as a self-healing mechanism to prevent data inconsistencies.
   useEffect(() => {
