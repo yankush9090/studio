@@ -13,79 +13,61 @@ type AppDataContextType = {
   addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
   deleteInventoryItem: (itemId: string) => void;
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
+  isDataLoaded: boolean;
 };
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
-  const [inventory, setInventory] = useState<InventoryItem[]>(() => {
-    if (typeof window === 'undefined') {
-      return initialInventory;
-    }
-    try {
-      const storedInventory = window.localStorage.getItem('inventory');
-      return storedInventory ? JSON.parse(storedInventory) : initialInventory;
-    } catch (error) {
-      console.error('Error reading inventory from localStorage', error);
-      return initialInventory;
-    }
-  });
-
-  const [orders, setOrders] = useState<Order[]>(() => {
-    if (typeof window === 'undefined') {
-      return [];
-    }
-    try {
-      const storedOrders = window.localStorage.getItem('orders');
-      return storedOrders ? JSON.parse(storedOrders) : [];
-    } catch (error) {
-      console.error('Error reading orders from localStorage', error);
-      return [];
-    }
-  });
-  
-  const [bills, setBills] = useState<Bill[]>(() => {
-    if (typeof window === 'undefined') {
-      return [];
-    }
-    try {
-      const storedBills = window.localStorage.getItem('bills');
-      return storedBills ? JSON.parse(storedBills) : [];
-    } catch (error) {
-      console.error('Error reading bills from localStorage', error);
-      return [];
-    }
-  });
+  const [inventory, setInventory] = useState<InventoryItem[]>(initialInventory);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [bills, setBills] = useState<Bill[]>([]);
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    try {
+      const storedInventory = window.localStorage.getItem('inventory');
+      setInventory(storedInventory ? JSON.parse(storedInventory) : initialInventory);
+      const storedOrders = window.localStorage.getItem('orders');
+      setOrders(storedOrders ? JSON.parse(storedOrders) : []);
+      const storedBills = window.localStorage.getItem('bills');
+      setBills(storedBills ? JSON.parse(storedBills) : []);
+    } catch (error) {
+      console.error('Error reading from localStorage', error);
+    } finally {
+      setIsDataLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isDataLoaded) {
       try {
         window.localStorage.setItem('inventory', JSON.stringify(inventory));
       } catch (error) {
         console.error('Error saving inventory to localStorage', error);
       }
     }
-  }, [inventory]);
+  }, [inventory, isDataLoaded]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (isDataLoaded) {
       try {
         window.localStorage.setItem('orders', JSON.stringify(orders));
       } catch (error) {
         console.error('Error saving orders to localStorage', error);
       }
     }
-  }, [orders]);
+  }, [orders, isDataLoaded]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (isDataLoaded) {
       try {
         window.localStorage.setItem('bills', JSON.stringify(bills));
       } catch (error) {
         console.error('Error saving bills to localStorage', error);
       }
     }
-  }, [bills]);
+  }, [bills, isDataLoaded]);
 
 
   const addInventoryItem = (item: Omit<InventoryItem, 'id'>) => {
@@ -174,7 +156,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, addInventoryItem, updateInventoryItem, addOrder, deleteInventoryItem, addBill }}
+      value={{ inventory, orders, bills, addInventoryItem, updateInventoryItem, addOrder, deleteInventoryItem, addBill, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>

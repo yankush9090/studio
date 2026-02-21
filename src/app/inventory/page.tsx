@@ -24,9 +24,10 @@ import { AddItemForm } from '@/components/inventory/add-item-form';
 import { EditItemForm } from '@/components/inventory/update-stock-form';
 import { useAppData } from '@/context/app-data-context';
 import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function InventoryPage() {
-  const { inventory, deleteInventoryItem } = useAppData();
+  const { inventory, deleteInventoryItem, isDataLoaded } = useAppData();
   const { toast } = useToast();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState<Record<string, boolean>>({});
@@ -87,7 +88,18 @@ export default function InventoryPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {inventory.map((item) => {
+              {!isDataLoaded ? (
+                [...Array(5)].map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="h-5 w-40" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                    <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+                    <TableCell className="text-right"><Skeleton className="h-9 w-24" /></TableCell>
+                  </TableRow>
+                ))
+              ) : (
+              inventory.map((item) => {
                 const status = getStockStatus(item.stock, item.reorderLevel);
                 return (
                   <TableRow key={item.id}>
@@ -141,7 +153,7 @@ export default function InventoryPage() {
                     </TableCell>
                   </TableRow>
                 )
-              })}
+              }))}
             </TableBody>
           </Table>
         </CardContent>
