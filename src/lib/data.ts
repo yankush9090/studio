@@ -1,12 +1,12 @@
 import type { Employee, InventoryItem, Patient, Bed, Appointment } from './types';
 
 export const employees: Employee[] = [
-  { id: 'EMP001', name: 'Dr. Evelyn Reed', email: 'e.reed@meditrack.pro', role: 'Doctor', status: 'Active', lastLogin: '2024-07-29 08:15 AM', password: 'password123' },
-  { id: 'EMP002', name: 'Markus Vance', email: 'm.vance@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:55 AM', password: 'password123' },
-  { id: 'EMP003', name: 'Aria Chen', email: 'a.chen@meditrack.pro', role: 'Admin', status: 'Active', lastLogin: '2024-07-29 09:02 AM', password: 'password123' },
-  { id: 'EMP004', name: 'Leo Martinez', email: 'l.martinez@meditrack.pro', role: 'Pharmacist', status: 'Active', lastLogin: '2024-07-29 08:30 AM', password: 'password123' },
-  { id: 'EMP005', name: 'Dr. Kenji Tanaka', email: 'k.tanaka@meditrack.pro', role: 'Doctor', status: 'On Leave', lastLogin: '2024-07-25 05:00 PM', password: 'password123' },
-  { id: 'EMP006', name: 'Sofia Rossi', email: 's.rossi@meditrack.pro', role: 'Receptionist', status: 'Active', lastLogin: '2024-07-29 07:48 AM', password: 'password123' },
+  { id: 'EMP001', name: 'Dr. Evelyn Reed', email: 'e.reed@meditrack.pro', role: 'Doctor', status: 'Active', lastLogin: '2024-07-29 08:15 AM', password: 'password123', phone: '987-654-3210', address: '123 Health St, Mumbai', department: 'Cardiology', dateOfJoining: '2020-01-15' },
+  { id: 'EMP002', name: 'Markus Vance', email: 'm.vance@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:55 AM', password: 'password123', phone: '987-654-3211', address: '456 Care Ave, Mumbai', department: 'General Ward', dateOfJoining: '2021-06-01' },
+  { id: 'EMP003', name: 'Aria Chen', email: 'a.chen@meditrack.pro', role: 'Admin', status: 'Active', lastLogin: '2024-07-29 09:02 AM', password: 'password123', phone: '987-654-3212', address: '789 Admin Rd, Mumbai', department: 'Administration', dateOfJoining: '2019-03-10' },
+  { id: 'EMP004', name: 'Leo Martinez', email: 'l.martinez@meditrack.pro', role: 'Pharmacist', status: 'Active', lastLogin: '2024-07-29 08:30 AM', password: 'password123', phone: '987-654-3213', address: '101 Pharma Ln, Mumbai', department: 'Pharmacy', dateOfJoining: '2022-09-20' },
+  { id: 'EMP005', name: 'Dr. Kenji Tanaka', email: 'k.tanaka@meditrack.pro', role: 'Doctor', status: 'On Leave', lastLogin: '2024-07-25 05:00 PM', password: 'password123', phone: '987-654-3214', address: '212 Wellness Ct, Mumbai', department: 'Orthopedics', dateOfJoining: '2018-11-05' },
+  { id: 'EMP006', name: 'Sofia Rossi', email: 's.rossi@meditrack.pro', role: 'Receptionist', status: 'Active', lastLogin: '2024-07-29 07:48 AM', password: 'password123', phone: '987-654-3215', address: '313 Welcome Dr, Mumbai', department: 'Front Desk', dateOfJoining: '2023-02-18' },
 ];
 
 export const inventory: InventoryItem[] = [
@@ -20,7 +20,7 @@ export const inventory: InventoryItem[] = [
 
 export const patients: Patient[] = [
   {
-    id: 'PAT240715A',
+    id: 'PAT240730A1',
     fullName: 'John Doe',
     name: 'John Doe',
     age: 45,
@@ -44,7 +44,7 @@ export const patients: Patient[] = [
     },
   },
   {
-    id: 'PAT240722B',
+    id: 'PAT240730B2',
     fullName: 'Jane Smith',
     name: 'Jane Smith',
     age: 32,
@@ -68,7 +68,7 @@ export const patients: Patient[] = [
     },
   },
   {
-    id: 'PAT240728C',
+    id: 'PAT240730C3',
     fullName: 'Mary Williams',
     name: 'Mary Williams',
     age: 28,
@@ -88,7 +88,6 @@ export const patients: Patient[] = [
       doctorName: 'Dr. Evelyn Reed',
       reasonForVisit: 'General check-up',
       consultationFee: 500,
-      paymentMode: 'UPI'
     }
   },
 ];
@@ -110,7 +109,7 @@ export const beds: Bed[] = Array.from({ length: 20 }, (_, i) => {
             status = 'Available';
             break;
     }
-    const patientIds = ['PAT240715A', 'PAT240722B'];
+    const patientIds = ['PAT240730A1', 'PAT240730B2'];
     return {
         id: `B${ward.charAt(0)}${(i + 1).toString().padStart(2, '0')}`,
         ward,
