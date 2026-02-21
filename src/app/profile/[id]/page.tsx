@@ -4,16 +4,18 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { employees } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Mail, Briefcase, CalendarCheck, Activity, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ShieldCheck, CalendarOff, Hourglass, Plus, Banknote, IndianRupee } from 'lucide-react';
 import { notFound, useParams } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AddOvertimeForm } from '@/components/overtime/add-overtime-form';
 import { Employee } from '@/lib/types';
+import { useAppData } from '@/context/app-data-context';
+import { Skeleton } from '@/components/ui/skeleton';
+
 
 function DetailItem({ label, value, children }: { label: string; value?: string | number | null; children?: React.ReactNode }) {
     if (!value && !children) return null;
@@ -38,12 +40,49 @@ function IconDetailItem({ icon: Icon, label, value }: { icon: React.ElementType,
   )
 }
 
+function ProfilePageSkeleton() {
+    return (
+        <AppLayout>
+            <div className="flex flex-col items-center gap-4 sm:flex-row">
+                <Skeleton className="h-24 w-24 rounded-full" />
+                <div>
+                    <Skeleton className="h-9 w-48" />
+                    <Skeleton className="mt-2 h-5 w-64" />
+                </div>
+            </div>
+            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <Card className="lg:col-span-1"><CardHeader><Skeleton className="h-6 w-3/5" /></CardHeader><CardContent className="space-y-4"><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-4/5" /></CardContent></Card>
+                <Card className="lg:col-span-1"><CardHeader><Skeleton className="h-6 w-3/5" /></CardHeader><CardContent className="space-y-4"><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-4/5" /></CardContent></Card>
+                <Card className="lg:col-span-1"><CardHeader><Skeleton className="h-6 w-3/5" /></CardHeader><CardContent className="space-y-4"><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-4/5" /></CardContent></Card>
+                <Card className="lg:col-span-3"><CardHeader><Skeleton className="h-6 w-2/5" /></CardHeader><CardContent><Skeleton className="h-24 w-full" /></CardContent></Card>
+            </div>
+        </AppLayout>
+    )
+}
+
 export default function ProfilePage() {
   const params = useParams<{ id: string }>();
-  const initialEmployee = employees.find(e => e.id === params.id);
-  const [employee, setEmployee] = useState<Employee | undefined>(initialEmployee);
+  const { employees, isDataLoaded } = useAppData();
+  
+  const [employee, setEmployee] = useState<Employee | undefined>(() => employees.find(e => e.id === params.id));
+  
+  useEffect(() => {
+    const employeeFromContext = employees.find(e => e.id === params.id);
+    if (employeeFromContext) {
+      // Update state when context changes, but preserve local overtime if it exists
+      setEmployee(prev => ({
+        ...employeeFromContext,
+        overtimeHours: (prev && prev.id === employeeFromContext.id) ? prev.overtimeHours : employeeFromContext.overtimeHours,
+      }));
+    }
+  }, [employees, params.id]);
+
   const [isAddOvertimeOpen, setIsAddOvertimeOpen] = useState(false);
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
+
+  if (!isDataLoaded) {
+      return <ProfilePageSkeleton />;
+  }
 
   if (!employee) {
     notFound();

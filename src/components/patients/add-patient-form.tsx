@@ -12,7 +12,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import type { Patient } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { employees } from '@/lib/data';
 import { Textarea } from '../ui/textarea';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -80,7 +79,7 @@ const FormSchema = z.object({
 type AddPatientFormValues = z.infer<typeof FormSchema>;
 
 export function AddPatientForm() {
-  const { addPatient } = useAppData();
+  const { addPatient, employees } = useAppData();
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();

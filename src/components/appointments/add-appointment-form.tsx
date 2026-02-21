@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Appointment } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 import { Combobox } from '@/components/ui/combobox';
-import { employees } from '@/lib/data';
+import { useAppData } from '@/context/app-data-context';
 
 const FormSchema = z.object({
   patientName: z.string().min(2, { message: 'Patient name must be at least 2 characters.' }),
@@ -28,6 +28,7 @@ interface AddAppointmentFormProps {
 
 export function AddAppointmentForm({ onAddAppointment }: AddAppointmentFormProps) {
   const { toast } = useToast();
+  const { employees } = useAppData();
   const form = useForm<AddAppointmentFormValues>({
     resolver: zodResolver(FormSchema),
     defaultValues: {

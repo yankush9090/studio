@@ -17,7 +17,6 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { SidebarNav } from './sidebar-nav';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { employees } from '@/lib/data';
 import { useAppData } from '@/context/app-data-context';
 import { formatDistanceToNow } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
@@ -29,9 +28,9 @@ export function Header() {
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
   const role = searchParams.get('role') as EmployeeRole | null;
+  const { employees, notifications, markAllNotificationsAsRead } = useAppData();
   const currentUser = employees.find(emp => emp.id === id);
   const queryString = searchParams.toString();
-  const { notifications, markAllNotificationsAsRead } = useAppData();
 
   const userNotifications = notifications.filter(n => {
     if (!n.roles || n.roles.length === 0) return true; // Broadcast to all

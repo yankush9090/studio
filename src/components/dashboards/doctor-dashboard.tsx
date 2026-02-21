@@ -6,13 +6,15 @@ import { ArrowUpRight, UserPlus, CalendarCheck, Stethoscope } from 'lucide-react
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAppData } from '@/context/app-data-context';
-
-// Assuming a logged-in doctor, you'd get this from auth context
-const CURRENT_DOCTOR_NAME = 'Dr. Priya Sharma'; 
+import { useSearchParams } from 'next/navigation';
 
 export function DoctorDashboard() {
-  const { appointments } = useAppData();
-  const doctorAppointments = appointments.filter(a => a.doctorName === CURRENT_DOCTOR_NAME);
+  const { appointments, employees } = useAppData();
+  const searchParams = useSearchParams();
+  const currentDoctorId = searchParams.get('id');
+  const currentDoctor = employees.find(emp => emp.id === currentDoctorId);
+  const doctorAppointments = currentDoctor ? appointments.filter(a => a.doctorName === currentDoctor.name) : [];
+  
   const todaysAppointments = doctorAppointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString());
   const uniquePatientIds = new Set(doctorAppointments.map(a => a.patientName)); // Simplified for prototype
 

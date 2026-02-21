@@ -383,9 +383,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const addEmployee = (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {
     setEmployees(prev => {
+      const maxId = Math.max(0, ...prev.map(e => parseInt(e.id.replace('EMP', '') || '0')));
+      const newId = `EMP${(maxId + 1).toString().padStart(3, '0')}`;
       const newEmployee: Employee = {
         ...employeeData,
-        id: `EMP${(prev.length + 1).toString().padStart(3, '0')}`,
+        id: newId,
         status: 'Active',
         lastLogin: new Date().toLocaleDateString(),
       };
