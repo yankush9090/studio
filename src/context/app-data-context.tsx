@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { createContext, useContext, useState, ReactNode } from 'react';
 import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment } from '@/lib/types';
 import { inventory as initialInventory, patients as initialPatients, employees as initialEmployees, beds as initialBeds, appointments as initialAppointments } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
@@ -82,112 +82,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
   const [beds, setBeds] = useState<Bed[]>(initialBeds);
   const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
-  const [isDataLoaded, setIsDataLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const storedInventory = window.localStorage.getItem('inventory');
-      setInventory(storedInventory ? JSON.parse(storedInventory) : initialInventory);
-      const storedOrders = window.localStorage.getItem('orders');
-      setOrders(storedOrders ? JSON.parse(storedOrders) : []);
-      const storedBills = window.localStorage.getItem('bills');
-      setBills(storedBills ? JSON.parse(storedBills) : []);
-      const storedPatients = window.localStorage.getItem('patients');
-      setPatients(storedPatients ? JSON.parse(storedPatients) : []);
-      const storedNotifications = window.localStorage.getItem('notifications');
-      setNotifications(storedNotifications ? JSON.parse(storedNotifications) : []);
-      const storedEmployees = window.localStorage.getItem('employees');
-      setEmployees(storedEmployees ? JSON.parse(storedEmployees) : initialEmployees);
-      const storedBeds = window.localStorage.getItem('beds');
-      setBeds(storedBeds ? JSON.parse(storedBeds) : initialBeds);
-      const storedAppointments = window.localStorage.getItem('appointments');
-      setAppointments(storedAppointments ? JSON.parse(storedAppointments) : initialAppointments);
-    } catch (error) {
-      console.error('Error reading from localStorage', error);
-    } finally {
-      setIsDataLoaded(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isDataLoaded) {
-      try {
-        window.localStorage.setItem('inventory', JSON.stringify(inventory));
-      } catch (error) {
-        console.error('Error saving inventory to localStorage', error);
-      }
-    }
-  }, [inventory, isDataLoaded]);
-
-  useEffect(() => {
-    if (isDataLoaded) {
-      try {
-        window.localStorage.setItem('orders', JSON.stringify(orders));
-      } catch (error) {
-        console.error('Error saving orders to localStorage', error);
-      }
-    }
-  }, [orders, isDataLoaded]);
-
-  useEffect(() => {
-    if (isDataLoaded) {
-      try {
-        window.localStorage.setItem('bills', JSON.stringify(bills));
-      } catch (error) {
-        console.error('Error saving bills to localStorage', error);
-      }
-    }
-  }, [bills, isDataLoaded]);
-  
-  useEffect(() => {
-    if (isDataLoaded) {
-      try {
-        window.localStorage.setItem('patients', JSON.stringify(patients));
-      } catch (error) {
-        console.error('Error saving patients to localStorage', error);
-      }
-    }
-  }, [patients, isDataLoaded]);
-
-  useEffect(() => {
-    if (isDataLoaded) {
-      try {
-        window.localStorage.setItem('notifications', JSON.stringify(notifications));
-      } catch (error) {
-        console.error('Error saving notifications to localStorage', error);
-      }
-    }
-  }, [notifications, isDataLoaded]);
-
-  useEffect(() => {
-    if (isDataLoaded) {
-      try {
-        window.localStorage.setItem('employees', JSON.stringify(employees));
-      } catch (error) {
-        console.error('Error saving employees to localStorage', error);
-      }
-    }
-  }, [employees, isDataLoaded]);
-
-  useEffect(() => {
-    if (isDataLoaded) {
-      try {
-        window.localStorage.setItem('beds', JSON.stringify(beds));
-      } catch (error) {
-        console.error('Error saving beds to localStorage', error);
-      }
-    }
-  }, [beds, isDataLoaded]);
-
-  useEffect(() => {
-    if (isDataLoaded) {
-      try {
-        window.localStorage.setItem('appointments', JSON.stringify(appointments));
-      } catch (error) {
-        console.error('Error saving appointments to localStorage', error);
-      }
-    }
-  }, [appointments, isDataLoaded]);
+  const isDataLoaded = true;
 
   const addNotification = (notification: Omit<Notification, 'id' | 'date' | 'read'>) => {
     setNotifications(prev => [
@@ -208,7 +103,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const addInventoryItem = (item: Omit<InventoryItem, 'id'>) => {
     setInventory(prev => {
         const maxId = Math.max(0, ...prev.map(i => parseInt(i.id.replace('INV', '')) || 0));
-        const newId = `INV${(maxId + 1).toString().padStart(3, '0')}`;
+        const newId = `INV${(maxId + 1).toString().padStart(4, '0')}`;
         return [
             ...prev,
             {
@@ -256,7 +151,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const addOrder = (order: Omit<Order, 'id' | 'date' | 'status'>) => {
     const newOrder: Order = {
       ...order,
-      id: `O${(orders.length + 1).toString().padStart(3, '0')}`,
+      id: `ORD${(orders.length + 1).toString().padStart(4, '0')}`,
       date: new Date().toISOString(),
       status: 'Pending',
     };
@@ -398,7 +293,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const addAppointment = (appointmentData: Omit<Appointment, 'id'>) => {
     setAppointments(prev => {
       const maxId = Math.max(0, ...prev.map(a => parseInt(a.id.replace('APP', '') || '0')));
-      const newId = `APP${(maxId + 1).toString().padStart(3, '0')}`;
+      const newId = `APP${(maxId + 1).toString().padStart(4, '0')}`;
       const newAppointment: Appointment = { ...appointmentData, id: newId };
       const sortedAppointments = [...prev, newAppointment].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
       return sortedAppointments;
