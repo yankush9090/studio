@@ -203,6 +203,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       status: 'Pending',
     };
     setOrders(prevOrders => [newOrder, ...prevOrders]);
+    addNotification({
+      title: 'New Order Request',
+      description: `A new request for ${newOrder.quantity} ${newOrder.unit} of ${newOrder.itemName} needs approval.`,
+      href: '/dashboard?role=Admin',
+    });
   };
 
   const approveOrderRequest = (orderId: string) => {
