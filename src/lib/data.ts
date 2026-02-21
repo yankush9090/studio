@@ -59,7 +59,7 @@ export const patients: Patient[] = [
     visitType: 'IPD',
     registrationDate: '2024-07-22',
     admissionDate: '2024-07-22',
-    ward: 'Private',
+    ward: 'Private Ward',
     ipdDetails: {
       ward: 'Private',
       bedNumber: 'PVT401',
@@ -95,7 +95,8 @@ export const patients: Patient[] = [
   },
 ];
 
-export const beds: Bed[] = Array.from({ length: 24 }, (_, i) => {
+// Create all 24 beds with a default 'Available' status.
+const allBeds: Bed[] = Array.from({ length: 24 }, (_, i) => {
     let ward: Bed['ward'];
     let floor: number;
     let wardCode: string;
@@ -127,23 +128,40 @@ export const beds: Bed[] = Array.from({ length: 24 }, (_, i) => {
         wardCode = 'PVT';
         bedIndex = i - 18 + 1;
     }
-
-    let status: Bed['status'];
-    switch (i % 4) {
-        case 0: status = 'Occupied'; break;
-        case 1: status = 'Available'; break;
-        case 2: status = 'Cleaning'; break;
-        default: status = 'Available'; break;
-    }
-    const patientIds = ['PAT0001', 'PAT0002'];
     
     return {
-        id: `${wardCode}${floor.toString()}${(bedIndex).toString().padStart(2, '0')}`, // e.g. ICU101, GEN301
+        id: `${wardCode}${floor.toString()}${(bedIndex).toString().padStart(2, '0')}`,
         ward,
         floor,
-        status,
-        patientId: status === 'Occupied' ? patientIds[i % patientIds.length] : undefined,
+        status: 'Available', // Default to Available
+        patientId: undefined,
     }
+});
+
+// Get all admitted patients and map their bed to their ID
+const occupiedBedsMap = new Map<string, string>();
+patients.forEach(patient => {
+    if (patient.visitType === 'IPD' && patient.ipdDetails && patient.ipdDetails.status === 'Admitted') {
+        occupiedBedsMap.set(patient.ipdDetails.bedNumber, patient.id);
+    }
+});
+
+// Update the status of beds based on the patient data
+export const beds: Bed[] = allBeds.map((bed) => {
+    if (occupiedBedsMap.has(bed.id)) {
+        return {
+            ...bed,
+            status: 'Occupied',
+            patientId: occupiedBedsMap.get(bed.id),
+        };
+    }
+    
+    // For realism, let's set a couple of non-occupied beds to 'Cleaning'
+    if (bed.id === 'GEN302' || bed.id === 'PVT403') {
+      return { ...bed, status: 'Cleaning' };
+    }
+
+    return bed; // It's 'Available' by default
 });
 
 export const appointments: Appointment[] = [
