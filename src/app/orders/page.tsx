@@ -13,6 +13,8 @@ import { useState } from 'react';
 import type { Order } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 export default function OrdersPage() {
   const { toast } = useToast();
@@ -41,6 +43,7 @@ export default function OrdersPage() {
         quantity: parseInt(quantity, 10) || 1,
         notes,
         date: new Date().toISOString(),
+        status: 'Pending',
       };
 
       setOrders(prevOrders => [newOrder, ...prevOrders]);
@@ -109,6 +112,7 @@ export default function OrdersPage() {
                         <TableHeader>
                           <TableRow>
                             <TableHead>Item</TableHead>
+                            <TableHead>Status</TableHead>
                             <TableHead className="text-right">Date</TableHead>
                           </TableRow>
                         </TableHeader>
@@ -118,6 +122,11 @@ export default function OrdersPage() {
                               <TableCell>
                                 <div className="font-medium">{order.itemName}</div>
                                 <div className="text-xs text-muted-foreground">Qty: {order.quantity}</div>
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant={order.status === 'Delivered' ? 'default' : 'secondary'} className={cn({'bg-accent text-accent-foreground': order.status === 'Delivered'})}>
+                                    {order.status}
+                                </Badge>
                               </TableCell>
                               <TableCell className="text-right text-xs">
                                 {format(new Date(order.date), "dd MMM yyyy")}

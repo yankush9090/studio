@@ -48,4 +48,5 @@ export type Order = {
   quantity: number;
   notes?: string;
   date: string;
+  status: 'Pending' | 'Delivered';
 };
