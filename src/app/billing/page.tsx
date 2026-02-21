@@ -16,6 +16,7 @@ import { PlusCircle, Trash2, Loader2, Printer } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { format } from 'date-fns';
+import { patients, employees } from '@/lib/data';
 
 // A component to render the final invoice
 function Invoice({ bill }: { bill: Bill | null }) {
@@ -136,6 +137,7 @@ export default function BillingPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [generatedBill, setGeneratedBill] = useState<Bill | null>(null);
 
+    const doctors = employees.filter(emp => emp.role === 'Doctor');
     const selectedItem = inventory.find(i => i.id === selectedItemId);
 
     const handleAddItemToCart = () => {
@@ -239,11 +241,29 @@ export default function BillingPage() {
                         <CardContent className="grid md:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="patientName">Patient Name</Label>
-                                <Input id="patientName" value={patientName} onChange={e => setPatientName(e.target.value)} placeholder="Enter patient's name" />
+                                <Select value={patientName} onValueChange={setPatientName}>
+                                    <SelectTrigger id="patientName">
+                                        <SelectValue placeholder="Select a patient" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {patients.map(patient => (
+                                            <SelectItem key={patient.id} value={patient.name}>{patient.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="doctorName">Doctor's Name</Label>
-                                <Input id="doctorName" value={doctorName} onChange={e => setDoctorName(e.target.value)} placeholder="Enter doctor's name" />
+                                <Select value={doctorName} onValueChange={setDoctorName}>
+                                    <SelectTrigger id="doctorName">
+                                        <SelectValue placeholder="Select a doctor" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {doctors.map(doctor => (
+                                            <SelectItem key={doctor.id} value={doctor.name}>{doctor.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </CardContent>
                     </Card>
