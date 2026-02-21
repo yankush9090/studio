@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useAppData } from '@/context/app-data-context';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { Order } from '@/lib/types';
 
 export default function OrdersPage() {
   const { toast } = useToast();
@@ -27,19 +28,18 @@ export default function OrdersPage() {
 
   const selectedItem = inventory.find(item => item.name === selectedItemName);
 
-  const handleOrder = (e: React.FormEvent) => {
+  const handleOrderRequest = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedItem) {
       toast({
         title: "Error",
-        description: "Please select an item to order.",
+        description: "Please select an item to request.",
         variant: "destructive",
       });
       return;
     }
 
     setIsLoading(true);
-    // Simulate some async operation
     setTimeout(() => {
       addOrder({
         itemName: selectedItem.name,
@@ -54,31 +54,43 @@ export default function OrdersPage() {
       setNotes('');
       
       toast({
-        title: "Order Placed Successfully",
-        description: `${quantity} ${selectedItem.unit} of ${selectedItem.name} has been ordered with Pending status.`,
+        title: "Order Request Submitted",
+        description: `Your request for ${selectedItem.name} has been sent to the admin for approval.`,
         variant: "default",
       })
     }, 500);
   }
 
+  const getStatusBadge = (status: Order['status']) => {
+    switch (status) {
+      case 'Delivered':
+        return <Badge variant="default" className="bg-accent text-accent-foreground">{status}</Badge>;
+      case 'Approved':
+        return <Badge variant="outline">{status}</Badge>;
+      case 'Pending':
+      default:
+        return <Badge variant="secondary">{status}</Badge>;
+    }
+  }
+
   return (
     <AppLayout>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Orders</h1>
-        <p className="text-muted-foreground">Create new orders and view recent order history.</p>
+        <h1 className="text-2xl font-bold tracking-tight">Order Requests</h1>
+        <p className="text-muted-foreground">Create new order requests and view recent request history.</p>
       </div>
-      <Tabs defaultValue="create-order" className="mt-6">
+      <Tabs defaultValue="create-request" className="mt-6">
         <TabsList className="grid w-full grid-cols-2 md:w-[400px]">
-          <TabsTrigger value="create-order">Create New Order</TabsTrigger>
-          <TabsTrigger value="recent-orders">Recent Orders</TabsTrigger>
+          <TabsTrigger value="create-request">Create Request</TabsTrigger>
+          <TabsTrigger value="recent-requests">Recent Requests</TabsTrigger>
         </TabsList>
-        <TabsContent value="create-order" className="mt-4">
+        <TabsContent value="create-request" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle>Order Details</CardTitle>
-              <CardDescription>Order medicines and supplies directly.</CardDescription>
+              <CardTitle>Request Details</CardTitle>
+              <CardDescription>Request a new order for medicines and supplies.</CardDescription>
             </CardHeader>
-            <form onSubmit={handleOrder}>
+            <form onSubmit={handleOrderRequest}>
               <CardContent className="grid gap-6">
                   <div className="grid gap-3">
                       <Label htmlFor="medicine">Medicine/Supply</Label>
@@ -108,23 +120,23 @@ export default function OrdersPage() {
               <CardContent>
                   <Button disabled={isLoading || !selectedItem} type="submit" className="w-full">
                       {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      {isLoading ? 'Placing Order...' : 'Place Order'}
+                      {isLoading ? 'Submitting Request...' : 'Submit Request'}
                   </Button>
               </CardContent>
             </form>
           </Card>
         </TabsContent>
-        <TabsContent value="recent-orders" className="mt-4">
+        <TabsContent value="recent-requests" className="mt-4">
           <Card>
               <CardHeader>
-                <CardTitle>Recent Orders</CardTitle>
-                <CardDescription>Your past order history.</CardDescription>
+                <CardTitle>Recent Requests</CardTitle>
+                <CardDescription>Your past order request history.</CardDescription>
               </CardHeader>
               <CardContent>
                   {orders.length === 0 ? (
                     <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-12 text-center">
-                        <p className="font-semibold">No Recent Orders</p>
-                        <p className="text-sm text-muted-foreground">Your recent orders will appear here.</p>
+                        <p className="font-semibold">No Recent Requests</p>
+                        <p className="text-sm text-muted-foreground">Your recent order requests will appear here.</p>
                     </div>
                   ) : (
                     <Table>
@@ -143,9 +155,7 @@ export default function OrdersPage() {
                               <div className="text-xs text-muted-foreground">Qty: {order.quantity} {order.unit}</div>
                             </TableCell>
                             <TableCell>
-                              <Badge variant={order.status === 'Delivered' ? 'default' : 'secondary'} className={cn({'bg-accent text-accent-foreground': order.status === 'Delivered'})}>
-                                  {order.status}
-                              </Badge>
+                              {getStatusBadge(order.status)}
                             </TableCell>
                             <TableCell className="text-right text-xs">
                               {format(new Date(order.date), "dd MMM yyyy")}

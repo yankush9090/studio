@@ -112,7 +112,7 @@ export type Order = {
   unit: string;
   notes?: string;
   date: string;
-  status: 'Pending' | 'Delivered';
+  status: 'Pending' | 'Approved' | 'Delivered';
 };
 
 export type BillItem = {

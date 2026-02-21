@@ -15,6 +15,7 @@ type AppDataContextType = {
   updateInventoryItem: (itemId: string, data: { quantityToAdd: number; reorderLevel: number }) => boolean;
   deleteInventoryItem: (itemId: string) => void;
   addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
+  approveOrderRequest: (orderId: string) => void;
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
   addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => void;
   markAllNotificationsAsRead: () => void;
@@ -179,19 +180,19 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       })
     );
 
-    const hadPendingOrders = data.quantityToAdd > 0 && orders.some(o => o.itemName === updatedItemName && o.status === 'Pending');
+    const hadApprovedOrders = data.quantityToAdd > 0 && orders.some(o => o.itemName === updatedItemName && o.status === 'Approved');
 
-    if (hadPendingOrders) {
+    if (hadApprovedOrders) {
       setOrders(prevOrders =>
         prevOrders.map(order =>
-          order.itemName === updatedItemName && order.status === 'Pending'
+          order.itemName === updatedItemName && order.status === 'Approved'
             ? { ...order, status: 'Delivered' }
             : order
         )
       );
     }
     
-    return hadPendingOrders;
+    return hadApprovedOrders;
   };
 
   const addOrder = (order: Omit<Order, 'id' | 'date' | 'status'>) => {
@@ -202,6 +203,31 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       status: 'Pending',
     };
     setOrders(prevOrders => [newOrder, ...prevOrders]);
+  };
+
+  const approveOrderRequest = (orderId: string) => {
+    let approvedItemName = '';
+    setOrders(prev =>
+      prev.map(order => {
+        if (order.id === orderId) {
+          approvedItemName = order.itemName;
+          return { ...order, status: 'Approved' };
+        }
+        return order;
+      })
+    );
+
+    if (approvedItemName) {
+      addNotification({
+        title: 'Order Request Approved',
+        description: `Your request for ${approvedItemName} has been approved and is being processed.`,
+        href: '/orders',
+      });
+      toast({
+        title: 'Request Approved',
+        description: `The order request for ${approvedItemName} has been approved.`,
+      });
+    }
   };
 
   const deleteInventoryItem = (itemId: string) => {
@@ -271,7 +297,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, notifications, addInventoryItem, updateInventoryItem, addOrder, deleteInventoryItem, addBill, addPatient, markAllNotificationsAsRead, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, markAllNotificationsAsRead, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>

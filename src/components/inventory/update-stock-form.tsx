@@ -42,7 +42,7 @@ export function EditItemForm({ item, setDialogOpen }: EditItemFormProps) {
     if(data.quantityToAdd > 0) {
       description = `Stock for ${item.name} is now ${newTotalStock}. Reorder level is now ${data.reorderLevel}.`;
       if (ordersWereUpdated) {
-        description += ` Pending orders were marked as delivered.`
+        description += ` Approved order requests were marked as delivered.`
       }
     } else if (data.reorderLevel !== item.reorderLevel) {
       description = `Reorder level for ${item.name} is now ${data.reorderLevel}.`;

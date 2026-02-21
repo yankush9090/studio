@@ -27,11 +27,12 @@ const patientAdmissionsData = [
 ];
 
 export function AdminDashboard() {
-  const { patients } = useAppData();
+  const { patients, orders, approveOrderRequest } = useAppData();
   const lowStockItems = inventory.filter(item => item.stock < item.reorderLevel);
   const occupiedBeds = beds.filter(bed => bed.status === 'Occupied').length;
   const bedOccupancyPercentage = beds.length > 0 ? Math.round((occupiedBeds / beds.length) * 100) : 0;
   const activeEmployees = employees.filter(emp => emp.status === 'Active').length;
+  const pendingOrders = orders.filter(o => o.status === 'Pending');
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,8 +79,8 @@ export function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
-      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
+      <div className="grid grid-cols-1 gap-4 md:gap-8">
+        <Card>
           <CardHeader>
             <CardTitle>Patient Admissions Overview</CardTitle>
           </CardHeader>
@@ -101,6 +102,8 @@ export function AdminDashboard() {
             </ResponsiveContainer>
           </CardContent>
         </Card>
+      </div>
+      <div className="grid gap-4 md:gap-8 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center">
             <div className="grid gap-2">
@@ -130,6 +133,34 @@ export function AdminDashboard() {
                 ))}
               </TableBody>
             </Table>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Pending Order Requests</CardTitle>
+            <CardDescription>Requests from pharmacy that need approval.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {pendingOrders.length === 0 ? (
+              <div className="flex items-center justify-center py-10 text-sm text-muted-foreground">No pending requests.</div>
+            ) : (
+              <Table>
+                <TableBody>
+                  {pendingOrders.slice(0, 4).map((order) => (
+                    <TableRow key={order.id}>
+                      <TableCell>
+                        <div className="font-medium">{order.itemName}</div>
+                        <div className="text-sm text-muted-foreground">Qty: {order.quantity} {order.unit}</div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button size="sm" onClick={() => approveOrderRequest(order.id)}>Approve</Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Table>
+            )}
           </CardContent>
         </Card>
       </div>
