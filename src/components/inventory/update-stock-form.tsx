@@ -13,40 +13,48 @@ import type { InventoryItem } from '@/lib/types';
 
 const FormSchema = z.object({
   quantityToAdd: z.coerce.number().min(0, { message: 'Quantity must be a positive number.' }),
+  reorderLevel: z.coerce.number().min(0, { message: 'Reorder level cannot be negative.' }),
 });
 
-type UpdateStockFormValues = z.infer<typeof FormSchema>;
+type EditItemFormValues = z.infer<typeof FormSchema>;
 
-interface UpdateStockFormProps {
+interface EditItemFormProps {
   item: InventoryItem;
   setDialogOpen: (open: boolean) => void;
 }
 
-export function UpdateStockForm({ item, setDialogOpen }: UpdateStockFormProps) {
-  const { updateInventoryStock } = useAppData();
+export function EditItemForm({ item, setDialogOpen }: EditItemFormProps) {
+  const { updateInventoryItem } = useAppData();
   const { toast } = useToast();
-  const form = useForm<UpdateStockFormValues>({
+  const form = useForm<EditItemFormValues>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
       quantityToAdd: 0,
+      reorderLevel: item.reorderLevel,
     },
   });
 
-  function onSubmit(data: UpdateStockFormValues) {
+  function onSubmit(data: EditItemFormValues) {
     const newTotalStock = item.stock + data.quantityToAdd;
-    const ordersWereUpdated = updateInventoryStock(item.id, data.quantityToAdd);
+    const ordersWereUpdated = updateInventoryItem(item.id, data);
 
-    if (ordersWereUpdated) {
-      toast({
-        title: 'Stock Updated',
-        description: `Stock for ${item.name} has been updated to ${newTotalStock}. Pending orders have been marked as delivered.`,
-      });
+    let description = `Details for ${item.name} have been updated.`;
+    if(data.quantityToAdd > 0) {
+      description = `Stock for ${item.name} is now ${newTotalStock}. Reorder level is now ${data.reorderLevel}.`;
+      if (ordersWereUpdated) {
+        description += ` Pending orders were marked as delivered.`
+      }
+    } else if (data.reorderLevel !== item.reorderLevel) {
+      description = `Reorder level for ${item.name} is now ${data.reorderLevel}.`;
     } else {
-      toast({
-        title: 'Stock Updated',
-        description: `Stock for ${item.name} has been updated to ${newTotalStock}. No pending orders were affected.`,
-      });
+        description = `No changes were made to ${item.name}.`
     }
+
+    toast({
+        title: 'Item Updated',
+        description,
+    });
+
     setDialogOpen(false);
   }
 
@@ -66,9 +74,22 @@ export function UpdateStockForm({ item, setDialogOpen }: UpdateStockFormProps) {
             </FormItem>
           )}
         />
+        <FormField
+          control={form.control}
+          name="reorderLevel"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Reorder Level (Stock Limit)</FormLabel>
+              <FormControl>
+                <Input type="number" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
           {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Update Stock
+          Update Item
         </Button>
       </form>
     </Form>

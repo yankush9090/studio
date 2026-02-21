@@ -8,8 +8,9 @@ type AppDataContextType = {
   inventory: InventoryItem[];
   orders: Order[];
   addInventoryItem: (item: Omit<InventoryItem, 'id'>) => void;
-  updateInventoryStock: (itemId: string, quantityToAdd: number) => boolean;
+  updateInventoryItem: (itemId: string, data: { quantityToAdd: number; reorderLevel: number }) => boolean;
   addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
+  deleteInventoryItem: (itemId: string) => void;
 };
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
@@ -72,7 +73,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     ]);
   };
 
-  const updateInventoryStock = (itemId: string, quantityToAdd: number): boolean => {
+  const updateInventoryItem = (itemId: string, data: { quantityToAdd: number, reorderLevel: number }): boolean => {
     const itemToUpdate = inventory.find(item => item.id === itemId);
     if (!itemToUpdate) return false;
 
@@ -81,13 +82,17 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setInventory(prev =>
       prev.map(item => {
         if (item.id === itemId) {
-          return { ...item, stock: item.stock + quantityToAdd };
+          return {
+            ...item,
+            stock: item.stock + data.quantityToAdd,
+            reorderLevel: data.reorderLevel,
+           };
         }
         return item;
       })
     );
 
-    const hadPendingOrders = orders.some(o => o.itemName === updatedItemName && o.status === 'Pending');
+    const hadPendingOrders = data.quantityToAdd > 0 && orders.some(o => o.itemName === updatedItemName && o.status === 'Pending');
 
     if (hadPendingOrders) {
       setOrders(prevOrders =>
@@ -112,9 +117,13 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setOrders(prevOrders => [newOrder, ...prevOrders]);
   };
 
+  const deleteInventoryItem = (itemId: string) => {
+    setInventory(prev => prev.filter(item => item.id !== itemId));
+  };
+
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, addInventoryItem, updateInventoryStock, addOrder }}
+      value={{ inventory, orders, addInventoryItem, updateInventoryItem, addOrder, deleteInventoryItem }}
     >
       {children}
     </AppDataContext.Provider>

@@ -7,18 +7,29 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { AddItemForm } from '@/components/inventory/add-item-form';
-import { UpdateStockForm } from '@/components/inventory/update-stock-form';
+import { EditItemForm } from '@/components/inventory/update-stock-form';
 import { useAppData } from '@/context/app-data-context';
-import type { InventoryItem } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
 export default function InventoryPage() {
-  const { inventory } = useAppData();
+  const { inventory, deleteInventoryItem } = useAppData();
+  const { toast } = useToast();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  // Use a map to control dialogs for each item
-  const [updateDialogOpen, setUpdateDialogOpen] = useState<Record<string, boolean>>({});
+  const [editDialogOpen, setEditDialogOpen] = useState<Record<string, boolean>>({});
 
   const getStockStatus = (stock: number, reorderLevel: number) => {
     const maxStock = reorderLevel * 3;
@@ -28,9 +39,18 @@ export default function InventoryPage() {
     return { label: 'In Stock', variant: 'default' as const, progress, className: 'bg-accent text-accent-foreground' };
   };
 
-  const handleUpdateDialogChange = (itemId: string, open: boolean) => {
-    setUpdateDialogOpen(prev => ({ ...prev, [itemId]: open }));
+  const handleEditDialogChange = (itemId: string, open: boolean) => {
+    setEditDialogOpen(prev => ({ ...prev, [itemId]: open }));
   };
+
+  const handleDelete = (itemId: string, itemName: string) => {
+    deleteInventoryItem(itemId);
+    toast({
+      title: 'Item Deleted',
+      description: `${itemName} has been removed from the inventory.`,
+      variant: 'destructive',
+    });
+  }
   
   return (
     <AppLayout>
@@ -75,7 +95,7 @@ export default function InventoryPage() {
                     <TableCell>{item.category}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-4">
-                        <span>{item.stock}</span>
+                        <span>{item.stock} (Reorder: {item.reorderLevel})</span>
                         <Progress value={status.progress} className="h-2 w-24" />
                       </div>
                     </TableCell>
@@ -83,17 +103,41 @@ export default function InventoryPage() {
                       <Badge variant={status.variant} className={status.className}>{status.label}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Dialog open={updateDialogOpen[item.id] || false} onOpenChange={(open) => handleUpdateDialogChange(item.id, open)}>
+                      <Dialog open={editDialogOpen[item.id] || false} onOpenChange={(open) => handleEditDialogChange(item.id, open)}>
                         <DialogTrigger asChild>
-                           <Button variant="ghost" size="sm">Update</Button>
+                           <Button variant="ghost" size="sm">Edit</Button>
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[425px]">
                             <DialogHeader>
-                                <DialogTitle>Update Stock for {item.name}</DialogTitle>
+                                <DialogTitle>Edit: {item.name}</DialogTitle>
                             </DialogHeader>
-                            <UpdateStockForm item={item} setDialogOpen={(open) => handleUpdateDialogChange(item.id, open)} />
+                            <EditItemForm item={item} setDialogOpen={(open) => handleEditDialogChange(item.id, open)} />
                         </DialogContent>
                       </Dialog>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This action cannot be undone. This will permanently delete "{item.name}" from your inventory.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleDelete(item.id, item.name)}
+                              className="bg-destructive hover:bg-destructive/90"
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </TableCell>
                   </TableRow>
                 )
