@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
-import { ArrowUpRight, Users, Calendar, Clock, Plus } from 'lucide-react';
+import { ArrowUpRight, Users, Calendar, Clock, Plus, UserPlus, PlusCircle } from 'lucide-react';
 import { appointments } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AddAppointmentForm } from '@/components/appointments/add-appointment-form';
-import { Appointment } from '@/lib/types';
+import { AddPatientForm } from '@/components/patients/add-patient-form';
+import type { Appointment } from '@/lib/types';
 import { useAppData } from '@/context/app-data-context';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -17,6 +18,7 @@ export function ReceptionistDashboard() {
   const [upcomingAppointments, setUpcomingAppointments] = useState(appointments.filter(a => new Date(a.date) > new Date()));
   const [todaysAppointments, setTodaysAppointments] = useState(appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString()));
   const [isAddAppointmentOpen, setIsAddAppointmentOpen] = useState(false);
+  const [isAddPatientOpen, setIsAddPatientOpen] = useState(false);
 
   const handleAddAppointment = (newAppointment: Omit<Appointment, 'id'>) => {
     const newId = (Math.max(...appointments.map(a => parseInt(a.id))) + 1).toString();
@@ -70,6 +72,29 @@ export function ReceptionistDashboard() {
           <CardContent>
             <div className="text-2xl font-bold">{todaysAppointments.length}</div>
             <p className="text-xs text-muted-foreground">Appointments scheduled for today</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">New Patient</CardTitle>
+            <UserPlus className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="pt-2">
+              <Dialog open={isAddPatientOpen} onOpenChange={setIsAddPatientOpen}>
+                <DialogTrigger asChild>
+                  <Button className="w-full">
+                    <PlusCircle className="mr-2 h-4 w-4" /> Register Patient
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px]">
+                  <DialogHeader>
+                    <DialogTitle>Add New Patient</DialogTitle>
+                  </DialogHeader>
+                  <AddPatientForm setDialogOpen={setIsAddPatientOpen} />
+                </DialogContent>
+              </Dialog>
+            </div>
           </CardContent>
         </Card>
       </div>
