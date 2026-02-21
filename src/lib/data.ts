@@ -1,12 +1,12 @@
 import type { Employee, InventoryItem, Patient, Bed, Appointment, Dealer } from './types';
 
 export const employees: Employee[] = [
-  { id: 'EMP001', name: 'Dr. Evelyn Reed', email: 'e.reed@meditrack.pro', role: 'Doctor', status: 'Active', lastLogin: '2024-07-29 08:15 AM', password: 'password123', phone: '987-654-3210', address: '123 Health St, Mumbai', department: 'Cardiology', dateOfJoining: '2020-01-15' },
+  { id: 'EMP001', name: 'Dr. Evelyn Reed', email: 'e.reed@meditrack.pro', role: 'Doctor', status: 'Active', lastLogin: '2024-07-29 08:15 AM', password: 'password123', phone: '987-654-3210', alternatePhone: '876-543-2109', address: '123 Health St, Mumbai', department: 'Cardiology', dateOfJoining: '2020-01-15' },
   { id: 'EMP002', name: 'Markus Vance', email: 'm.vance@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:55 AM', password: 'password123', phone: '987-654-3211', address: '456 Care Ave, Mumbai', department: 'General Ward', dateOfJoining: '2021-06-01' },
-  { id: 'EMP003', name: 'Aria Chen', email: 'a.chen@meditrack.pro', role: 'Admin', status: 'Active', lastLogin: '2024-07-29 09:02 AM', password: 'password123', phone: '987-654-3212', address: '789 Admin Rd, Mumbai', department: 'Administration', dateOfJoining: '2019-03-10' },
+  { id: 'EMP003', name: 'Aria Chen', email: 'a.chen@meditrack.pro', role: 'Admin', status: 'Active', lastLogin: '2024-07-29 09:02 AM', password: 'password123', phone: '987-654-3212', alternatePhone: '876-543-2108', address: '789 Admin Rd, Mumbai', department: 'Administration', dateOfJoining: '2019-03-10' },
   { id: 'EMP004', name: 'Leo Martinez', email: 'l.martinez@meditrack.pro', role: 'Pharmacist', status: 'Active', lastLogin: '2024-07-29 08:30 AM', password: 'password123', phone: '987-654-3213', address: '101 Pharma Ln, Mumbai', department: 'Pharmacy', dateOfJoining: '2022-09-20' },
   { id: 'EMP005', name: 'Dr. Kenji Tanaka', email: 'k.tanaka@meditrack.pro', role: 'Doctor', status: 'On Leave', lastLogin: '2024-07-25 05:00 PM', password: 'password123', phone: '987-654-3214', address: '212 Wellness Ct, Mumbai', department: 'Orthopedics', dateOfJoining: '2018-11-05' },
-  { id: 'EMP006', name: 'Sofia Rossi', email: 's.rossi@meditrack.pro', role: 'Receptionist', status: 'Active', lastLogin: '2024-07-29 07:48 AM', password: 'password123', phone: '987-654-3215', address: '313 Welcome Dr, Mumbai', department: 'Front Desk', dateOfJoining: '2023-02-18' },
+  { id: 'EMP006', name: 'Sofia Rossi', email: 's.rossi@meditrack.pro', role: 'Receptionist', status: 'Active', lastLogin: '2024-07-29 07:48 AM', password: 'password123', phone: '987-654-3215', alternatePhone: '876-543-2107', address: '313 Welcome Dr, Mumbai', department: 'Front Desk', dateOfJoining: '2023-02-18' },
 ];
 
 export const inventory: InventoryItem[] = [

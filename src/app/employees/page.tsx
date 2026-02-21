@@ -10,9 +10,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { employees as initialEmployees } from '@/lib/data';
 import type { Employee, EmployeeRole } from '@/lib/types';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, ArrowRight } from 'lucide-react';
 import { AddEmployeeForm } from '@/components/employees/add-employee-form';
 import { Skeleton } from '@/components/ui/skeleton';
+import Link from 'next/link';
 
 
 function EmployeesPageContent() {
@@ -86,7 +87,11 @@ function EmployeesPageContent() {
                   </TableCell>
                   <TableCell>{employee.lastLogin}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm">Edit</Button>
+                    <Button asChild variant="ghost" size="icon">
+                      <Link href={`/profile/${employee.id}`}>
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
