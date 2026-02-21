@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Separator } from '@/components/ui/separator';
 import { format } from 'date-fns';
 import { patients, employees } from '@/lib/data';
+import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 
 // A component to render the final invoice
 function Invoice({ data }: { data: { bill: Bill; patient: Patient } | null }) {
@@ -142,6 +143,10 @@ export default function BillingPage() {
     const [invoiceData, setInvoiceData] = useState<{ bill: Bill; patient: Patient } | null>(null);
 
     const doctors = employees.filter(emp => emp.role === 'Doctor');
+    const doctorOptions: ComboboxOption[] = doctors.map(doctor => ({
+        value: doctor.name,
+        label: doctor.name,
+    }));
     const selectedItem = inventory.find(i => i.id === selectedItemId);
 
     const handlePatientIdBlur = () => {
@@ -281,16 +286,14 @@ export default function BillingPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="doctorName">Doctor's Name</Label>
-                                <Select value={doctorName} onValueChange={setDoctorName}>
-                                    <SelectTrigger id="doctorName">
-                                        <SelectValue placeholder="Select a doctor" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {doctors.map(doctor => (
-                                            <SelectItem key={doctor.id} value={doctor.name}>{doctor.name}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <Combobox
+                                    options={doctorOptions}
+                                    value={doctorName}
+                                    onValueChange={setDoctorName}
+                                    placeholder="Select a doctor"
+                                    searchPlaceholder="Search for a doctor..."
+                                    noResultsMessage="No doctor found."
+                                />
                             </div>
                         </CardContent>
                     </Card>
@@ -401,5 +404,3 @@ export default function BillingPage() {
         </AppLayout>
     );
 }
-
-    
