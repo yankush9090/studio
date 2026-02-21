@@ -76,6 +76,7 @@ export type Patient = {
     doctorName?: string;
     reasonForVisit: string;
     consultationFee: number;
+    paymentMode: 'Cash' | 'UPI' | 'Card';
   };
   
   ipdDetails?: {

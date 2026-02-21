@@ -20,7 +20,7 @@ type AppDataContextType = {
   addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
   approveOrderRequest: (orderId: string) => void;
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
-  addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => void;
+  addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => Patient;
   addEmployee: (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
   addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
   markAllNotificationsAsRead: () => void;
@@ -259,21 +259,20 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const addPatient = (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => {
-    setPatients(prev => {
-        const registrationDate = new Date().toLocaleDateString('en-CA');
-        const newPatient: Patient = {
-            ...patientData,
-            id: generatePatientId(prev),
-            registrationDate: registrationDate,
-            age: calculateAge(patientData.dateOfBirth),
-            // Compatibility fields
-            name: patientData.fullName,
-            admissionDate: registrationDate,
-            ward: patientData.visitType === 'IPD' ? patientData.ipdDetails!.ward : 'OPD',
-        };
-        return [newPatient, ...prev];
-    });
+  const addPatient = (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>): Patient => {
+    const registrationDate = new Date().toLocaleDateString('en-CA');
+    const newPatient: Patient = {
+        ...patientData,
+        id: generatePatientId(patients),
+        registrationDate: registrationDate,
+        age: calculateAge(patientData.dateOfBirth),
+        // Compatibility fields
+        name: patientData.fullName,
+        admissionDate: registrationDate,
+        ward: patientData.visitType === 'IPD' ? patientData.ipdDetails!.ward : 'OPD',
+    };
+    setPatients(prev => [newPatient, ...prev]);
+    return newPatient;
   };
 
   const addEmployee = (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -9,11 +9,15 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAppData } from '@/context/app-data-context';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Printer } from 'lucide-react';
 import type { Patient } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Textarea } from '../ui/textarea';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { format } from 'date-fns';
+import { Separator } from '../ui/separator';
 
 const FormSchema = z.object({
   // 1. Basic Personal Details
@@ -46,6 +50,7 @@ const FormSchema = z.object({
     doctorName: z.string().optional(),
     reasonForVisit: z.string().min(1, { message: 'Reason for visit is required.' }),
     consultationFee: z.coerce.number().positive({ message: 'Consultation fee must be a positive number.' }),
+    paymentMode: z.enum(['Cash', 'UPI', 'Card'], { required_error: 'Payment mode is required.' }),
   }).optional(),
   ipdDetails: z.object({
     ward: z.enum(['General', 'Private', 'ICU']),
@@ -78,11 +83,98 @@ const FormSchema = z.object({
 
 type AddPatientFormValues = z.infer<typeof FormSchema>;
 
+function OpdReceipt({ data }: { data: Patient | null }) {
+    if (!data || data.visitType !== 'OPD' || !data.opdDetails) return null;
+
+    const handlePrint = () => {
+        window.print();
+    };
+
+    return (
+        <div className="opd-receipt">
+            <style jsx global>{`
+                @media print {
+                    body * {
+                        visibility: hidden;
+                    }
+                    .opd-receipt, .opd-receipt * {
+                        visibility: visible;
+                    }
+                    .opd-receipt {
+                        position: absolute;
+                        left: 0;
+                        top: 0;
+                        width: 100%;
+                        padding: 1rem;
+                    }
+                    .no-print {
+                        display: none;
+                    }
+                }
+            `}</style>
+            <DialogHeader>
+                <DialogTitle>Registration & Payment Successful</DialogTitle>
+            </DialogHeader>
+
+            <div className="my-4 space-y-6">
+                {/* Consultation Slip for Doctor */}
+                <div className="p-4 border border-dashed rounded-lg">
+                    <h3 className="font-bold text-center text-sm mb-2">--- DOCTOR'S CONSULTATION SLIP (Office Copy) ---</h3>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                        <span>Patient ID: <span className="font-semibold">{data.id}</span></span>
+                        <span>Date: <span className="font-semibold">{format(new Date(data.registrationDate), 'dd-MMM-yyyy')}</span></span>
+                        <span>Patient Name: <span className="font-semibold">{data.fullName}</span></span>
+                        <span>Doctor: <span className="font-semibold">{data.opdDetails.doctorName || 'N/A'}</span></span>
+                        <span>Age/Gender: <span className="font-semibold">{data.age} / {data.gender}</span></span>
+                        <span>Department: <span className="font-semibold">{data.opdDetails.department}</span></span>
+                    </div>
+                    <Separator className="my-2"/>
+                    <div className="text-sm">
+                        <p>Reason for Visit: <span className="font-semibold">{data.opdDetails.reasonForVisit}</span></p>
+                    </div>
+                    <div className="mt-4">
+                        <p className="font-semibold text-sm">Doctor's Notes / Prescription:</p>
+                        <div className="h-32 border-t mt-1"></div>
+                    </div>
+                </div>
+
+                {/* Payment Slip for Patient */}
+                <div className="p-4 border rounded-lg">
+                    <h3 className="font-bold text-center text-sm mb-2">--- OPD PAYMENT RECEIPT (Patient Copy) ---</h3>
+                     <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                        <span>Patient ID: <span className="font-semibold">{data.id}</span></span>
+                        <span>Date: <span className="font-semibold">{format(new Date(data.registrationDate), 'dd-MMM-yyyy')}</span></span>
+                        <span>Patient Name: <span className="font-semibold">{data.fullName}</span></span>
+                        <span>Receipt No: <span className="font-semibold">{data.id.replace('PAT', 'OPD')}</span></span>
+                    </div>
+                    <Separator className="my-2" />
+                    <div className="flex justify-between items-center text-sm">
+                        <span>Consultation Fee</span>
+                        <span className="font-semibold">₹{data.opdDetails.consultationFee.toFixed(2)}</span>
+                    </div>
+                    <Separator className="my-2" />
+                    <div className="flex justify-between items-center font-bold">
+                        <span>Total Paid</span>
+                        <span>₹{data.opdDetails.consultationFee.toFixed(2)}</span>
+                    </div>
+                    <div className="text-right text-xs text-muted-foreground mt-1">Paid via {data.opdDetails.paymentMode}</div>
+                </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2 no-print">
+                 <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Print</Button>
+            </div>
+        </div>
+    )
+}
+
+
 export function AddPatientForm() {
   const { addPatient, employees } = useAppData();
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [receiptData, setReceiptData] = useState<Patient | null>(null);
 
   const form = useForm<AddPatientFormValues>({
     resolver: zodResolver(FormSchema),
@@ -100,16 +192,29 @@ export function AddPatientForm() {
   const watchedVisitType = form.watch('visitType');
 
   function onSubmit(data: AddPatientFormValues) {
-    addPatient(data as Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>);
+    const newPatient = addPatient(data as Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>);
+    
     toast({
       title: 'Patient Registered Successfully',
       description: `${data.fullName} has been added to the patient records.`,
     });
+
     form.reset();
+
+    if (newPatient.visitType === 'OPD') {
+      setReceiptData(newPatient);
+    } else {
+      router.push(`/patients?${searchParams.toString()}`);
+    }
+  }
+
+  const handleDialogClose = () => {
+    setReceiptData(null);
     router.push(`/patients?${searchParams.toString()}`);
   }
 
   return (
+    <>
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
         <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3']} className="w-full">
@@ -156,9 +261,14 @@ export function AddPatientForm() {
                 {watchedVisitType === 'OPD' && (
                     <div className="p-4 border rounded-md bg-muted/50 space-y-4">
                         <h4 className="font-semibold">OPD Details</h4>
-                        <FormField name="opdDetails.department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="e.g., General Medicine" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="opdDetails.doctorName" render={({ field }) => ( <FormItem><FormLabel>Doctor (Optional)</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
-                        <FormField name="opdDetails.consultationFee" render={({ field }) => ( <FormItem><FormLabel>Consultation Fee</FormLabel><FormControl><Input type="number" placeholder="e.g., 500" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <div className="grid grid-cols-2 gap-4">
+                            <FormField name="opdDetails.department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="e.g., General Medicine" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                            <FormField name="opdDetails.doctorName" render={({ field }) => ( <FormItem><FormLabel>Doctor (Optional)</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                             <FormField name="opdDetails.consultationFee" render={({ field }) => ( <FormItem><FormLabel>Consultation Fee</FormLabel><FormControl><Input type="number" placeholder="e.g., 500" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                             <FormField name="opdDetails.paymentMode" render={({ field }) => ( <FormItem><FormLabel>Payment Mode</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Mode" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Cash">Cash</SelectItem><SelectItem value="UPI">UPI</SelectItem><SelectItem value="Card">Card</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                        </div>
                         <FormField name="opdDetails.reasonForVisit" render={({ field }) => ( <FormItem><FormLabel>Reason for Visit</FormLabel><FormControl><Textarea placeholder="Chief complaints / symptoms" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     </div>
                 )}
@@ -192,5 +302,11 @@ export function AddPatientForm() {
         </Button>
       </form>
     </Form>
+    <Dialog open={!!receiptData} onOpenChange={(open) => {if (!open) handleDialogClose()}}>
+        <DialogContent className="sm:max-w-lg">
+            <OpdReceipt data={receiptData} />
+        </DialogContent>
+    </Dialog>
+    </>
   );
 }
