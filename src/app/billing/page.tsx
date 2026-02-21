@@ -273,7 +273,7 @@ export default function BillingPage() {
                                 <Label htmlFor="patientId">Patient ID</Label>
                                 <Input
                                     id="patientId"
-                                    placeholder="Enter Patient ID (e.g., PAT240730A1)"
+                                    placeholder="Enter Patient ID (e.g., PAT0001)"
                                     value={patientId}
                                     onChange={e => setPatientId(e.target.value)}
                                     onBlur={handlePatientIdBlur}

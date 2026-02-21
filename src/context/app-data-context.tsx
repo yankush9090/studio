@@ -28,18 +28,21 @@ const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 const generatePatientId = (
   existingPatients: Patient[]
 ): string => {
-  const date = new Date();
-  const year = date.getFullYear().toString().slice(-2);
-  const month = (date.getMonth() + 1).toString().padStart(2, '0');
-  const day = date.getDate().toString().padStart(2, '0');
-  
-  let counter = 1;
-  let finalId = '';
-  do {
-    const randomSuffix = String.fromCharCode(65 + Math.floor(Math.random() * 26)) + counter;
-    finalId = `PAT${year}${month}${day}${randomSuffix}`;
-    counter++;
-  } while (existingPatients.some(p => p.id === finalId))
+  // Find the highest existing patient number from IDs like 'PATxxxx'
+  const existingNumbers = existingPatients
+    .map(p => {
+      if (p.id.startsWith('PAT') && p.id.length === 7) {
+        const numberPart = p.id.substring(3);
+        if (!isNaN(parseInt(numberPart, 10))) {
+          return parseInt(numberPart, 10);
+        }
+      }
+      return 0; // This ID doesn't match the new format
+    });
+    
+  const maxNumber = existingNumbers.length > 0 ? Math.max(...existingNumbers) : 0;
+  const newIdNumber = maxNumber + 1;
+  const finalId = `PAT${newIdNumber.toString().padStart(4, '0')}`;
   
   return finalId;
 };
