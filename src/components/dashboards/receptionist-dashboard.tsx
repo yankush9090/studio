@@ -1,15 +1,31 @@
 'use client';
 
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
-import { ArrowUpRight, Users, Calendar, Clock } from 'lucide-react';
+import { ArrowUpRight, Users, Calendar, Clock, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { appointments, patients } from '@/lib/data';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { AddAppointmentForm } from '@/components/appointments/add-appointment-form';
+import { Appointment } from '@/lib/types';
 
 export function ReceptionistDashboard() {
-  const upcomingAppointments = appointments.filter(a => new Date(a.date) > new Date());
-  const todaysAppointments = appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString());
+  const [upcomingAppointments, setUpcomingAppointments] = useState(appointments.filter(a => new Date(a.date) > new Date()));
+  const [todaysAppointments, setTodaysAppointments] = useState(appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString()));
+  const [isAddAppointmentOpen, setIsAddAppointmentOpen] = useState(false);
+
+  const handleAddAppointment = (newAppointment: Omit<Appointment, 'id'>) => {
+    const newId = (Math.max(...appointments.map(a => parseInt(a.id))) + 1).toString();
+    const appointmentWithId: Appointment = { ...newAppointment, id: newId };
+    
+    setUpcomingAppointments(prev => [...prev, appointmentWithId].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
+    if (new Date(newAppointment.date).toDateString() === new Date().toDateString()) {
+      setTodaysAppointments(prev => [...prev, appointmentWithId]);
+    }
+    setIsAddAppointmentOpen(false); // Close the dialog
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -53,12 +69,20 @@ export function ReceptionistDashboard() {
               <CardTitle>Upcoming Appointments</CardTitle>
               <CardDescription>Latest scheduled appointments.</CardDescription>
             </div>
-            <Button asChild size="sm" className="ml-auto gap-1">
-              <Link href="/patients">
-                View All
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </Button>
+            <Dialog open={isAddAppointmentOpen} onOpenChange={setIsAddAppointmentOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="ml-auto gap-1">
+                  <Plus className="h-4 w-4" />
+                  Add Appointment
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add New Appointment</DialogTitle>
+                </DialogHeader>
+                <AddAppointmentForm onAddAppointment={handleAddAppointment} />
+              </DialogContent>
+            </Dialog>
           </CardHeader>
           <CardContent>
             <Table>
