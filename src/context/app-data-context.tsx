@@ -75,7 +75,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       ...prev,
       {
         ...item,
-        id: `ITEM${(prev.length + 1).toString().padStart(3, '0')}`,
+        id: `I${(prev.length + 1).toString().padStart(3, '0')}`,
       }
     ]);
   };
@@ -117,7 +117,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const addOrder = (order: Omit<Order, 'id' | 'date' | 'status'>) => {
     const newOrder: Order = {
       ...order,
-      id: `ORD${(orders.length + 1).toString().padStart(3, '0')}`,
+      id: `O${(orders.length + 1).toString().padStart(3, '0')}`,
       date: new Date().toISOString(),
       status: 'Pending',
     };
@@ -131,7 +131,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const addBill = (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => {
     const newBill: Bill = {
       ...billData,
-      id: `BILL${(bills.length + 1).toString().padStart(3, '0')}`,
+      id: `B${(bills.length + 1).toString().padStart(3, '0')}`,
       invoiceNumber: `INV-${new Date().getFullYear()}-${(bills.length + 1).toString().padStart(4, '0')}`,
       date: new Date().toISOString(),
     };
