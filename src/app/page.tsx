@@ -77,7 +77,7 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="e.g., a.chen@meditrack.pro"
+                placeholder="e.g., yankush9090@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
