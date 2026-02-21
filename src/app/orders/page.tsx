@@ -7,19 +7,19 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { inventory } from '@/lib/data';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
-import type { Order } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useAppData } from '@/context/app-data-context';
 
 export default function OrdersPage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const { inventory, orders, addOrder } = useAppData();
+  
   const [selectedItem, setSelectedItem] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [notes, setNotes] = useState('');
@@ -36,17 +36,14 @@ export default function OrdersPage() {
     }
 
     setIsLoading(true);
+    // Simulate some async operation
     setTimeout(() => {
-      const newOrder: Order = {
-        id: `ORD${(orders.length + 1).toString().padStart(3, '0')}`,
+      addOrder({
         itemName: selectedItem,
         quantity: parseInt(quantity, 10) || 1,
         notes,
-        date: new Date().toISOString(),
-        status: 'Pending',
-      };
+      });
 
-      setOrders(prevOrders => [newOrder, ...prevOrders]);
       setIsLoading(false);
       setSelectedItem('');
       setQuantity('1');
@@ -54,10 +51,10 @@ export default function OrdersPage() {
       
       toast({
         title: "Order Placed Successfully",
-        description: `${quantity} of ${selectedItem} has been ordered.`,
+        description: `${quantity} of ${selectedItem} has been ordered with Pending status.`,
         variant: "default",
       })
-    }, 1000);
+    }, 500);
   }
 
   return (

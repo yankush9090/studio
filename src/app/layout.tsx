@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { Suspense } from 'react';
+import { AppDataProvider } from '@/context/app-data-context';
 
 export const metadata: Metadata = {
   title: 'MediTrack Pro',
@@ -25,7 +26,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased" suppressHydrationWarning>
         <Suspense>
-          {children}
+          <AppDataProvider>{children}</AppDataProvider>
         </Suspense>
         <Toaster />
       </body>
