@@ -111,7 +111,8 @@ export type Appointment = {
 
 export type Bed = {
   id: string;
-  ward: 'General' | 'ICU' | 'Maternity' | 'Pediatric';
+  ward: 'General' | 'ICU' | 'Maternity' | 'Pediatric' | 'Private Ward';
+  floor: number;
   status: 'Available' | 'Occupied' | 'Cleaning';
   patientId?: string;
 };

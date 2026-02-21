@@ -54,7 +54,7 @@ export default function BedsPage() {
               <div key={bed.id} className={cn('flex flex-col items-center justify-center gap-2 rounded-lg border p-4 transition-colors', getStatusInfo(bed.status).card)}>
                 <BedDouble className="h-8 w-8 text-foreground/70" />
                 <p className="font-semibold">{bed.id}</p>
-                <p className="text-xs text-muted-foreground">{bed.ward}</p>
+                <p className="text-xs text-muted-foreground">Floor {bed.floor} &middot; {bed.ward}</p>
                 {bed.status === 'Occupied' && (
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <User className="h-3 w-3" />

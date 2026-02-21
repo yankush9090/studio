@@ -92,27 +92,52 @@ export const patients: Patient[] = [
   },
 ];
 
-export const beds: Bed[] = Array.from({ length: 20 }, (_, i) => {
-    const ward = i < 5 ? 'ICU' : i < 10 ? 'Maternity' : i < 15 ? 'Pediatric' : 'General';
+export const beds: Bed[] = Array.from({ length: 24 }, (_, i) => {
+    let ward: Bed['ward'];
+    let floor: number;
+    let wardCode: string;
+    let bedIndex: number;
+
+    if (i < 4) {
+        ward = 'ICU';
+        floor = 1;
+        wardCode = 'ICU';
+        bedIndex = i + 1;
+    } else if (i < 8) {
+        ward = 'Maternity';
+        floor = 2;
+        wardCode = 'MAT';
+        bedIndex = i - 4 + 1;
+    } else if (i < 12) {
+        ward = 'Pediatric';
+        floor = 2;
+        wardCode = 'PED';
+        bedIndex = i - 8 + 1;
+    } else if (i < 18) {
+        ward = 'General';
+        floor = 3;
+        wardCode = 'GEN';
+        bedIndex = i - 12 + 1;
+    } else {
+        ward = 'Private Ward';
+        floor = 4;
+        wardCode = 'PVT';
+        bedIndex = i - 18 + 1;
+    }
+
     let status: Bed['status'];
     switch (i % 4) {
-        case 0:
-            status = 'Occupied';
-            break;
-        case 1:
-            status = 'Available';
-            break;
-        case 2:
-            status = 'Cleaning';
-            break;
-        default:
-            status = 'Available';
-            break;
+        case 0: status = 'Occupied'; break;
+        case 1: status = 'Available'; break;
+        case 2: status = 'Cleaning'; break;
+        default: status = 'Available'; break;
     }
     const patientIds = ['PAT240730A1', 'PAT240730B2'];
+    
     return {
-        id: `B${ward.charAt(0)}${(i + 1).toString().padStart(2, '0')}`,
+        id: `${wardCode}-${floor}${bedIndex.toString().padStart(2, '0')}`, // e.g. ICU-101, GEN-301
         ward,
+        floor,
         status,
         patientId: status === 'Occupied' ? patientIds[i % patientIds.length] : undefined,
     }
