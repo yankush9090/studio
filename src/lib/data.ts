@@ -1,12 +1,12 @@
 import type { Employee, InventoryItem, Patient, Bed, Appointment, Dealer } from './types';
 
 export const employees: Employee[] = [
-  { id: 'EMP001', name: 'Dr. Evelyn Reed', email: 'e.reed@meditrack.pro', role: 'Doctor', status: 'Active', lastLogin: '2024-07-29 08:15 AM', password: 'password123', phone: '987-654-3210', alternatePhone: '876-543-2109', address: '123 Health St, Mumbai', department: 'Cardiology', dateOfJoining: '2020-01-15', shift: '10 AM - 6 PM', bgvStatus: 'Completed', leaveBalance: { sick: 5, personal: 10 }, baseSalary: 250000, overtimeHours: 5 },
-  { id: 'EMP002', name: 'Markus Vance', email: 'm.vance@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:55 AM', password: 'password123', phone: '987-654-3211', address: '456 Care Ave, Mumbai', department: 'General Ward', dateOfJoining: '2021-06-01', shift: '7 AM - 3 PM', bgvStatus: 'Completed', leaveBalance: { sick: 8, personal: 12 }, baseSalary: 80000, overtimeHours: 12.5 },
-  { id: 'EMP003', name: 'Aria Chen', email: 'yankush9090@gmail.com', role: 'Admin', status: 'Active', lastLogin: '2024-07-29 09:02 AM', password: 'password123', phone: '987-654-3212', alternatePhone: '876-543-2108', address: '789 Admin Rd, Mumbai', department: 'Administration', dateOfJoining: '2019-03-10', shift: '9 AM - 5 PM', bgvStatus: 'Completed', leaveBalance: { sick: 10, personal: 15 }, baseSalary: 120000, overtimeHours: 2 },
-  { id: 'EMP004', name: 'Leo Martinez', email: 'l.martinez@meditrack.pro', role: 'Pharmacist', status: 'Active', lastLogin: '2024-07-29 08:30 AM', password: 'password123', phone: '987-654-3213', address: '101 Pharma Ln, Mumbai', department: 'Pharmacy', dateOfJoining: '2022-09-20', shift: '8 AM - 4 PM', bgvStatus: 'Pending', leaveBalance: { sick: 3, personal: 8 }, baseSalary: 95000, overtimeHours: 0 },
-  { id: 'EMP005', name: 'Dr. Kenji Tanaka', email: 'k.tanaka@meditrack.pro', role: 'Doctor', status: 'On Leave', lastLogin: '2024-07-25 05:00 PM', password: 'password123', phone: '987-654-3214', address: '212 Wellness Ct, Mumbai', department: 'Orthopedics', dateOfJoining: '2018-11-05', shift: '12 PM - 8 PM', bgvStatus: 'Completed', leaveBalance: { sick: 0, personal: 2 }, baseSalary: 275000, overtimeHours: 0 },
-  { id: 'EMP006', name: 'Sofia Rossi', email: 's.rossi@meditrack.pro', role: 'Receptionist', status: 'Active', lastLogin: '2024-07-29 07:48 AM', password: 'password123', phone: '987-654-3215', alternatePhone: '876-543-2107', address: '313 Welcome Dr, Mumbai', department: 'Front Desk', dateOfJoining: '2023-02-18', shift: '9 AM - 5 PM', bgvStatus: 'Not Started', leaveBalance: { sick: 7, personal: 10 }, baseSalary: 60000, overtimeHours: 8 },
+  { id: 'EMP001', name: 'Dr. Priya Sharma', email: 'p.sharma@meditrack.pro', role: 'Doctor', status: 'Active', lastLogin: '2024-07-29 08:15 AM', password: 'password123', phone: '9820098200', alternatePhone: '9820198201', address: '12, A-Wing, Sunrise Apartments, J.P. Road, Andheri (W), Mumbai', department: 'Cardiology', dateOfJoining: '2020-01-15', shift: '10 AM - 6 PM', bgvStatus: 'Completed', leaveBalance: { sick: 5, personal: 10 }, baseSalary: 250000, overtimeHours: 5 },
+  { id: 'EMP002', name: 'Rohan Mehta', email: 'r.mehta@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:55 AM', password: 'password123', phone: '9876543211', address: 'B-101, Sagar Darshan, Worli Sea Face, Mumbai', department: 'General Ward', dateOfJoining: '2021-06-01', shift: '7 AM - 3 PM', bgvStatus: 'Completed', leaveBalance: { sick: 8, personal: 12 }, baseSalary: 80000, overtimeHours: 12.5 },
+  { id: 'EMP003', name: 'Aanya Gupta', email: 'a.gupta@meditrack.pro', role: 'Admin', status: 'Active', lastLogin: '2024-07-29 09:02 AM', password: 'password123', phone: '9988776655', alternatePhone: '9988776654', address: '404, Pearl Heights, Carter Road, Bandra (W), Mumbai', department: 'Administration', dateOfJoining: '2019-03-10', shift: '9 AM - 5 PM', bgvStatus: 'Completed', leaveBalance: { sick: 10, personal: 15 }, baseSalary: 120000, overtimeHours: 2 },
+  { id: 'EMP004', name: 'Suresh Patel', email: 's.patel@meditrack.pro', role: 'Pharmacist', status: 'Active', lastLogin: '2024-07-29 08:30 AM', password: 'password123', phone: '9123456789', address: '5, Green Park, Chembur, Mumbai', department: 'Pharmacy', dateOfJoining: '2022-09-20', shift: '8 AM - 4 PM', bgvStatus: 'Pending', leaveBalance: { sick: 3, personal: 8 }, baseSalary: 95000, overtimeHours: 0 },
+  { id: 'EMP005', name: 'Dr. Vikram Singh', email: 'v.singh@meditrack.pro', role: 'Doctor', status: 'On Leave', lastLogin: '2024-07-25 05:00 PM', password: 'password123', phone: '9821098210', address: 'C-301, Royal Palms, Goregaon (E), Mumbai', department: 'Orthopedics', dateOfJoining: '2018-11-05', shift: '12 PM - 8 PM', bgvStatus: 'Completed', leaveBalance: { sick: 0, personal: 2 }, baseSalary: 275000, overtimeHours: 0 },
+  { id: 'EMP006', name: 'Sunita Rao', email: 's.rao@meditrack.pro', role: 'Receptionist', status: 'Active', lastLogin: '2024-07-29 07:48 AM', password: 'password123', phone: '9870098700', alternatePhone: '9870198701', address: '15, Gulmohar Society, Vile Parle (E), Mumbai', department: 'Front Desk', dateOfJoining: '2023-02-18', shift: '9 AM - 5 PM', bgvStatus: 'Not Started', leaveBalance: { sick: 7, personal: 10 }, baseSalary: 60000, overtimeHours: 8 },
 ];
 
 export const inventory: InventoryItem[] = [
@@ -21,16 +21,16 @@ export const inventory: InventoryItem[] = [
 export const patients: Patient[] = [
   {
     id: 'PAT0001',
-    fullName: 'John Doe',
-    name: 'John Doe',
+    fullName: 'Rajesh Kumar',
+    name: 'Rajesh Kumar',
     age: 45,
     gender: 'Male',
     dateOfBirth: '1979-07-15',
-    mobileNumber: '9876543210',
+    mobileNumber: '9820012345',
     bloodGroup: 'O+',
     maritalStatus: 'Married',
-    address: { street: '123 Sunshine Blvd', city: 'Mumbai', state: 'Maharashtra', pincode: '400001' },
-    emergencyContact: { name: 'Jane Doe', relationship: 'Wife', contactNumber: '9876543211' },
+    address: { street: '15, M.G. Road, Sector 14', city: 'Gurgaon', state: 'Haryana', pincode: '122001' },
+    emergencyContact: { name: 'Sunita Kumar', relationship: 'Wife', contactNumber: '9820012346' },
     visitType: 'IPD',
     registrationDate: '2024-07-15',
     admissionDate: '2024-07-15',
@@ -38,23 +38,23 @@ export const patients: Patient[] = [
     ipdDetails: {
       ward: 'General',
       bedNumber: 'GEN301',
-      admittingDoctor: 'Dr. Evelyn Reed',
+      admittingDoctor: 'Dr. Priya Sharma',
       advancePayment: 5000,
       provisionalDiagnosis: 'Viral Fever'
     },
   },
   {
     id: 'PAT0002',
-    fullName: 'Jane Smith',
-    name: 'Jane Smith',
+    fullName: 'Priya Singh',
+    name: 'Priya Singh',
     age: 32,
     gender: 'Female',
     dateOfBirth: '1992-03-22',
-    mobileNumber: '9876541234',
+    mobileNumber: '9988771122',
     bloodGroup: 'A-',
     maritalStatus: 'Single',
-    address: { street: '456 Moonlight Ave', city: 'Delhi', state: 'Delhi', pincode: '110001' },
-    emergencyContact: { name: 'John Smith', relationship: 'Father', contactNumber: '9876541235' },
+    address: { street: 'H-5, Green Park Main', city: 'New Delhi', state: 'Delhi', pincode: '110016' },
+    emergencyContact: { name: 'Arjun Singh', relationship: 'Father', contactNumber: '9988771123' },
     visitType: 'IPD',
     registrationDate: '2024-07-22',
     admissionDate: '2024-07-22',
@@ -62,30 +62,30 @@ export const patients: Patient[] = [
     ipdDetails: {
       ward: 'Private',
       bedNumber: 'PVT401',
-      admittingDoctor: 'Dr. Kenji Tanaka',
+      admittingDoctor: 'Dr. Vikram Singh',
       advancePayment: 12000,
       provisionalDiagnosis: 'Minor surgery follow-up'
     },
   },
   {
     id: 'PAT0003',
-    fullName: 'Mary Williams',
-    name: 'Mary Williams',
+    fullName: 'Anjali Desai',
+    name: 'Anjali Desai',
     age: 28,
     gender: 'Female',
     dateOfBirth: '1996-11-10',
-    mobileNumber: '9123456789',
+    mobileNumber: '9102938475',
     bloodGroup: 'AB+',
     maritalStatus: 'Single',
-    address: { street: '789 Starlight Ln', city: 'Bengaluru', state: 'Karnataka', pincode: '560001' },
-    emergencyContact: { name: 'David Williams', relationship: 'Brother', contactNumber: '9123456780' },
+    address: { street: '101, Indiranagar, 12th Main', city: 'Bengaluru', state: 'Karnataka', pincode: '560038' },
+    emergencyContact: { name: 'Mihir Desai', relationship: 'Brother', contactNumber: '9102938476' },
     visitType: 'OPD',
     registrationDate: '2024-07-28',
     admissionDate: '2024-07-28',
     ward: 'OPD',
     opdDetails: {
       department: 'General Medicine',
-      doctorName: 'Dr. Evelyn Reed',
+      doctorName: 'Dr. Priya Sharma',
       reasonForVisit: 'General check-up',
       consultationFee: 500,
     }
@@ -135,7 +135,7 @@ export const beds: Bed[] = Array.from({ length: 24 }, (_, i) => {
     const patientIds = ['PAT0001', 'PAT0002'];
     
     return {
-        id: `${wardCode}${floor}${bedIndex.toString().padStart(2, '0')}`, // e.g. ICU101, GEN301
+        id: `${wardCode}${floor.toString()}${(bedIndex).toString().padStart(2, '0')}`, // e.g. ICU101, GEN301
         ward,
         floor,
         status,
@@ -144,13 +144,13 @@ export const beds: Bed[] = Array.from({ length: 24 }, (_, i) => {
 });
 
 export const appointments: Appointment[] = [
-    { id: 'APP001', patientName: 'Mary Williams', doctorName: 'Dr. Evelyn Reed', date: '2024-08-05 10:00 AM', reason: 'Follow-up consultation' },
-    { id: 'APP002', patientName: 'John Doe', doctorName: 'Dr. Kenji Tanaka', date: '2024-08-05 11:30 AM', reason: 'Annual Check-up' },
-    { id: 'APP003', patientName: 'Jane Smith', doctorName: 'Dr. Evelyn Reed', date: '2024-08-06 02:00 PM', reason: 'Post-operative care' },
+    { id: 'APP001', patientName: 'Anjali Desai', doctorName: 'Dr. Priya Sharma', date: '2024-08-05 10:00 AM', reason: 'Follow-up consultation' },
+    { id: 'APP002', patientName: 'Rajesh Kumar', doctorName: 'Dr. Vikram Singh', date: '2024-08-05 11:30 AM', reason: 'Annual Check-up' },
+    { id: 'APP003', patientName: 'Priya Singh', doctorName: 'Dr. Priya Sharma', date: '2024-08-06 02:00 PM', reason: 'Post-operative care' },
 ];
 
 export const dealers: Dealer[] = [
-  { id: 'DLR001', name: 'MedLife Distributors', contactPerson: 'Ramesh Kumar', phone: '9876543210' },
-  { id: 'DLR002', name: 'PharmaChoice Inc.', contactPerson: 'Sunita Sharma', phone: '9871234567' },
-  { id: 'DLR003', name: 'Global Health Supplies', contactPerson: 'Amit Patel', phone: '9988776655' },
+  { id: 'DLR001', name: 'Surya Pharma Distributors', contactPerson: 'Ramesh Kumar', phone: '9876543210' },
+  { id: 'DLR002', name: 'Bharat Medical Supplies', contactPerson: 'Sunita Sharma', phone: '9871234567' },
+  { id: 'DLR003', name: 'Deccan Healthcare', contactPerson: 'Amit Patel', phone: '9988776655' },
 ];

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useAppData } from '@/context/app-data-context';
 
 // Assuming a logged-in doctor, you'd get this from auth context
-const CURRENT_DOCTOR_NAME = 'Dr. Evelyn Reed'; 
+const CURRENT_DOCTOR_NAME = 'Dr. Priya Sharma'; 
 
 export function DoctorDashboard() {
   const { appointments } = useAppData();
