@@ -55,12 +55,22 @@ export default function PatientDetailPage() {
                         <DetailItem label="Mobile" value={patient.mobileNumber} />
                         <Separator />
                         <p className="text-sm font-medium text-muted-foreground">Address</p>
-                        <p className="text-sm font-medium">{patient.address.street}, {patient.address.city}, {patient.address.state} - {patient.address.pincode}</p>
+                        {patient.address ? (
+                            <p className="text-sm font-medium">{patient.address.street}, {patient.address.city}, {patient.address.state} - {patient.address.pincode}</p>
+                        ) : (
+                            <p className="text-sm font-medium text-muted-foreground">N/A</p>
+                        )}
                          <Separator />
                         <p className="text-sm font-medium text-muted-foreground">Emergency Contact</p>
-                        <DetailItem label="Name" value={patient.emergencyContact.name} />
-                        <DetailItem label="Relationship" value={patient.emergencyContact.relationship} />
-                        <DetailItem label="Contact" value={patient.emergencyContact.contactNumber} />
+                        {patient.emergencyContact ? (
+                            <>
+                                <DetailItem label="Name" value={patient.emergencyContact.name} />
+                                <DetailItem label="Relationship" value={patient.emergencyContact.relationship} />
+                                <DetailItem label="Contact" value={patient.emergencyContact.contactNumber} />
+                            </>
+                        ) : (
+                            <p className="text-sm font-medium text-muted-foreground">N/A</p>
+                        )}
                     </CardContent>
                 </Card>
                 <Card className="lg:col-span-1">
