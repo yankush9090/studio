@@ -76,15 +76,18 @@ const calculateAge = (dateOfBirth: string): number => {
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
-  const [inventory, setInventory] = useLocalStorage<InventoryItem[]>('inventory', initialInventory);
-  const [orders, setOrders] = useLocalStorage<Order[]>('orders', []);
-  const [bills, setBills] = useLocalStorage<Bill[]>('bills', []);
-  const [patients, setPatients] = useLocalStorage<Patient[]>('patients', initialPatients);
-  const [notifications, setNotifications] = useLocalStorage<Notification[]>('notifications', []);
-  const [employees, setEmployees] = useLocalStorage<Employee[]>('employees', initialEmployees);
-  const [beds, setBeds] = useLocalStorage<Bed[]>('beds', initialBeds);
-  const [appointments, setAppointments] = useLocalStorage<Appointment[]>('appointments', initialAppointments);
-  const isDataLoaded = true;
+  const [inventory, setInventory, inventoryLoaded] = useLocalStorage<InventoryItem[]>('inventory', initialInventory);
+  const [orders, setOrders, ordersLoaded] = useLocalStorage<Order[]>('orders', []);
+  const [bills, setBills, billsLoaded] = useLocalStorage<Bill[]>('bills', []);
+  const [patients, setPatients, patientsLoaded] = useLocalStorage<Patient[]>('patients', initialPatients);
+  const [notifications, setNotifications, notificationsLoaded] = useLocalStorage<Notification[]>('notifications', []);
+  const [employees, setEmployees, employeesLoaded] = useLocalStorage<Employee[]>('employees', initialEmployees);
+  const [beds, setBeds, bedsLoaded] = useLocalStorage<Bed[]>('beds', initialBeds);
+  const [appointments, setAppointments, appointmentsLoaded] = useLocalStorage<Appointment[]>('appointments', initialAppointments);
+  
+  // The data is considered loaded only when all hooks have loaded their data from localStorage.
+  const isDataLoaded = inventoryLoaded && ordersLoaded && billsLoaded && patientsLoaded && notificationsLoaded && employeesLoaded && bedsLoaded && appointmentsLoaded;
+
 
   const addNotification = (notification: Omit<Notification, 'id' | 'date' | 'read'>) => {
     setNotifications(prev => [
