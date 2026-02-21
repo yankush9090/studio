@@ -22,17 +22,22 @@ import { useAppData } from '@/context/app-data-context';
 import { formatDistanceToNow } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import type { EmployeeRole } from '@/lib/types';
 
 export function Header() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
-  const role = searchParams.get('role');
+  const role = searchParams.get('role') as EmployeeRole | null;
   const currentUser = employees.find(emp => emp.id === id);
   const queryString = searchParams.toString();
   const { notifications, markAllNotificationsAsRead } = useAppData();
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const userNotifications = notifications.filter(n => {
+    if (!n.roles || n.roles.length === 0) return true; // Broadcast to all
+    return role ? n.roles.includes(role) : false;
+  });
+  const unreadCount = userNotifications.filter(n => !n.read).length;
 
   const createHref = (baseHref: string) => {
     if (baseHref === '/profile' && id) {
@@ -67,7 +72,7 @@ export function Header() {
       </Sheet>
 
       <div className="flex w-full items-center justify-end gap-4">
-        <DropdownMenu onOpenChange={(open) => { if (open) markAllNotificationsAsRead() }}>
+        <DropdownMenu onOpenChange={(open) => { if (open && unreadCount > 0) markAllNotificationsAsRead() }}>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="icon" className="relative rounded-full">
               <Bell className="h-5 w-5" />
@@ -81,8 +86,8 @@ export function Header() {
             <DropdownMenuLabel>Notifications</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              {notifications.length > 0 ? (
-                notifications.slice(0, 5).map(notification => (
+              {userNotifications.length > 0 ? (
+                userNotifications.slice(0, 5).map(notification => (
                   <Link key={notification.id} href={createHref(notification.href || '#')}>
                     <DropdownMenuItem className={cn("flex-col items-start whitespace-normal", !notification.read && "bg-secondary")}>
                       <div className="font-semibold">{notification.title}</div>

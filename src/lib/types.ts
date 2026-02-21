@@ -148,6 +148,7 @@ export type Notification = {
   date: string;
   read: boolean;
   href?: string;
+  roles?: EmployeeRole[];
 };
 
 export type Dealer = {

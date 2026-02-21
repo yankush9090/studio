@@ -206,7 +206,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     addNotification({
       title: 'New Order Request',
       description: `A new request for ${newOrder.quantity} ${newOrder.unit} of ${newOrder.itemName} needs approval.`,
-      href: '/dashboard?role=Admin',
+      href: '/dashboard',
+      roles: ['Admin'],
     });
   };
 
@@ -227,6 +228,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         title: 'Order Request Approved',
         description: `Your request for ${approvedItemName} has been approved and is being processed.`,
         href: '/orders',
+        roles: ['Pharmacist'],
       });
       toast({
         title: 'Request Approved',
@@ -261,18 +263,23 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
                 stock: newStock,
             };
 
-            const isAlreadyNotified = notifications.some(n => n.href === `/inventory#${originalItem.id}` && !n.read);
+            const isAlreadyNotified = notifications.some(n => 
+                n.title === 'Low Stock Alert' && 
+                n.description.startsWith(`${originalItem.name} is running low`) && 
+                !n.read
+            );
 
             if (newStock > 0 && newStock <= originalItem.reorderLevel && !isAlreadyNotified) {
-                const notif = {
+                const description = `${originalItem.name} is running low. Only ${newStock} ${originalItem.unit} left.`;
+                addNotification({
                     title: 'Low Stock Alert',
-                    description: `${originalItem.name} is running low. Only ${newStock} ${originalItem.unit} left.`,
+                    description,
                     href: `/inventory#${originalItem.id}`,
-                };
-                addNotification(notif);
+                    roles: ['Admin', 'Pharmacist'],
+                });
                 toast({
-                    title: notif.title,
-                    description: notif.description,
+                    title: 'Low Stock Alert',
+                    description: description,
                     variant: 'destructive',
                 });
             }
