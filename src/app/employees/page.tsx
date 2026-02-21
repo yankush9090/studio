@@ -8,11 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Employee, EmployeeRole } from '@/lib/types';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Search } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAppData } from '@/context/app-data-context';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 
 const ALL_ROLES: EmployeeRole[] = ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'];
 
@@ -25,13 +26,21 @@ function EmployeesPageContent() {
 
   const { employees, isDataLoaded } = useAppData();
   const [roleFilter, setRoleFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleRowClick = (employeeId: string) => {
     router.push(`/profile/${employeeId}?${searchParams.toString()}`);
   };
 
   const filteredEmployees = employees.filter(
-    (employee) => roleFilter === 'All' || employee.role === roleFilter
+    (employee) => {
+      const roleMatch = roleFilter === 'All' || employee.role === roleFilter;
+      const query = searchQuery.toLowerCase();
+      const searchMatch = 
+        employee.name.toLowerCase().includes(query) ||
+        employee.email.toLowerCase().includes(query);
+      return roleMatch && searchMatch;
+    }
   );
 
   return (
@@ -41,7 +50,17 @@ function EmployeesPageContent() {
           <h1 className="text-2xl font-bold tracking-tight">Employee Management</h1>
           <p className="text-muted-foreground">Manage employee profiles, roles, and permissions.</p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Search..."
+              className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[300px]"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
           <Select value={roleFilter} onValueChange={setRoleFilter}>
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Filter by role" />
