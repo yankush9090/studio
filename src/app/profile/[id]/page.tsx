@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { employees } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Mail, Briefcase, CalendarCheck, Activity, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ShieldCheck, CalendarOff, Hourglass, Plus, Banknote, IndianRupee } from 'lucide-react';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,8 @@ function IconDetailItem({ icon: Icon, label, value }: { icon: React.ElementType,
   )
 }
 
-export default function ProfilePage({ params }: { params: { id: string } }) {
+export default function ProfilePage() {
+  const params = useParams<{ id: string }>();
   const initialEmployee = employees.find(e => e.id === params.id);
   const [employee, setEmployee] = useState<Employee | undefined>(initialEmployee);
   const [isAddOvertimeOpen, setIsAddOvertimeOpen] = useState(false);
