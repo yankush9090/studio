@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { InventoryItem, Order } from '@/lib/types';
 import { inventory as initialInventory } from '@/lib/data';
 
@@ -15,8 +15,52 @@ type AppDataContextType = {
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
-  const [inventory, setInventory] = useState<InventoryItem[]>(initialInventory);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [inventory, setInventory] = useState<InventoryItem[]>(() => {
+    if (typeof window === 'undefined') {
+      return initialInventory;
+    }
+    try {
+      const storedInventory = window.localStorage.getItem('inventory');
+      return storedInventory ? JSON.parse(storedInventory) : initialInventory;
+    } catch (error) {
+      console.error('Error reading inventory from localStorage', error);
+      return initialInventory;
+    }
+  });
+
+  const [orders, setOrders] = useState<Order[]>(() => {
+    if (typeof window === 'undefined') {
+      return [];
+    }
+    try {
+      const storedOrders = window.localStorage.getItem('orders');
+      return storedOrders ? JSON.parse(storedOrders) : [];
+    } catch (error) {
+      console.error('Error reading orders from localStorage', error);
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('inventory', JSON.stringify(inventory));
+      } catch (error) {
+        console.error('Error saving inventory to localStorage', error);
+      }
+    }
+  }, [inventory]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('orders', JSON.stringify(orders));
+      } catch (error) {
+        console.error('Error saving orders to localStorage', error);
+      }
+    }
+  }, [orders]);
+
 
   const addInventoryItem = (item: Omit<InventoryItem, 'id'>) => {
     setInventory(prev => [
