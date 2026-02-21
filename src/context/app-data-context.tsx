@@ -29,28 +29,35 @@ type AppDataContextType = {
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
-// Helper function to generate a unique patient ID
+// Helper function to generate a unique patient ID using a base-36 encoding for a more robust alphanumeric sequence.
 const generatePatientId = (
   existingPatients: Patient[]
 ): string => {
-  // Find the highest existing patient number from IDs like 'PATxxxx'
   const existingNumbers = existingPatients
     .map(p => {
       if (p.id.startsWith('PAT') && p.id.length === 7) {
-        const numberPart = p.id.substring(3);
-        if (!isNaN(parseInt(numberPart, 10))) {
-          return parseInt(numberPart, 10);
+        const alnumPart = p.id.substring(3);
+        // parseInt can handle base 36, converting alphanumeric part to a number
+        const numericValue = parseInt(alnumPart, 36);
+        if (!isNaN(numericValue)) {
+          return numericValue;
         }
       }
-      return 0; // This ID doesn't match the new format
+      return 0; // This ID doesn't match the format or is invalid
     });
     
   const maxNumber = existingNumbers.length > 0 ? Math.max(...existingNumbers) : 0;
   const newIdNumber = maxNumber + 1;
-  const finalId = `PAT${newIdNumber.toString().padStart(4, '0')}`;
+  
+  // Convert the new number to a base-36 string, make it uppercase, and pad with leading zeros to 4 characters
+  // This creates a sequence like ..., PAT0009, PAT000A, ..., PAT000Z, PAT0010, ...
+  const newAlnumPart = newIdNumber.toString(36).toUpperCase().padStart(4, '0');
+  
+  const finalId = `PAT${newAlnumPart}`;
   
   return finalId;
 };
+
 
 // Helper to calculate age from DOB
 const calculateAge = (dateOfBirth: string): number => {
@@ -200,7 +207,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const addInventoryItem = (item: Omit<InventoryItem, 'id'>) => {
     setInventory(prev => {
-        const maxId = Math.max(0, ...prev.map(i => parseInt(i.id.replace('INV', ''))));
+        const maxId = Math.max(0, ...prev.map(i => parseInt(i.id.replace('INV', '')) || 0));
         const newId = `INV${(maxId + 1).toString().padStart(3, '0')}`;
         return [
             ...prev,
