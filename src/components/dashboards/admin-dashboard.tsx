@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { ArrowUpRight, Bed, Pill, Users } from 'lucide-react';
@@ -16,6 +17,8 @@ import { employees, inventory, beds } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { useAppData } from '@/context/app-data-context';
 import { Badge } from '@/components/ui/badge';
+import { OrderConfirmationDialog } from './order-confirmation-dialog';
+import type { Order } from '@/lib/types';
 
 const patientAdmissionsData = [
     { name: 'Jan', total: 186 },
@@ -29,6 +32,8 @@ const patientAdmissionsData = [
 
 export function AdminDashboard() {
   const { patients, orders, approveOrderRequest } = useAppData();
+  const [orderToConfirm, setOrderToConfirm] = useState<Order | null>(null);
+
   const lowStockItems = inventory.filter(item => item.stock < item.reorderLevel);
   const occupiedBeds = beds.filter(bed => bed.status === 'Occupied').length;
   const bedOccupancyPercentage = beds.length > 0 ? Math.round((occupiedBeds / beds.length) * 100) : 0;
@@ -38,6 +43,13 @@ export function AdminDashboard() {
   const recentEmployeeActivity = [...employees]
     .sort((a, b) => new Date(b.lastLogin).getTime() - new Date(a.lastLogin).getTime())
     .slice(0, 5);
+
+  const handleConfirmOrder = (orderId: string, dealerId: string) => {
+    approveOrderRequest(orderId);
+    // In a real app, you'd probably save the dealerId with the order
+    console.log(`Order ${orderId} placed with dealer ${dealerId}`);
+    setOrderToConfirm(null);
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -163,7 +175,7 @@ export function AdminDashboard() {
                         <div className="text-sm text-muted-foreground">Qty: {order.quantity} {order.unit}</div>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button size="sm" onClick={() => approveOrderRequest(order.id)}>Approve</Button>
+                        <Button size="sm" onClick={() => setOrderToConfirm(order)}>Approve</Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -173,6 +185,11 @@ export function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
+      <OrderConfirmationDialog 
+        order={orderToConfirm}
+        onConfirm={handleConfirmOrder}
+        onOpenChange={(open) => !open && setOrderToConfirm(null)}
+      />
     </div>
   );
 }

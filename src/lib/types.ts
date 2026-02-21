@@ -149,3 +149,10 @@ export type Notification = {
   read: boolean;
   href?: string;
 };
+
+export type Dealer = {
+  id: string;
+  name: string;
+  contactPerson: string;
+  phone: string;
+};

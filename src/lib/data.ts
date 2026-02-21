@@ -1,4 +1,4 @@
-import type { Employee, InventoryItem, Patient, Bed, Appointment } from './types';
+import type { Employee, InventoryItem, Patient, Bed, Appointment, Dealer } from './types';
 
 export const employees: Employee[] = [
   { id: 'EMP001', name: 'Dr. Evelyn Reed', email: 'e.reed@meditrack.pro', role: 'Doctor', status: 'Active', lastLogin: '2024-07-29 08:15 AM', password: 'password123', phone: '987-654-3210', address: '123 Health St, Mumbai', department: 'Cardiology', dateOfJoining: '2020-01-15' },
@@ -122,4 +122,10 @@ export const appointments: Appointment[] = [
     { id: 'APP001', patientName: 'Mary Williams', doctorName: 'Dr. Evelyn Reed', date: '2024-08-05 10:00 AM', reason: 'Follow-up consultation' },
     { id: 'APP002', patientName: 'John Doe', doctorName: 'Dr. Kenji Tanaka', date: '2024-08-05 11:30 AM', reason: 'Annual Check-up' },
     { id: 'APP003', patientName: 'Jane Smith', doctorName: 'Dr. Evelyn Reed', date: '2024-08-06 02:00 PM', reason: 'Post-operative care' },
+];
+
+export const dealers: Dealer[] = [
+  { id: 'DLR001', name: 'MedLife Distributors', contactPerson: 'Ramesh Kumar', phone: '9876543210' },
+  { id: 'DLR002', name: 'PharmaChoice Inc.', contactPerson: 'Sunita Sharma', phone: '9871234567' },
+  { id: 'DLR003', name: 'Global Health Supplies', contactPerson: 'Amit Patel', phone: '9988776655' },
 ];
