@@ -8,7 +8,7 @@ type AppDataContextType = {
   inventory: InventoryItem[];
   orders: Order[];
   addInventoryItem: (item: Omit<InventoryItem, 'id'>) => void;
-  updateInventoryStock: (itemId: string, quantityToAdd: number) => void;
+  updateInventoryStock: (itemId: string, quantityToAdd: number) => boolean;
   addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
 };
 
@@ -72,19 +72,24 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     ]);
   };
 
-  const updateInventoryStock = (itemId: string, quantityToAdd: number) => {
-    let updatedItemName: string | undefined;
+  const updateInventoryStock = (itemId: string, quantityToAdd: number): boolean => {
+    const itemToUpdate = inventory.find(item => item.id === itemId);
+    if (!itemToUpdate) return false;
+
+    const updatedItemName = itemToUpdate.name;
+
     setInventory(prev =>
       prev.map(item => {
         if (item.id === itemId) {
-          updatedItemName = item.name;
           return { ...item, stock: item.stock + quantityToAdd };
         }
         return item;
       })
     );
 
-    if (updatedItemName) {
+    const hadPendingOrders = orders.some(o => o.itemName === updatedItemName && o.status === 'Pending');
+
+    if (hadPendingOrders) {
       setOrders(prevOrders =>
         prevOrders.map(order =>
           order.itemName === updatedItemName && order.status === 'Pending'
@@ -93,6 +98,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         )
       );
     }
+    
+    return hadPendingOrders;
   };
 
   const addOrder = (order: Omit<Order, 'id' | 'date' | 'status'>) => {

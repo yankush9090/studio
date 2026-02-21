@@ -34,11 +34,19 @@ export function UpdateStockForm({ item, setDialogOpen }: UpdateStockFormProps) {
 
   function onSubmit(data: UpdateStockFormValues) {
     const newTotalStock = item.stock + data.quantityToAdd;
-    updateInventoryStock(item.id, data.quantityToAdd);
-    toast({
-      title: 'Stock Updated',
-      description: `Stock for ${item.name} has been updated to ${newTotalStock}. Pending orders may have been marked as delivered.`,
-    });
+    const ordersWereUpdated = updateInventoryStock(item.id, data.quantityToAdd);
+
+    if (ordersWereUpdated) {
+      toast({
+        title: 'Stock Updated',
+        description: `Stock for ${item.name} has been updated to ${newTotalStock}. Pending orders have been marked as delivered.`,
+      });
+    } else {
+      toast({
+        title: 'Stock Updated',
+        description: `Stock for ${item.name} has been updated to ${newTotalStock}. No pending orders were affected.`,
+      });
+    }
     setDialogOpen(false);
   }
 
