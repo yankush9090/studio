@@ -93,6 +93,31 @@ export const patients: Patient[] = [
       paymentMode: 'UPI'
     }
   },
+  {
+    id: 'PAT0004',
+    fullName: 'Amit Sharma',
+    name: 'Amit Sharma',
+    age: 55,
+    gender: 'Male',
+    dateOfBirth: '1969-05-20',
+    mobileNumber: '9811122333',
+    bloodGroup: 'B+',
+    maritalStatus: 'Married',
+    address: { street: '12B, Windsor Apartments', city: 'Pune', state: 'Maharashtra', pincode: '411007' },
+    emergencyContact: { name: 'Reena Sharma', relationship: 'Wife', contactNumber: '9811122334' },
+    visitType: 'IPD',
+    registrationDate: '2024-07-29',
+    admissionDate: '2024-07-29',
+    ward: 'Private Ward',
+    ipdDetails: {
+      ward: 'Private',
+      bedNumber: 'PVT402',
+      admittingDoctor: 'Dr. Vikram Singh',
+      advancePayment: 15000,
+      provisionalDiagnosis: 'Chest Pain, observation required',
+      status: 'Admitted',
+    },
+  },
 ];
 
 // Create all 24 beds with a default 'Available' status.
@@ -154,11 +179,6 @@ export const beds: Bed[] = allBeds.map((bed) => {
             status: 'Occupied',
             patientId: occupiedBedsMap.get(bed.id),
         };
-    }
-    
-    // For realism, let's set a couple of non-occupied beds to 'Cleaning'
-    if (bed.id === 'GEN302' || bed.id === 'PVT403') {
-      return { ...bed, status: 'Cleaning' };
     }
 
     return bed; // It's 'Available' by default
