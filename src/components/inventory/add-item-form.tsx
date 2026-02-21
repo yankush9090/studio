@@ -16,6 +16,7 @@ const FormSchema = z.object({
   category: z.enum(['Medication', 'Supply', 'Equipment']),
   stock: z.coerce.number().min(0, { message: 'Stock cannot be negative.' }),
   reorderLevel: z.coerce.number().min(0, { message: 'Reorder level cannot be negative.' }),
+  unit: z.string().min(1, { message: 'Unit is required.' }),
 });
 
 type AddItemFormValues = z.infer<typeof FormSchema>;
@@ -29,6 +30,7 @@ export function AddItemForm({ setDialogOpen }: { setDialogOpen: (open: boolean) 
       name: '',
       stock: 0,
       reorderLevel: 0,
+      unit: '',
     },
   });
 
@@ -80,27 +82,42 @@ export function AddItemForm({ setDialogOpen }: { setDialogOpen: (open: boolean) 
             </FormItem>
           )}
         />
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="stock"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Stock Quantity</FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="reorderLevel"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Reorder Level</FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
         <FormField
           control={form.control}
-          name="stock"
+          name="unit"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Stock Quantity</FormLabel>
+              <FormLabel>Unit of Measurement</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="reorderLevel"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Reorder Level</FormLabel>
-              <FormControl>
-                <Input type="number" {...field} />
+                <Input placeholder="e.g., Strips, Boxes, Units" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

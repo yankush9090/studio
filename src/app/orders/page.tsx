@@ -20,9 +20,11 @@ export default function OrdersPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { inventory, orders, addOrder } = useAppData();
   
-  const [selectedItem, setSelectedItem] = useState('');
+  const [selectedItemName, setSelectedItemName] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [notes, setNotes] = useState('');
+
+  const selectedItem = inventory.find(item => item.name === selectedItemName);
 
   const handleOrder = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,19 +41,20 @@ export default function OrdersPage() {
     // Simulate some async operation
     setTimeout(() => {
       addOrder({
-        itemName: selectedItem,
+        itemName: selectedItem.name,
         quantity: parseInt(quantity, 10) || 1,
+        unit: selectedItem.unit,
         notes,
       });
 
       setIsLoading(false);
-      setSelectedItem('');
+      setSelectedItemName('');
       setQuantity('1');
       setNotes('');
       
       toast({
         title: "Order Placed Successfully",
-        description: `${quantity} of ${selectedItem} has been ordered with Pending status.`,
+        description: `${quantity} ${selectedItem.unit} of ${selectedItem.name} has been ordered with Pending status.`,
         variant: "default",
       })
     }, 500);
@@ -68,7 +71,7 @@ export default function OrdersPage() {
                 <CardContent className="pt-6 grid gap-6">
                     <div className="grid gap-3">
                         <Label htmlFor="medicine">Medicine/Supply</Label>
-                        <Select value={selectedItem} onValueChange={setSelectedItem}>
+                        <Select value={selectedItemName} onValueChange={setSelectedItemName}>
                             <SelectTrigger id="medicine">
                                 <SelectValue placeholder="Select an item" />
                             </SelectTrigger>
@@ -81,7 +84,10 @@ export default function OrdersPage() {
                     </div>
                     <div className="grid gap-3">
                         <Label htmlFor="quantity">Quantity</Label>
-                        <Input id="quantity" type="number" value={quantity} onChange={e => setQuantity(e.target.value)} min="1" />
+                        <div className="flex items-center gap-2">
+                           <Input id="quantity" type="number" value={quantity} onChange={e => setQuantity(e.target.value)} min="1" className="w-24" disabled={!selectedItem} />
+                           {selectedItem && <span className="text-sm font-medium text-muted-foreground">{selectedItem.unit}</span>}
+                        </div>
                     </div>
                     <div className="grid gap-3">
                         <Label htmlFor="notes">Notes</Label>
@@ -89,7 +95,7 @@ export default function OrdersPage() {
                     </div>
                 </CardContent>
                 <CardContent>
-                    <Button disabled={isLoading} type="submit" className="w-full">
+                    <Button disabled={isLoading || !selectedItem} type="submit" className="w-full">
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {isLoading ? 'Placing Order...' : 'Place Order'}
                     </Button>
@@ -118,7 +124,7 @@ export default function OrdersPage() {
                             <TableRow key={order.id}>
                               <TableCell>
                                 <div className="font-medium">{order.itemName}</div>
-                                <div className="text-xs text-muted-foreground">Qty: {order.quantity}</div>
+                                <div className="text-xs text-muted-foreground">Qty: {order.quantity} {order.unit}</div>
                               </TableCell>
                               <TableCell>
                                 <Badge variant={order.status === 'Delivered' ? 'default' : 'secondary'} className={cn({'bg-accent text-accent-foreground': order.status === 'Delivered'})}>

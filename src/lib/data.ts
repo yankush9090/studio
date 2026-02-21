@@ -10,12 +10,12 @@ export const employees: Employee[] = [
 ];
 
 export const inventory: InventoryItem[] = [
-  { id: 'MED001', name: 'Paracetamol 500mg', category: 'Medication', stock: 1500, reorderLevel: 500 },
-  { id: 'MED002', name: 'Amoxicillin 250mg', category: 'Medication', stock: 450, reorderLevel: 200 },
-  { id: 'SUP001', name: 'Sterile Gauze Pads', category: 'Supply', stock: 5000, reorderLevel: 1000 },
-  { id: 'MED003', name: 'Ibuprofen 200mg', category: 'Medication', stock: 180, reorderLevel: 300 },
-  { id: 'EQP001', name: 'Digital Thermometer', category: 'Equipment', stock: 85, reorderLevel: 20 },
-  { id: 'SUP002', name: 'Nitrile Gloves (Box)', category: 'Supply', stock: 350, reorderLevel: 100 },
+  { id: 'MED001', name: 'Paracetamol 500mg', category: 'Medication', stock: 1500, reorderLevel: 500, unit: 'Strips' },
+  { id: 'MED002', name: 'Amoxicillin 250mg', category: 'Medication', stock: 450, reorderLevel: 200, unit: 'Strips' },
+  { id: 'SUP001', name: 'Sterile Gauze Pads', category: 'Supply', stock: 5000, reorderLevel: 1000, unit: 'Boxes' },
+  { id: 'MED003', name: 'Ibuprofen 200mg', category: 'Medication', stock: 180, reorderLevel: 300, unit: 'Strips' },
+  { id: 'EQP001', name: 'Digital Thermometer', category: 'Equipment', stock: 85, reorderLevel: 20, unit: 'Units' },
+  { id: 'SUP002', name: 'Nitrile Gloves (Box)', category: 'Supply', stock: 350, reorderLevel: 100, unit: 'Boxes' },
 ];
 
 export const patients: Patient[] = [

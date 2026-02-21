@@ -16,6 +16,7 @@ export type InventoryItem = {
   category: 'Medication' | 'Supply' | 'Equipment';
   stock: number;
   reorderLevel: number;
+  unit: string;
 };
 
 export type Patient = {
@@ -46,6 +47,7 @@ export type Order = {
   id: string;
   itemName: string;
   quantity: number;
+  unit: string;
   notes?: string;
   date: string;
   status: 'Pending' | 'Delivered';
