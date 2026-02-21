@@ -10,22 +10,51 @@ import { useToast } from '@/hooks/use-toast';
 import { inventory } from '@/lib/data';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import type { Order } from '@/lib/types';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { format } from 'date-fns';
 
 export default function OrdersPage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [selectedItem, setSelectedItem] = useState('');
+  const [quantity, setQuantity] = useState('1');
+  const [notes, setNotes] = useState('');
 
   const handleOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedItem) {
+      toast({
+        title: "Error",
+        description: "Please select an item to order.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     setTimeout(() => {
+      const newOrder: Order = {
+        id: `ORD${(orders.length + 1).toString().padStart(3, '0')}`,
+        itemName: selectedItem,
+        quantity: parseInt(quantity, 10) || 1,
+        notes,
+        date: new Date().toISOString(),
+      };
+
+      setOrders(prevOrders => [newOrder, ...prevOrders]);
       setIsLoading(false);
+      setSelectedItem('');
+      setQuantity('1');
+      setNotes('');
+      
       toast({
         title: "Order Placed Successfully",
-        description: "Confirmation and delivery emails have been sent.",
+        description: `${quantity} of ${selectedItem} has been ordered.`,
         variant: "default",
       })
-    }, 1500)
+    }, 1000);
   }
 
   return (
@@ -39,7 +68,7 @@ export default function OrdersPage() {
                 <CardContent className="pt-6 grid gap-6">
                     <div className="grid gap-3">
                         <Label htmlFor="medicine">Medicine/Supply</Label>
-                        <Select>
+                        <Select value={selectedItem} onValueChange={setSelectedItem}>
                             <SelectTrigger id="medicine">
                                 <SelectValue placeholder="Select an item" />
                             </SelectTrigger>
@@ -52,11 +81,11 @@ export default function OrdersPage() {
                     </div>
                     <div className="grid gap-3">
                         <Label htmlFor="quantity">Quantity</Label>
-                        <Input id="quantity" type="number" defaultValue="10" />
+                        <Input id="quantity" type="number" value={quantity} onChange={e => setQuantity(e.target.value)} min="1" />
                     </div>
                     <div className="grid gap-3">
                         <Label htmlFor="notes">Notes</Label>
-                        <Textarea id="notes" placeholder="Add any special instructions..."/>
+                        <Textarea id="notes" placeholder="Add any special instructions..." value={notes} onChange={e => setNotes(e.target.value)}/>
                     </div>
                 </CardContent>
                 <CardContent>
@@ -73,7 +102,31 @@ export default function OrdersPage() {
             <p className="text-muted-foreground">Your past order history.</p>
             <Card className="mt-6">
                 <CardContent className="pt-6">
-                    <p className="text-sm text-center text-muted-foreground">No recent orders found.</p>
+                    {orders.length === 0 ? (
+                      <p className="text-sm text-center text-muted-foreground">No recent orders found.</p>
+                    ) : (
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Item</TableHead>
+                            <TableHead className="text-right">Date</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {orders.map((order) => (
+                            <TableRow key={order.id}>
+                              <TableCell>
+                                <div className="font-medium">{order.itemName}</div>
+                                <div className="text-xs text-muted-foreground">Qty: {order.quantity}</div>
+                              </TableCell>
+                              <TableCell className="text-right text-xs">
+                                {format(new Date(order.date), "dd MMM yyyy")}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
                 </CardContent>
             </Card>
         </div>

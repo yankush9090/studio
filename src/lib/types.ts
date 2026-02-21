@@ -41,3 +41,11 @@ export type Bed = {
   status: 'Available' | 'Occupied' | 'Cleaning';
   patientId?: string;
 };
+
+export type Order = {
+  id: string;
+  itemName: string;
+  quantity: number;
+  notes?: string;
+  date: string;
+};
