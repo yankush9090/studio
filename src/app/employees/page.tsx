@@ -6,7 +6,7 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Employee, EmployeeRole } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
@@ -45,9 +45,12 @@ function EmployeesPageContent() {
               <PlusCircle className="mr-2 h-4 w-4" /> Add Employee
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>Add New Employee</DialogTitle>
+              <DialogDescription>
+                Fill in the details below to create a new employee profile.
+              </DialogDescription>
             </DialogHeader>
             <AddEmployeeForm
               currentUserRole={currentUserRole}

@@ -13,7 +13,7 @@ import type { Employee, EmployeeRole } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 
 const availableRoles: Record<EmployeeRole, EmployeeRole[]> = {
-  Admin: ['Receptionist'],
+  Admin: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'],
   Receptionist: ['Doctor', 'Nurse', 'Pharmacist'],
   Doctor: [],
   Nurse: [],
@@ -26,7 +26,13 @@ const FormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(8, { message: 'Password must be at least 8 characters.' }),
-  role: z.enum(allRoles),
+  role: z.enum(allRoles, { required_error: "Role is required."}),
+  phone: z.string().optional(),
+  address: z.string().optional(),
+  department: z.string().optional(),
+  dateOfJoining: z.string().optional(),
+  shift: z.string().optional(),
+  baseSalary: z.coerce.number().positive().optional(),
 });
 
 type AddEmployeeFormValues = z.infer<typeof FormSchema>;
@@ -45,10 +51,16 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
       email: '',
       password: '',
       role: undefined,
+      phone: '',
+      address: '',
+      department: '',
+      dateOfJoining: '',
+      shift: '',
+      baseSalary: undefined,
     },
   });
 
-  const rolesToCreate = availableRoles[currentUserRole];
+  const rolesToCreate = availableRoles[currentUserRole] || [];
 
   function onSubmit(data: AddEmployeeFormValues) {
     onAddEmployee(data);
@@ -61,7 +73,7 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-h-[70vh] overflow-y-auto p-1">
         <FormField
           control={form.control}
           name="name"
@@ -69,7 +81,7 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
             <FormItem>
               <FormLabel>Full Name</FormLabel>
               <FormControl>
-                <Input placeholder="John Doe" {...field} />
+                <Input placeholder="e.g., Alok Nath" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -82,7 +94,7 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder="j.doe@meditrack.pro" {...field} />
+                <Input placeholder="e.g., a.nath@meditrack.pro" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -121,6 +133,84 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
                   ))}
                 </SelectContent>
               </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+         <FormField
+          control={form.control}
+          name="phone"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Phone</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., 9876543210" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="address"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Address</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., 123 Main St, Mumbai" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="department"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Department</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Cardiology" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="dateOfJoining"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Date of Joining</FormLabel>
+              <FormControl>
+                <Input type="date" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="shift"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Shift</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., 9 AM - 5 PM" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="baseSalary"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Base Salary (per month)</FormLabel>
+              <FormControl>
+                <Input type="number" placeholder="e.g., 50000" {...field} />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}
