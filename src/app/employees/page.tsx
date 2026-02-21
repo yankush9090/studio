@@ -6,27 +6,21 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Employee, EmployeeRole } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
-import { AddEmployeeForm } from '@/components/employees/add-employee-form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAppData } from '@/context/app-data-context';
+import Link from 'next/link';
 
 function EmployeesPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const queryString = searchParams.toString();
   // Default to 'Admin' for prototype robustness if role is not present
   const currentUserRole = (searchParams.get('role') as EmployeeRole) || 'Admin';
 
-  const { employees, addEmployee } = useAppData();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  const handleAddEmployee = (newEmployeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {
-    addEmployee(newEmployeeData);
-    setIsDialogOpen(false);
-  };
+  const { employees, isDataLoaded } = useAppData();
 
   const handleRowClick = (employeeId: string) => {
     router.push(`/profile/${employeeId}?${searchParams.toString()}`);
@@ -39,25 +33,11 @@ function EmployeesPageContent() {
           <h1 className="text-2xl font-bold tracking-tight">Employee Management</h1>
           <p className="text-muted-foreground">Manage employee profiles, roles, and permissions.</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> Add Employee
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle>Add New Employee</DialogTitle>
-              <DialogDescription>
-                Fill in the details below to create a new employee profile.
-              </DialogDescription>
-            </DialogHeader>
-            <AddEmployeeForm
-              currentUserRole={currentUserRole}
-              onAddEmployee={handleAddEmployee}
-            />
-          </DialogContent>
-        </Dialog>
+        <Button asChild>
+          <Link href={`/employees/new?${queryString}`}>
+            <PlusCircle className="mr-2 h-4 w-4" /> Add Employee
+          </Link>
+        </Button>
       </div>
 
       <Card className="mt-6">
@@ -72,21 +52,32 @@ function EmployeesPageContent() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {employees.map((employee) => (
-                <TableRow key={employee.id} onClick={() => handleRowClick(employee.id)} className="cursor-pointer">
-                  <TableCell>
-                    <div className="font-medium">{employee.name}</div>
-                    <div className="text-sm text-muted-foreground">{employee.email}</div>
-                  </TableCell>
-                  <TableCell>{employee.role}</TableCell>
-                  <TableCell>
-                    <Badge variant={employee.status === 'Active' ? 'default' : 'secondary'} className={employee.status === 'Active' ? 'bg-accent text-accent-foreground' : ''}>
-                      {employee.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{employee.lastLogin}</TableCell>
-                </TableRow>
-              ))}
+              {!isDataLoaded ? (
+                [...Array(5)].map((_, i) => (
+                   <TableRow key={i}>
+                    <TableCell><Skeleton className="h-5 w-40" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                    <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                employees.map((employee) => (
+                  <TableRow key={employee.id} onClick={() => handleRowClick(employee.id)} className="cursor-pointer">
+                    <TableCell>
+                      <div className="font-medium">{employee.name}</div>
+                      <div className="text-sm text-muted-foreground">{employee.email}</div>
+                    </TableCell>
+                    <TableCell>{employee.role}</TableCell>
+                    <TableCell>
+                      <Badge variant={employee.status === 'Active' ? 'default' : 'secondary'} className={employee.status === 'Active' ? 'bg-accent text-accent-foreground' : ''}>
+                        {employee.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{employee.lastLogin}</TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>
