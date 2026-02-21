@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { AppLayout } from '@/components/layout/app-layout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,14 +10,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { employees as initialEmployees } from '@/lib/data';
 import type { Employee, EmployeeRole } from '@/lib/types';
-import { PlusCircle, ArrowRight } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import { AddEmployeeForm } from '@/components/employees/add-employee-form';
 import { Skeleton } from '@/components/ui/skeleton';
-import Link from 'next/link';
-
 
 function EmployeesPageContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   // Default to 'Admin' for prototype robustness if role is not present
   const currentUserRole = (searchParams.get('role') as EmployeeRole) || 'Admin';
 
@@ -34,6 +33,10 @@ function EmployeesPageContent() {
     setEmployees(prev => [...prev, newEmployee]);
     setIsDialogOpen(false);
   };
+
+  const handleRowClick = (employeeId: string) => {
+    router.push(`/profile/${employeeId}?${searchParams.toString()}`);
+  }
 
   return (
     <>
@@ -69,12 +72,11 @@ function EmployeesPageContent() {
                 <TableHead>Role</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Last Login</TableHead>
-                <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {employees.map((employee) => (
-                <TableRow key={employee.id}>
+                <TableRow key={employee.id} onClick={() => handleRowClick(employee.id)} className="cursor-pointer">
                   <TableCell>
                     <div className="font-medium">{employee.name}</div>
                     <div className="text-sm text-muted-foreground">{employee.email}</div>
@@ -86,13 +88,6 @@ function EmployeesPageContent() {
                     </Badge>
                   </TableCell>
                   <TableCell>{employee.lastLogin}</TableCell>
-                  <TableCell className="text-right">
-                    <Button asChild variant="ghost" size="icon">
-                      <Link href={`/profile/${employee.id}`}>
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </Button>
-                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
