@@ -268,7 +268,7 @@ export default function BillingPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="quantity">Quantity</Label>
-                                <Input id="quantity" type="number" value={quantity} onChange={e => setQuantity(parseInt(e.target.value))} min="1" />
+                                <Input id="quantity" type="number" value={quantity} onChange={e => setQuantity(parseInt(e.target.value, 10) || 0)} min="1" />
                             </div>
                             <Button onClick={handleAddItemToCart} disabled={!selectedItemId}>
                                 <PlusCircle className="mr-2 h-4 w-4" /> Add to Bill
