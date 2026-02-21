@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { useAppData } from '@/context/app-data-context';
-import type { Bill, BillItem } from '@/lib/types';
+import type { Bill, BillItem, Patient } from '@/lib/types';
 import { PlusCircle, Trash2, Loader2, Printer } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
@@ -19,8 +19,9 @@ import { format } from 'date-fns';
 import { patients, employees } from '@/lib/data';
 
 // A component to render the final invoice
-function Invoice({ bill }: { bill: Bill | null }) {
-    if (!bill) return null;
+function Invoice({ data }: { data: { bill: Bill; patient: Patient } | null }) {
+    if (!data) return null;
+    const { bill, patient } = data;
 
     const handlePrint = () => {
         window.print();
@@ -55,7 +56,9 @@ function Invoice({ bill }: { bill: Bill | null }) {
                 <div className="grid grid-cols-2 gap-4">
                     <div>
                         <h4 className="font-semibold">Billed to:</h4>
-                        <p>{bill.patientName}</p>
+                        <p>{patient.name}</p>
+                        <p className="text-sm text-muted-foreground">Age: {patient.age}, Gender: {patient.gender}</p>
+                        <p className="text-sm text-muted-foreground">ID: {patient.id}</p>
                     </div>
                     <div>
                         <h4 className="font-semibold">Prescribed by:</h4>
@@ -124,7 +127,8 @@ export default function BillingPage() {
 
     const pharmacistId = searchParams.get('id') || 'UNKNOWN';
 
-    const [patientName, setPatientName] = useState('');
+    const [patientId, setPatientId] = useState('');
+    const [foundPatient, setFoundPatient] = useState<Patient | null>(null);
     const [doctorName, setDoctorName] = useState('');
     const [cart, setCart] = useState<BillItem[]>([]);
     
@@ -135,10 +139,28 @@ export default function BillingPage() {
     const [paymentMode, setPaymentMode] = useState<'Cash' | 'UPI' | 'Card'>('Cash');
     
     const [isLoading, setIsLoading] = useState(false);
-    const [generatedBill, setGeneratedBill] = useState<Bill | null>(null);
+    const [invoiceData, setInvoiceData] = useState<{ bill: Bill; patient: Patient } | null>(null);
 
     const doctors = employees.filter(emp => emp.role === 'Doctor');
     const selectedItem = inventory.find(i => i.id === selectedItemId);
+
+    const handlePatientIdBlur = () => {
+        if (!patientId) {
+            setFoundPatient(null);
+            return;
+        }
+        const patient = patients.find(p => p.id.toLowerCase() === patientId.toLowerCase().trim());
+        if (patient) {
+            setFoundPatient(patient);
+        } else {
+            setFoundPatient(null);
+            toast({
+                variant: 'destructive',
+                title: 'Patient Not Found',
+                description: `No patient found with ID: ${patientId}`,
+            });
+        }
+    };
 
     const handleAddItemToCart = () => {
         if (!selectedItem || quantity <= 0) {
@@ -184,14 +206,14 @@ export default function BillingPage() {
     const grandTotal = subTotal - discount + gstAmount;
 
     const handleGenerateBill = () => {
-        if (cart.length === 0 || !patientName || !doctorName) {
-            toast({ variant: 'destructive', title: 'Missing Information', description: 'Please fill patient details and add items to the bill.' });
+        if (cart.length === 0 || !foundPatient || !doctorName) {
+            toast({ variant: 'destructive', title: 'Missing Information', description: 'Please find a patient, select a doctor, and add items to the bill.' });
             return;
         }
         setIsLoading(true);
 
         const newBillData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'> = {
-            patientName,
+            patientName: foundPatient.name,
             doctorName,
             pharmacistId,
             items: cart,
@@ -206,18 +228,20 @@ export default function BillingPage() {
 
         // Simulate a delay for effect
         setTimeout(() => {
-            setGeneratedBill({ 
+            const billForDialog: Bill = {
                 ...newBillData,
                 id: '', // these are generated in context, but needed for type
                 invoiceNumber: `INV-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000)}`,
                 date: new Date().toISOString()
-            });
+            };
+            setInvoiceData({ bill: billForDialog, patient: foundPatient });
 
             toast({ title: 'Invoice Generated', description: 'The inventory has been updated.' });
             setIsLoading(false);
 
             // Reset form
-            setPatientName('');
+            setPatientId('');
+            setFoundPatient(null);
             setDoctorName('');
             setCart([]);
             setDiscount(0);
@@ -240,17 +264,20 @@ export default function BillingPage() {
                         </CardHeader>
                         <CardContent className="grid md:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="patientName">Patient Name</Label>
-                                <Select value={patientName} onValueChange={setPatientName}>
-                                    <SelectTrigger id="patientName">
-                                        <SelectValue placeholder="Select a patient" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {patients.map(patient => (
-                                            <SelectItem key={patient.id} value={patient.name}>{patient.name}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <Label htmlFor="patientId">Patient ID</Label>
+                                <Input
+                                    id="patientId"
+                                    placeholder="Enter Patient ID (e.g., PAT001)"
+                                    value={patientId}
+                                    onChange={e => setPatientId(e.target.value)}
+                                    onBlur={handlePatientIdBlur}
+                                />
+                                {foundPatient && (
+                                    <div className="text-sm text-muted-foreground mt-2 p-2 bg-secondary rounded-md">
+                                        <p className="font-semibold">{foundPatient.name}</p>
+                                        <p>Age: {foundPatient.age}, Blood Type: {foundPatient.bloodType}</p>
+                                    </div>
+                                )}
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="doctorName">Doctor's Name</Label>
@@ -288,7 +315,7 @@ export default function BillingPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="quantity">Quantity</Label>
-                                <Input id="quantity" type="number" value={quantity} onChange={e => setQuantity(parseInt(e.target.value, 10) || 0)} min="1" />
+                                <Input id="quantity" type="number" value={quantity} onChange={e => setQuantity(parseInt(e.target.value, 10) || 1)} min="1" />
                             </div>
                             <Button onClick={handleAddItemToCart} disabled={!selectedItemId}>
                                 <PlusCircle className="mr-2 h-4 w-4" /> Add to Bill
@@ -354,7 +381,7 @@ export default function BillingPage() {
                                         </Select>
                                     </div>
 
-                                    <Dialog open={!!generatedBill} onOpenChange={(open) => !open && setGeneratedBill(null)}>
+                                    <Dialog open={!!invoiceData} onOpenChange={(open) => !open && setInvoiceData(null)}>
                                         <DialogTrigger asChild>
                                             <Button className="w-full" disabled={isLoading} onClick={handleGenerateBill}>
                                                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
@@ -362,7 +389,7 @@ export default function BillingPage() {
                                             </Button>
                                         </DialogTrigger>
                                         <DialogContent className="sm:max-w-lg">
-                                            <Invoice bill={generatedBill} />
+                                            <Invoice data={invoiceData} />
                                         </DialogContent>
                                     </Dialog>
                                 </div>
@@ -374,3 +401,5 @@ export default function BillingPage() {
         </AppLayout>
     );
 }
+
+    
