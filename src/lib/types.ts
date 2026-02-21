@@ -17,6 +17,9 @@ export type InventoryItem = {
   stock: number;
   reorderLevel: number;
   unit: string;
+  mrp: number;
+  brand: string;
+  gst: number; // as a percentage, e.g., 5 for 5%
 };
 
 export type Patient = {
@@ -51,4 +54,30 @@ export type Order = {
   notes?: string;
   date: string;
   status: 'Pending' | 'Delivered';
+};
+
+export type BillItem = {
+  itemId: string;
+  name: string;
+  brand: string;
+  quantity: number;
+  mrp: number;
+  unitPrice: number;
+  gst: number;
+  total: number;
+}
+
+export type Bill = {
+  id: string;
+  invoiceNumber: string;
+  date: string;
+  patientName: string;
+  doctorName: string;
+  pharmacistId: string;
+  items: BillItem[];
+  subTotal: number;
+  discountAmount: number;
+  gstAmount: number;
+  grandTotal: number;
+  paymentMode: 'Cash' | 'UPI' | 'Card';
 };

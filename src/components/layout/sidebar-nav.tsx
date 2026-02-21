@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Package,
   Pill,
+  Receipt,
   User,
   Users,
 } from 'lucide-react';
@@ -23,33 +24,46 @@ const allNavItems = [
   { href: '/patients', icon: ClipboardList, label: 'Patients', roles: ['Admin', 'Doctor', 'Nurse', 'Receptionist'] as EmployeeRole[] },
   { href: '/beds', icon: BedDouble, label: 'Beds', roles: ['Admin', 'Doctor', 'Nurse', 'Receptionist'] as EmployeeRole[] },
   { href: '/orders', icon: Pill, label: 'Orders', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
+  { href: '/billing', icon: Receipt, label: 'Billing', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
   { href: '/smart-order', icon: Bot, label: 'Smart Order', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
 ];
 
 export function SidebarNav() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const role = searchParams.get('role') as EmployeeRole | null;
-  const id = searchParams.get('id');
   const queryString = searchParams.toString();
 
   const createHref = (baseHref: string) => {
-    if (baseHref === '/profile' && id) {
-      const roleParam = role ? `?role=${role}` : '';
-      return `/profile/${id}${roleParam}`;
-    }
     return queryString ? `${baseHref}?${queryString}` : baseHref;
   }
   
-  const currentRole = role || 'Admin'; // Default to Admin if role not set
-  const navItems = allNavItems.filter(item => item.roles.includes(currentRole));
+  const role = (searchParams.get('role') as EmployeeRole) || 'Admin'; // Default to Admin if role not set
+  const navItems = allNavItems.filter(item => {
+    // Special handling for profile link
+    if (item.href === '/profile') {
+      const id = searchParams.get('id');
+      if (id) {
+        return item.roles.includes(role);
+      }
+      return false; // Don't show profile link if there's no ID
+    }
+    return item.roles.includes(role)
+  });
+
+  const getFinalHref = (baseHref: string) => {
+    if (baseHref === '/profile') {
+      const id = searchParams.get('id');
+      return id ? `/profile/${id}?${queryString}` : '/dashboard'; // Fallback to dashboard
+    }
+    return `${baseHref}?${queryString}`;
+  }
 
   return (
     <nav className="grid items-start gap-1 p-2 text-sm font-medium lg:p-4">
       {navItems.map((item) => (
         <Link
-          key={item.href}
-          href={createHref(item.href)}
+          key={item.label}
+          href={getFinalHref(item.href)}
           className={cn(
             'flex items-center gap-3 rounded-lg px-3 py-2 text-sidebar-foreground/80 transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
             {

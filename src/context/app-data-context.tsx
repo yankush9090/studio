@@ -1,16 +1,18 @@
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { InventoryItem, Order } from '@/lib/types';
+import type { InventoryItem, Order, Bill } from '@/lib/types';
 import { inventory as initialInventory } from '@/lib/data';
 
 type AppDataContextType = {
   inventory: InventoryItem[];
   orders: Order[];
+  bills: Bill[];
   addInventoryItem: (item: Omit<InventoryItem, 'id'>) => void;
   updateInventoryItem: (itemId: string, data: { quantityToAdd: number; reorderLevel: number }) => boolean;
   addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
   deleteInventoryItem: (itemId: string) => void;
+  addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
 };
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
@@ -41,6 +43,19 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       return [];
     }
   });
+  
+  const [bills, setBills] = useState<Bill[]>(() => {
+    if (typeof window === 'undefined') {
+      return [];
+    }
+    try {
+      const storedBills = window.localStorage.getItem('bills');
+      return storedBills ? JSON.parse(storedBills) : [];
+    } catch (error) {
+      console.error('Error reading bills from localStorage', error);
+      return [];
+    }
+  });
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -61,6 +76,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [orders]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('bills', JSON.stringify(bills));
+      } catch (error) {
+        console.error('Error saving bills to localStorage', error);
+      }
+    }
+  }, [bills]);
 
 
   const addInventoryItem = (item: Omit<InventoryItem, 'id'>) => {
@@ -120,10 +145,36 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const deleteInventoryItem = (itemId: string) => {
     setInventory(prev => prev.filter(item => item.id !== itemId));
   };
+  
+  const addBill = (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => {
+    const newBill: Bill = {
+      ...billData,
+      id: `BILL${(bills.length + 1).toString().padStart(3, '0')}`,
+      invoiceNumber: `INV-${new Date().getFullYear()}-${(bills.length + 1).toString().padStart(4, '0')}`,
+      date: new Date().toISOString(),
+    };
+    
+    setBills(prev => [newBill, ...prev]);
+
+    setInventory(prevInventory => {
+      const newInventory = [...prevInventory];
+      newBill.items.forEach(billedItem => {
+        const itemIndex = newInventory.findIndex(invItem => invItem.id === billedItem.itemId);
+        if (itemIndex !== -1) {
+            newInventory[itemIndex] = {
+                ...newInventory[itemIndex],
+                stock: newInventory[itemIndex].stock - billedItem.quantity,
+            };
+        }
+      });
+      return newInventory;
+    });
+  };
+
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, addInventoryItem, updateInventoryItem, addOrder, deleteInventoryItem }}
+      value={{ inventory, orders, bills, addInventoryItem, updateInventoryItem, addOrder, deleteInventoryItem, addBill }}
     >
       {children}
     </AppDataContext.Provider>

@@ -10,12 +10,12 @@ export const employees: Employee[] = [
 ];
 
 export const inventory: InventoryItem[] = [
-  { id: 'MED001', name: 'Paracetamol 500mg', category: 'Medication', stock: 1500, reorderLevel: 500, unit: 'Strips' },
-  { id: 'MED002', name: 'Amoxicillin 250mg', category: 'Medication', stock: 450, reorderLevel: 200, unit: 'Strips' },
-  { id: 'SUP001', name: 'Sterile Gauze Pads', category: 'Supply', stock: 5000, reorderLevel: 1000, unit: 'Boxes' },
-  { id: 'MED003', name: 'Ibuprofen 200mg', category: 'Medication', stock: 180, reorderLevel: 300, unit: 'Strips' },
-  { id: 'EQP001', name: 'Digital Thermometer', category: 'Equipment', stock: 85, reorderLevel: 20, unit: 'Units' },
-  { id: 'SUP002', name: 'Nitrile Gloves (Box)', category: 'Supply', stock: 350, reorderLevel: 100, unit: 'Boxes' },
+  { id: 'MED001', name: 'Paracetamol 500mg', category: 'Medication', stock: 1500, reorderLevel: 500, unit: 'Strips', mrp: 30, brand: 'Calpol', gst: 5 },
+  { id: 'MED002', name: 'Amoxicillin 250mg', category: 'Medication', stock: 450, reorderLevel: 200, unit: 'Strips', mrp: 75, brand: 'Mox', gst: 12 },
+  { id: 'SUP001', name: 'Sterile Gauze Pads', category: 'Supply', stock: 5000, reorderLevel: 1000, unit: 'Boxes', mrp: 120, brand: 'Johnson\'s', gst: 5 },
+  { id: 'MED003', name: 'Ibuprofen 200mg', category: 'Medication', stock: 180, reorderLevel: 300, unit: 'Strips', mrp: 25, brand: 'Brufen', gst: 12 },
+  { id: 'EQP001', name: 'Digital Thermometer', category: 'Equipment', stock: 85, reorderLevel: 20, unit: 'Units', mrp: 250, brand: 'Omron', gst: 18 },
+  { id: 'SUP002', name: 'Nitrile Gloves (Box)', category: 'Supply', stock: 350, reorderLevel: 100, unit: 'Boxes', mrp: 400, brand: 'Kleen', gst: 12 },
 ];
 
 export const patients: Patient[] = [
