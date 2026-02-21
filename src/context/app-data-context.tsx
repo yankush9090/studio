@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, ReactNode } from 'react';
+import { createContext, useContext, ReactNode, useEffect } from 'react';
 import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment } from '@/lib/types';
 import { inventory as initialInventory, patients as initialPatients, employees as initialEmployees, beds as initialBeds, appointments as initialAppointments } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
@@ -87,6 +87,39 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   
   // The data is considered loaded only when all hooks have loaded their data from localStorage.
   const isDataLoaded = inventoryLoaded && ordersLoaded && billsLoaded && patientsLoaded && notificationsLoaded && employeesLoaded && bedsLoaded && appointmentsLoaded;
+
+  // Effect to synchronize bed status with patient data on load and on any patient change.
+  // This acts as a self-healing mechanism to prevent data inconsistencies.
+  useEffect(() => {
+    if (isDataLoaded) {
+      // Create a map of beds that should be occupied based on the current patient list
+      const occupiedBedsMap = new Map<string, string>();
+      patients.forEach(patient => {
+        if (patient.visitType === 'IPD' && patient.ipdDetails && patient.ipdDetails.status === 'Admitted') {
+          occupiedBedsMap.set(patient.ipdDetails.bedNumber, patient.id);
+        }
+      });
+
+      // Get a set of beds that are currently being cleaned to preserve their status
+      const cleaningBeds = new Set(beds.filter(b => b.status === 'Cleaning').map(b => b.id));
+
+      const syncedBeds = initialBeds.map(bed => {
+        if (occupiedBedsMap.has(bed.id)) {
+          return { ...bed, status: 'Occupied' as const, patientId: occupiedBedsMap.get(bed.id) };
+        }
+        if (cleaningBeds.has(bed.id)) {
+          return { ...bed, status: 'Cleaning' as const, patientId: undefined };
+        }
+        // If not occupied or cleaning, it must be available
+        return { ...bed, status: 'Available' as const, patientId: undefined };
+      });
+
+      // Only update state if the synchronized list is different from the current state to prevent infinite loops.
+      if (JSON.stringify(beds) !== JSON.stringify(syncedBeds)) {
+        setBeds(syncedBeds);
+      }
+    }
+  }, [isDataLoaded, patients, beds, setBeds]);
 
 
   const addNotification = (notification: Omit<Notification, 'id' | 'date' | 'read'>) => {
