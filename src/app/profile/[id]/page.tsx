@@ -19,12 +19,12 @@ function DetailItem({ label, value, children }: { label: string; value?: string 
     );
 }
 
-function IconDetailItem({ icon, label, value }: { icon: React.ElementType, label: string, value?: string | React.ReactNode }) {
+function IconDetailItem({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value?: string | React.ReactNode }) {
   if (!value) return null;
   return (
     <div className="flex items-center gap-3 text-sm">
       <div className="flex w-6 items-center justify-center">
-        <icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
       </div>
       <span>{label}: <b>{value}</b></span>
     </div>
