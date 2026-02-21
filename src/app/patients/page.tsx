@@ -1,12 +1,20 @@
+'use client';
+
 import { AppLayout } from '@/components/layout/app-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { patients } from '@/lib/data';
 import { PlusCircle, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { useAppData } from '@/context/app-data-context';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { AddPatientForm } from '@/components/patients/add-patient-form';
 
 export default function PatientsPage() {
+  const { patients } = useAppData();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
   return (
     <AppLayout>
       <div className="flex items-center justify-between">
@@ -14,9 +22,19 @@ export default function PatientsPage() {
           <h1 className="text-2xl font-bold tracking-tight">Patient Records</h1>
           <p className="text-muted-foreground">Maintain patient records, appointments, and billing information.</p>
         </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add Patient
-        </Button>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" /> Add Patient
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Add New Patient</DialogTitle>
+            </DialogHeader>
+            <AddPatientForm setDialogOpen={setIsDialogOpen} />
+          </DialogContent>
+        </Dialog>
       </div>
 
       <Card className="mt-6">

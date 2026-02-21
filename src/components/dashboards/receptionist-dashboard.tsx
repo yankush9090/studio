@@ -4,14 +4,15 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { ArrowUpRight, Users, Calendar, Clock, Plus } from 'lucide-react';
-import Link from 'next/link';
-import { appointments, patients } from '@/lib/data';
+import { appointments } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AddAppointmentForm } from '@/components/appointments/add-appointment-form';
 import { Appointment } from '@/lib/types';
+import { useAppData } from '@/context/app-data-context';
 
 export function ReceptionistDashboard() {
+  const { patients } = useAppData();
   const [upcomingAppointments, setUpcomingAppointments] = useState(appointments.filter(a => new Date(a.date) > new Date()));
   const [todaysAppointments, setTodaysAppointments] = useState(appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString()));
   const [isAddAppointmentOpen, setIsAddAppointmentOpen] = useState(false);

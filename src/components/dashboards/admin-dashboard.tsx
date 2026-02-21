@@ -12,8 +12,9 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts';
-import { appointments, employees, inventory, patients, beds } from '@/lib/data';
+import { employees, inventory, beds, appointments } from '@/lib/data';
 import { Button } from '@/components/ui/button';
+import { useAppData } from '@/context/app-data-context';
 
 const patientAdmissionsData = [
     { name: 'Jan', total: 186 },
@@ -26,6 +27,7 @@ const patientAdmissionsData = [
 ];
 
 export function AdminDashboard() {
+  const { patients } = useAppData();
   const lowStockItems = inventory.filter(item => item.stock < item.reorderLevel);
   const occupiedBeds = beds.filter(bed => bed.status === 'Occupied').length;
   const bedOccupancyPercentage = beds.length > 0 ? Math.round((occupiedBeds / beds.length) * 100) : 0;

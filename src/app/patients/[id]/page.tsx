@@ -1,12 +1,18 @@
+'use client';
+
 import { AppLayout } from '@/components/layout/app-layout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { patients } from '@/lib/data';
-import { notFound } from 'next/navigation';
+import { useAppData } from '@/context/app-data-context';
+import { notFound, useParams } from 'next/navigation';
 
-export default function PatientDetailPage({ params }: { params: { id: string } }) {
-    const patient = patients.find(p => p.id.toLowerCase() === params.id);
+export default function PatientDetailPage() {
+    const { patients } = useAppData();
+    const params = useParams();
+    const patient = patients.find(p => p.id.toLowerCase() === (params.id as string)?.toLowerCase());
 
     if (!patient) {
+        // This will show a 404 page, but it might flash the layout first.
+        // For a better UX, you might want a loading state from useAppData.
         notFound();
     }
 

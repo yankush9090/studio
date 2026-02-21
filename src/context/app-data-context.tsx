@@ -1,27 +1,61 @@
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { InventoryItem, Order, Bill } from '@/lib/types';
-import { inventory as initialInventory } from '@/lib/data';
+import type { InventoryItem, Order, Bill, Patient } from '@/lib/types';
+import { inventory as initialInventory, patients as initialPatients } from '@/lib/data';
 
 type AppDataContextType = {
   inventory: InventoryItem[];
   orders: Order[];
   bills: Bill[];
+  patients: Patient[];
   addInventoryItem: (item: Omit<InventoryItem, 'id'>) => void;
   updateInventoryItem: (itemId: string, data: { quantityToAdd: number; reorderLevel: number }) => boolean;
-  addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
   deleteInventoryItem: (itemId: string) => void;
+  addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
+  addPatient: (patientData: Omit<Patient, 'id' | 'lastVisit'>) => void;
   isDataLoaded: boolean;
 };
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
+// Helper function to generate a unique patient ID
+const generatePatientId = (
+  patient: Omit<Patient, 'id' | 'lastVisit'>,
+  existingPatients: Patient[]
+): string => {
+  const nameParts = patient.name.split(' ').filter(Boolean);
+  const firstName = nameParts[0] || 'X';
+  const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : firstName;
+
+  let baseId = (
+    firstName.charAt(0) +
+    lastName.substring(0, 3) +
+    patient.age.toString() +
+    patient.gender.charAt(0)
+  ).toUpperCase();
+
+  // Ensure minimum 6 chars
+  while (baseId.length < 6) {
+    baseId += 'X';
+  }
+
+  let finalId = baseId;
+  let counter = 1;
+  while (existingPatients.some(p => p.id === finalId)) {
+    finalId = `${baseId}${counter}`;
+    counter++;
+  }
+  return finalId;
+};
+
+
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [inventory, setInventory] = useState<InventoryItem[]>(initialInventory);
   const [orders, setOrders] = useState<Order[]>([]);
   const [bills, setBills] = useState<Bill[]>([]);
+  const [patients, setPatients] = useState<Patient[]>(initialPatients);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   useEffect(() => {
@@ -32,6 +66,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       setOrders(storedOrders ? JSON.parse(storedOrders) : []);
       const storedBills = window.localStorage.getItem('bills');
       setBills(storedBills ? JSON.parse(storedBills) : []);
+      const storedPatients = window.localStorage.getItem('patients');
+      setPatients(storedPatients ? JSON.parse(storedPatients) : initialPatients);
     } catch (error) {
       console.error('Error reading from localStorage', error);
     } finally {
@@ -68,6 +104,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [bills, isDataLoaded]);
+  
+  useEffect(() => {
+    if (isDataLoaded) {
+      try {
+        window.localStorage.setItem('patients', JSON.stringify(patients));
+      } catch (error) {
+        console.error('Error saving patients to localStorage', error);
+      }
+    }
+  }, [patients, isDataLoaded]);
 
 
   const addInventoryItem = (item: Omit<InventoryItem, 'id'>) => {
@@ -153,10 +199,21 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const addPatient = (patientData: Omit<Patient, 'id' | 'lastVisit'>) => {
+    setPatients(prev => {
+        const newPatient: Patient = {
+            ...patientData,
+            id: generatePatientId(patientData, prev),
+            lastVisit: new Date().toLocaleDateString('en-CA'),
+        };
+        return [...prev, newPatient];
+    });
+  };
+
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, addInventoryItem, updateInventoryItem, addOrder, deleteInventoryItem, addBill, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, addInventoryItem, updateInventoryItem, addOrder, deleteInventoryItem, addBill, addPatient, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>
