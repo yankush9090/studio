@@ -43,17 +43,17 @@ const FormSchema = z.object({
   // 5. Visit Details
   visitType: z.enum(['OPD', 'IPD']),
   opdDetails: z.object({
-    department: z.string(),
+    department: z.string().min(1, { message: 'Department is required.' }),
     doctorName: z.string().optional(),
-    reasonForVisit: z.string(),
-    consultationFee: z.coerce.number().positive(),
+    reasonForVisit: z.string().min(1, { message: 'Reason for visit is required.' }),
+    consultationFee: z.coerce.number().positive({ message: 'Consultation fee must be a positive number.' }),
   }).optional(),
   ipdDetails: z.object({
     ward: z.enum(['General', 'Private', 'ICU']),
-    bedNumber: z.string(),
+    bedNumber: z.string().min(1, { message: 'Bed number is required.' }),
     admittingDoctor: z.string().optional(),
-    advancePayment: z.coerce.number().positive(),
-    provisionalDiagnosis: z.string(),
+    advancePayment: z.coerce.number().positive({ message: 'Advance payment must be a positive number.' }),
+    provisionalDiagnosis: z.string().min(1, { message: 'Provisional diagnosis is required.' }),
   }).optional(),
   
   // 7. Medical History
@@ -66,14 +66,14 @@ const FormSchema = z.object({
 
 }).refine(data => {
     if (data.visitType === 'OPD') {
-        return !!data.opdDetails && data.opdDetails.department.length > 0 && data.opdDetails.consultationFee > 0;
+        return !!data.opdDetails;
     }
     if (data.visitType === 'IPD') {
-        return !!data.ipdDetails && data.ipdDetails.ward.length > 0 && data.ipdDetails.advancePayment > 0;
+        return !!data.ipdDetails;
     }
     return false;
 }, {
-    message: "Please fill the required admission details for the selected visit type.",
+    message: "Please select a visit type and fill the corresponding details.",
     path: ["visitType"],
 });
 
