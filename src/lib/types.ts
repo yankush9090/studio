@@ -22,19 +22,61 @@ export type InventoryItem = {
   gst: number; // as a percentage, e.g., 5 for 5%
 };
 
-export type Ward = 'General' | 'Private' | 'ICU' | 'OPD';
+export type Ward = 'General' | 'Private' | 'ICU';
+export type VisitType = 'OPD' | 'IPD';
 
 export type Patient = {
-  id: string;
-  name: string;
-  age: number;
+  id: string; // Auto-generated UHID
+  
+  // 1. Basic Personal Details
+  fullName: string;
   gender: 'Male' | 'Female' | 'Other';
+  dateOfBirth: string; // YYYY-MM-DD
+  age: number; // calculated from DOB
+  mobileNumber: string;
+  bloodGroup: string;
+  maritalStatus?: 'Single' | 'Married' | 'Divorced' | 'Widowed';
+  
+  // 2. Address Details
+  address: {
+    street: string;
+    city: string;
+    state: string;
+    pincode: string;
+  };
+
+  // 4. Emergency Contact
+  emergencyContact: {
+    name: string;
+    relationship: string;
+    contactNumber: string;
+  };
+
+  // 5. Visit / Admission Details
+  visitType: VisitType;
+  registrationDate: string;
+  
+  opdDetails?: {
+    department: string;
+    doctorName: string;
+    reasonForVisit: string;
+    consultationFee: number;
+  };
+  
+  ipdDetails?: {
+    ward: Ward;
+    bedNumber: string;
+    admittingDoctor: string;
+    advancePayment: number;
+    provisionalDiagnosis: string;
+  };
+  
+  // For compatibility
+  name: string;
   admissionDate: string;
-  bloodType: string;
-  ward: Ward;
-  admissionFee?: number;
-  opdFee?: number;
+  ward: 'General' | 'Private' | 'ICU' | 'OPD';
 };
+
 
 export type Appointment = {
   id: string;

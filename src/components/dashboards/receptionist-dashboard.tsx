@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
-import { ArrowUpRight, Users, Calendar, Clock, Plus, UserPlus, PlusCircle } from 'lucide-react';
+import { Calendar, Clock, Plus, UserPlus, PlusCircle } from 'lucide-react';
 import { appointments } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -12,6 +12,8 @@ import { AddPatientForm } from '@/components/patients/add-patient-form';
 import type { Appointment } from '@/lib/types';
 import { useAppData } from '@/context/app-data-context';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Users } from 'lucide-react';
+
 
 export function ReceptionistDashboard() {
   const { patients, isDataLoaded } = useAppData();
@@ -87,9 +89,9 @@ export function ReceptionistDashboard() {
                     <PlusCircle className="mr-2 h-4 w-4" /> Register Patient
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-4xl">
                   <DialogHeader>
-                    <DialogTitle>Add New Patient</DialogTitle>
+                    <DialogTitle>New Patient Registration</DialogTitle>
                   </DialogHeader>
                   <AddPatientForm setDialogOpen={setIsAddPatientOpen} />
                 </DialogContent>

@@ -19,10 +19,78 @@ export const inventory: InventoryItem[] = [
 ];
 
 export const patients: Patient[] = [
-  { id: 'JDOE45M', name: 'John Doe', age: 45, gender: 'Male', admissionDate: '2024-07-15', bloodType: 'O+', ward: 'General', admissionFee: 5000 },
-  { id: 'JSMI32F', name: 'Jane Smith', age: 32, gender: 'Female', admissionDate: '2024-07-22', bloodType: 'A-', ward: 'Private', admissionFee: 12000 },
-  { id: 'PJON67M', name: 'Peter Jones', age: 67, gender: 'Male', admissionDate: '2024-06-01', bloodType: 'B+', ward: 'ICU', admissionFee: 25000 },
-  { id: 'MWIL28F', name: 'Mary Williams', age: 28, gender: 'Female', admissionDate: '2024-07-28', bloodType: 'AB+', ward: 'OPD', opdFee: 500 },
+  {
+    id: 'PAT240715A',
+    fullName: 'John Doe',
+    name: 'John Doe',
+    age: 45,
+    gender: 'Male',
+    dateOfBirth: '1979-07-15',
+    mobileNumber: '9876543210',
+    bloodGroup: 'O+',
+    maritalStatus: 'Married',
+    address: { street: '123 Sunshine Blvd', city: 'Mumbai', state: 'Maharashtra', pincode: '400001' },
+    emergencyContact: { name: 'Jane Doe', relationship: 'Wife', contactNumber: '9876543211' },
+    visitType: 'IPD',
+    registrationDate: '2024-07-15',
+    admissionDate: '2024-07-15',
+    ward: 'General',
+    ipdDetails: {
+      ward: 'General',
+      bedNumber: 'B-101',
+      admittingDoctor: 'Dr. Evelyn Reed',
+      advancePayment: 5000,
+      provisionalDiagnosis: 'Viral Fever'
+    },
+  },
+  {
+    id: 'PAT240722B',
+    fullName: 'Jane Smith',
+    name: 'Jane Smith',
+    age: 32,
+    gender: 'Female',
+    dateOfBirth: '1992-03-22',
+    mobileNumber: '9876541234',
+    bloodGroup: 'A-',
+    maritalStatus: 'Single',
+    address: { street: '456 Moonlight Ave', city: 'Delhi', state: 'Delhi', pincode: '110001' },
+    emergencyContact: { name: 'John Smith', relationship: 'Father', contactNumber: '9876541235' },
+    visitType: 'IPD',
+    registrationDate: '2024-07-22',
+    admissionDate: '2024-07-22',
+    ward: 'Private',
+    ipdDetails: {
+      ward: 'Private',
+      bedNumber: 'P-05',
+      admittingDoctor: 'Dr. Kenji Tanaka',
+      advancePayment: 12000,
+      provisionalDiagnosis: 'Minor surgery follow-up'
+    },
+  },
+  {
+    id: 'PAT240728C',
+    fullName: 'Mary Williams',
+    name: 'Mary Williams',
+    age: 28,
+    gender: 'Female',
+    dateOfBirth: '1996-11-10',
+    mobileNumber: '9123456789',
+    bloodGroup: 'AB+',
+    maritalStatus: 'Single',
+    address: { street: '789 Starlight Ln', city: 'Bengaluru', state: 'Karnataka', pincode: '560001' },
+    emergencyContact: { name: 'David Williams', relationship: 'Brother', contactNumber: '9123456780' },
+    visitType: 'OPD',
+    registrationDate: '2024-07-28',
+    admissionDate: '2024-07-28',
+    ward: 'OPD',
+    opdDetails: {
+      department: 'General Medicine',
+      doctorName: 'Dr. Evelyn Reed',
+      reasonForVisit: 'General check-up',
+      consultationFee: 500,
+      paymentMode: 'UPI'
+    }
+  },
 ];
 
 export const beds: Bed[] = Array.from({ length: 20 }, (_, i) => {
@@ -42,7 +110,7 @@ export const beds: Bed[] = Array.from({ length: 20 }, (_, i) => {
             status = 'Available';
             break;
     }
-    const patientIds = ['JDOE45M', 'JSMI32F', 'PJON67M', 'MWIL28F'];
+    const patientIds = ['PAT240715A', 'PAT240722B'];
     return {
         id: `B${ward.charAt(0)}${(i + 1).toString().padStart(2, '0')}`,
         ward,

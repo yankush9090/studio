@@ -57,7 +57,7 @@ function Invoice({ data }: { data: { bill: Bill; patient: Patient } | null }) {
                 <div className="grid grid-cols-2 gap-4">
                     <div>
                         <h4 className="font-semibold">Billed to:</h4>
-                        <p>{patient.name}</p>
+                        <p>{patient.fullName}</p>
                         <p className="text-sm text-muted-foreground">Age: {patient.age}, Gender: {patient.gender}</p>
                         <p className="text-sm text-muted-foreground">ID: {patient.id}</p>
                     </div>
@@ -134,7 +134,7 @@ export default function BillingPage() {
     const [cart, setCart] = useState<BillItem[]>([]);
     
     const [selectedItemId, setSelectedItemId] = useState('');
-    const [quantity, setQuantity] = useState(1);
+    const [quantity, setQuantity] = useState<number | ''>(1);
 
     const [discount, setDiscount] = useState(0);
     const [paymentMode, setPaymentMode] = useState<'Cash' | 'UPI' | 'Card'>('Cash');
@@ -168,12 +168,13 @@ export default function BillingPage() {
     };
 
     const handleAddItemToCart = () => {
-        if (!selectedItem || quantity <= 0) {
+        const numQuantity = Number(quantity);
+        if (!selectedItem || numQuantity <= 0) {
             toast({ variant: 'destructive', title: 'Invalid Item', description: 'Please select a valid item and quantity.' });
             return;
         }
 
-        if (quantity > selectedItem.stock) {
+        if (numQuantity > selectedItem.stock) {
             toast({ variant: 'destructive', title: 'Out of Stock', description: `Only ${selectedItem.stock} units available.` });
             return;
         }
@@ -183,7 +184,7 @@ export default function BillingPage() {
         
         if (existingCartItemIndex > -1) {
             const newCart = [...cart];
-            newCart[existingCartItemIndex].quantity += quantity;
+            newCart[existingCartItemIndex].quantity += numQuantity;
             newCart[existingCartItemIndex].total = newCart[existingCartItemIndex].quantity * unitPrice;
             setCart(newCart);
         } else {
@@ -191,11 +192,11 @@ export default function BillingPage() {
                 itemId: selectedItem.id,
                 name: selectedItem.name,
                 brand: selectedItem.brand,
-                quantity,
+                quantity: numQuantity,
                 mrp: selectedItem.mrp,
                 unitPrice,
                 gst: selectedItem.gst,
-                total: quantity * unitPrice,
+                total: numQuantity * unitPrice,
             }]);
         }
         setSelectedItemId('');
@@ -218,7 +219,7 @@ export default function BillingPage() {
         setIsLoading(true);
 
         const newBillData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'> = {
-            patientName: foundPatient.name,
+            patientName: foundPatient.fullName,
             doctorName,
             pharmacistId,
             items: cart,
@@ -272,15 +273,15 @@ export default function BillingPage() {
                                 <Label htmlFor="patientId">Patient ID</Label>
                                 <Input
                                     id="patientId"
-                                    placeholder="Enter Patient ID (e.g., JDOE45M)"
+                                    placeholder="Enter Patient ID (e.g., PAT240730A1)"
                                     value={patientId}
                                     onChange={e => setPatientId(e.target.value)}
                                     onBlur={handlePatientIdBlur}
                                 />
                                 {foundPatient && (
                                     <div className="text-sm text-muted-foreground mt-2 p-2 bg-secondary rounded-md">
-                                        <p className="font-semibold">{foundPatient.name}</p>
-                                        <p>Age: {foundPatient.age}, Blood Type: {foundPatient.bloodType}</p>
+                                        <p className="font-semibold">{foundPatient.fullName}</p>
+                                        <p>Age: {foundPatient.age}, Blood Type: {foundPatient.bloodGroup}</p>
                                     </div>
                                 )}
                             </div>
@@ -318,7 +319,7 @@ export default function BillingPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="quantity">Quantity</Label>
-                                <Input id="quantity" type="number" value={quantity} onChange={e => setQuantity(parseInt(e.target.value, 10) || 1)} min="1" />
+                                <Input id="quantity" type="number" value={quantity} onChange={e => setQuantity(e.target.value === '' ? '' : parseInt(e.target.value, 10))} min="1" />
                             </div>
                             <Button onClick={handleAddItemToCart} disabled={!selectedItemId}>
                                 <PlusCircle className="mr-2 h-4 w-4" /> Add to Bill

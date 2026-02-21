@@ -29,9 +29,9 @@ export default function PatientsPage() {
               <PlusCircle className="mr-2 h-4 w-4" /> Add Patient
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className="sm:max-w-4xl">
             <DialogHeader>
-              <DialogTitle>Add New Patient</DialogTitle>
+              <DialogTitle>New Patient Registration</DialogTitle>
             </DialogHeader>
             <AddPatientForm setDialogOpen={setIsDialogOpen} />
           </DialogContent>
@@ -55,7 +55,7 @@ export default function PatientsPage() {
               {patients.map((patient) => (
                 <TableRow key={patient.id}>
                   <TableCell className="font-medium">{patient.id}</TableCell>
-                  <TableCell>{patient.name}</TableCell>
+                  <TableCell>{patient.fullName}</TableCell>
                   <TableCell>{patient.age}</TableCell>
                   <TableCell>
                     <Badge variant={patient.ward === 'OPD' ? 'secondary' : 'default'} className={patient.ward !== 'OPD' ? 'bg-accent text-accent-foreground' : ''}>

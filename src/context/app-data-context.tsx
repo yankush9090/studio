@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { InventoryItem, Order, Bill, Patient } from '@/lib/types';
+import type { InventoryItem, Order, Bill, Patient, VisitType } from '@/lib/types';
 import { inventory as initialInventory, patients as initialPatients } from '@/lib/data';
 
 type AppDataContextType = {
@@ -14,7 +14,7 @@ type AppDataContextType = {
   deleteInventoryItem: (itemId: string) => void;
   addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
-  addPatient: (patientData: Omit<Patient, 'id' | 'admissionDate'>) => void;
+  addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => void;
   isDataLoaded: boolean;
 };
 
@@ -22,32 +22,34 @@ const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
 // Helper function to generate a unique patient ID
 const generatePatientId = (
-  patient: Omit<Patient, 'id' | 'admissionDate'>,
   existingPatients: Patient[]
 ): string => {
-  const nameParts = patient.name.split(' ').filter(Boolean);
-  const firstName = nameParts[0] || 'X';
-  const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : firstName;
-
-  let baseId = (
-    firstName.charAt(0) +
-    lastName.substring(0, 3) +
-    patient.age.toString() +
-    patient.gender.charAt(0)
-  ).toUpperCase();
-
-  // Ensure minimum 6 chars
-  while (baseId.length < 6) {
-    baseId += 'X';
-  }
-
-  let finalId = baseId;
+  const date = new Date();
+  const year = date.getFullYear().toString().slice(-2);
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const day = date.getDate().toString().padStart(2, '0');
+  
   let counter = 1;
-  while (existingPatients.some(p => p.id === finalId)) {
-    finalId = `${baseId}${counter}`;
+  let finalId = '';
+  do {
+    const randomSuffix = String.fromCharCode(65 + Math.floor(Math.random() * 26)) + counter;
+    finalId = `PAT${year}${month}${day}${randomSuffix}`;
     counter++;
-  }
+  } while (existingPatients.some(p => p.id === finalId))
+  
   return finalId;
+};
+
+// Helper to calculate age from DOB
+const calculateAge = (dateOfBirth: string): number => {
+    const dob = new Date(dateOfBirth);
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const monthDifference = today.getMonth() - dob.getMonth();
+    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < dob.getDate())) {
+        age--;
+    }
+    return age;
 };
 
 
@@ -67,7 +69,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       const storedBills = window.localStorage.getItem('bills');
       setBills(storedBills ? JSON.parse(storedBills) : []);
       const storedPatients = window.localStorage.getItem('patients');
-      setPatients(storedPatients ? JSON.parse(storedPatients) : initialPatients);
+      setPatients(storedPatients ? JSON.parse(storedPatients) : []);
     } catch (error) {
       console.error('Error reading from localStorage', error);
     } finally {
@@ -199,14 +201,20 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const addPatient = (patientData: Omit<Patient, 'id' | 'admissionDate'>) => {
+  const addPatient = (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => {
     setPatients(prev => {
+        const registrationDate = new Date().toLocaleDateString('en-CA');
         const newPatient: Patient = {
             ...patientData,
-            id: generatePatientId(patientData, prev),
-            admissionDate: new Date().toLocaleDateString('en-CA'),
+            id: generatePatientId(prev),
+            registrationDate: registrationDate,
+            age: calculateAge(patientData.dateOfBirth),
+            // Compatibility fields
+            name: patientData.fullName,
+            admissionDate: registrationDate,
+            ward: patientData.visitType === 'IPD' ? patientData.ipdDetails!.ward : 'OPD',
         };
-        return [...prev, newPatient];
+        return [newPatient, ...prev];
     });
   };
 
