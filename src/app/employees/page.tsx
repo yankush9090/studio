@@ -12,6 +12,9 @@ import { PlusCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAppData } from '@/context/app-data-context';
 import Link from 'next/link';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const ALL_ROLES: EmployeeRole[] = ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'];
 
 function EmployeesPageContent() {
   const searchParams = useSearchParams();
@@ -21,10 +24,15 @@ function EmployeesPageContent() {
   const currentUserRole = (searchParams.get('role') as EmployeeRole) || 'Admin';
 
   const { employees, isDataLoaded } = useAppData();
+  const [roleFilter, setRoleFilter] = useState('All');
 
   const handleRowClick = (employeeId: string) => {
     router.push(`/profile/${employeeId}?${searchParams.toString()}`);
-  }
+  };
+
+  const filteredEmployees = employees.filter(
+    (employee) => roleFilter === 'All' || employee.role === roleFilter
+  );
 
   return (
     <>
@@ -33,11 +41,26 @@ function EmployeesPageContent() {
           <h1 className="text-2xl font-bold tracking-tight">Employee Management</h1>
           <p className="text-muted-foreground">Manage employee profiles, roles, and permissions.</p>
         </div>
-        <Button asChild>
-          <Link href={`/employees/new?${queryString}`}>
-            <PlusCircle className="mr-2 h-4 w-4" /> Add Employee
-          </Link>
-        </Button>
+        <div className="flex items-center gap-4">
+          <Select value={roleFilter} onValueChange={setRoleFilter}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Filter by role" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="All">All Roles</SelectItem>
+              {ALL_ROLES.map((role) => (
+                <SelectItem key={role} value={role}>
+                  {role}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button asChild>
+            <Link href={`/employees/new?${queryString}`}>
+              <PlusCircle className="mr-2 h-4 w-4" /> Add Employee
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <Card className="mt-6">
@@ -62,7 +85,7 @@ function EmployeesPageContent() {
                   </TableRow>
                 ))
               ) : (
-                employees.map((employee) => (
+                filteredEmployees.map((employee) => (
                   <TableRow key={employee.id} onClick={() => handleRowClick(employee.id)} className="cursor-pointer">
                     <TableCell>
                       <div className="font-medium">{employee.name}</div>
@@ -94,7 +117,10 @@ function EmployeesPageSkeleton() {
           <Skeleton className="h-8 w-64" />
           <Skeleton className="mt-2 h-5 w-96" />
         </div>
-        <Skeleton className="h-10 w-32" />
+        <div className="flex items-center gap-4">
+          <Skeleton className="h-10 w-44" />
+          <Skeleton className="h-10 w-32" />
+        </div>
       </div>
       <Card className="mt-6">
         <CardContent className="pt-6">
