@@ -201,7 +201,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Base Salary</p>
-                <p className="text-2xl font-bold">₹{employee.baseSalary?.toLocaleString('en-IN') || 'N/A'}</p>
+                <p className="text-xl font-bold sm:text-2xl">₹{employee.baseSalary?.toLocaleString('en-IN') || 'N/A'}</p>
                 <p className="text-xs text-muted-foreground">per month</p>
               </div>
             </div>
@@ -211,7 +211,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Overtime Pay</p>
-                <p className="text-2xl font-bold">₹{overtimePay.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+                <p className="text-xl font-bold sm:text-2xl">₹{overtimePay.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
                 <p className="text-xs text-muted-foreground">for {employee.overtimeHours || 0} hours</p>
               </div>
             </div>
@@ -221,7 +221,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Total Salary</p>
-                <p className="text-2xl font-bold">₹{totalSalary.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+                <p className="text-xl font-bold sm:text-2xl">₹{totalSalary.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
                 <p className="text-xs text-muted-foreground">for this month (est.)</p>
               </div>
             </div>
