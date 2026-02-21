@@ -7,14 +7,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { PlusCircle, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useAppData } from '@/context/app-data-context';
-import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { AddPatientForm } from '@/components/patients/add-patient-form';
 import { Badge } from '@/components/ui/badge';
+import { useSearchParams } from 'next/navigation';
 
 export default function PatientsPage() {
   const { patients } = useAppData();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
 
   return (
     <AppLayout>
@@ -23,19 +22,11 @@ export default function PatientsPage() {
           <h1 className="text-2xl font-bold tracking-tight">Patient Records</h1>
           <p className="text-muted-foreground">Maintain patient records, appointments, and billing information.</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> Add Patient
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-4xl">
-            <DialogHeader>
-              <DialogTitle>New Patient Registration</DialogTitle>
-            </DialogHeader>
-            <AddPatientForm setDialogOpen={setIsDialogOpen} />
-          </DialogContent>
-        </Dialog>
+        <Button asChild>
+          <Link href={`/patients/new?${queryString}`}>
+            <PlusCircle className="mr-2 h-4 w-4" /> Add Patient
+          </Link>
+        </Button>
       </div>
 
       <Card className="mt-6">
@@ -65,7 +56,7 @@ export default function PatientsPage() {
                   <TableCell>{patient.admissionDate}</TableCell>
                   <TableCell className="text-right">
                     <Button asChild variant="ghost" size="icon">
-                      <Link href={`/patients/${patient.id.toLowerCase()}`}>
+                      <Link href={`/patients/${patient.id.toLowerCase()}?${queryString}`}>
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     </Button>

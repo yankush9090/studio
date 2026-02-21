@@ -12,9 +12,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import type { Patient } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { ScrollArea } from '../ui/scroll-area';
 import { employees } from '@/lib/data';
 import { Textarea } from '../ui/textarea';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 const FormSchema = z.object({
   // 1. Basic Personal Details
@@ -79,9 +79,12 @@ const FormSchema = z.object({
 
 type AddPatientFormValues = z.infer<typeof FormSchema>;
 
-export function AddPatientForm({ setDialogOpen }: { setDialogOpen: (open: boolean) => void }) {
+export function AddPatientForm() {
   const { addPatient } = useAppData();
   const { toast } = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const form = useForm<AddPatientFormValues>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -104,88 +107,86 @@ export function AddPatientForm({ setDialogOpen }: { setDialogOpen: (open: boolea
       description: `${data.fullName} has been added to the patient records.`,
     });
     form.reset();
-    setDialogOpen(false);
+    router.push(`/patients?${searchParams.toString()}`);
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <ScrollArea className="h-[60vh] pr-6">
-            <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3']} className="w-full">
-            <AccordionItem value="item-1">
-                <AccordionTrigger>1. Personal Details</AccordionTrigger>
-                <AccordionContent className="space-y-4">
-                    <FormField name="fullName" render={({ field }) => ( <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="Full Name (as per ID)" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <div className="grid grid-cols-2 gap-4">
-                        <FormField name="dateOfBirth" render={({ field }) => ( <FormItem><FormLabel>Date of Birth</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="gender" render={({ field }) => ( <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Male">Male</SelectItem><SelectItem value="Female">Female</SelectItem><SelectItem value="Other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <FormField name="mobileNumber" render={({ field }) => ( <FormItem><FormLabel>Mobile Number</FormLabel><FormControl><Input placeholder="10-digit mobile number" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="bloodGroup" render={({ field }) => ( <FormItem><FormLabel>Blood Group</FormLabel><FormControl><Input placeholder="e.g., O+, A-" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    </div>
-                    <FormField name="maritalStatus" render={({ field }) => ( <FormItem><FormLabel>Marital Status (Optional)</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select marital status" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Single">Single</SelectItem><SelectItem value="Married">Married</SelectItem><SelectItem value="Divorced">Divorced</SelectItem><SelectItem value="Widowed">Widowed</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
-                </AccordionContent>
-            </AccordionItem>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3']} className="w-full">
+        <AccordionItem value="item-1">
+            <AccordionTrigger>1. Personal Details</AccordionTrigger>
+            <AccordionContent className="space-y-4">
+                <FormField name="fullName" render={({ field }) => ( <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="Full Name (as per ID)" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField name="dateOfBirth" render={({ field }) => ( <FormItem><FormLabel>Date of Birth</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField name="gender" render={({ field }) => ( <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Male">Male</SelectItem><SelectItem value="Female">Female</SelectItem><SelectItem value="Other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField name="mobileNumber" render={({ field }) => ( <FormItem><FormLabel>Mobile Number</FormLabel><FormControl><Input placeholder="10-digit mobile number" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField name="bloodGroup" render={({ field }) => ( <FormItem><FormLabel>Blood Group</FormLabel><FormControl><Input placeholder="e.g., O+, A-" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                </div>
+                <FormField name="maritalStatus" render={({ field }) => ( <FormItem><FormLabel>Marital Status (Optional)</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select marital status" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Single">Single</SelectItem><SelectItem value="Married">Married</SelectItem><SelectItem value="Divorced">Divorced</SelectItem><SelectItem value="Widowed">Widowed</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+            </AccordionContent>
+        </AccordionItem>
 
-            <AccordionItem value="item-2">
-                <AccordionTrigger>2. Address & Emergency Contact</AccordionTrigger>
-                <AccordionContent className="space-y-4">
-                    <FormField name="address.street" render={({ field }) => ( <FormItem><FormLabel>Street Address</FormLabel><FormControl><Input placeholder="House No / Street" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <div className="grid grid-cols-3 gap-4">
-                        <FormField name="address.city" render={({ field }) => ( <FormItem><FormLabel>City</FormLabel><FormControl><Input placeholder="City" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="address.state" render={({ field }) => ( <FormItem><FormLabel>State</FormLabel><FormControl><Input placeholder="State" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="address.pincode" render={({ field }) => ( <FormItem><FormLabel>Pincode</FormLabel><FormControl><Input placeholder="Pincode" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    </div>
-                    <hr className="my-4"/>
-                    <h4 className="text-sm font-medium">Emergency Contact</h4>
-                    <FormField name="emergencyContact.name" render={({ field }) => ( <FormItem><FormLabel>Contact Name</FormLabel><FormControl><Input placeholder="Emergency contact name" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <div className="grid grid-cols-2 gap-4">
-                        <FormField name="emergencyContact.relationship" render={({ field }) => ( <FormItem><FormLabel>Relationship</FormLabel><FormControl><Input placeholder="e.g., Father, Spouse" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="emergencyContact.contactNumber" render={({ field }) => ( <FormItem><FormLabel>Contact Number</FormLabel><FormControl><Input placeholder="10-digit mobile number" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    </div>
-                </AccordionContent>
-            </AccordionItem>
+        <AccordionItem value="item-2">
+            <AccordionTrigger>2. Address & Emergency Contact</AccordionTrigger>
+            <AccordionContent className="space-y-4">
+                <FormField name="address.street" render={({ field }) => ( <FormItem><FormLabel>Street Address</FormLabel><FormControl><Input placeholder="House No / Street" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <div className="grid grid-cols-3 gap-4">
+                    <FormField name="address.city" render={({ field }) => ( <FormItem><FormLabel>City</FormLabel><FormControl><Input placeholder="City" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField name="address.state" render={({ field }) => ( <FormItem><FormLabel>State</FormLabel><FormControl><Input placeholder="State" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField name="address.pincode" render={({ field }) => ( <FormItem><FormLabel>Pincode</FormLabel><FormControl><Input placeholder="Pincode" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                </div>
+                <hr className="my-4"/>
+                <h4 className="text-sm font-medium">Emergency Contact</h4>
+                <FormField name="emergencyContact.name" render={({ field }) => ( <FormItem><FormLabel>Contact Name</FormLabel><FormControl><Input placeholder="Emergency contact name" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField name="emergencyContact.relationship" render={({ field }) => ( <FormItem><FormLabel>Relationship</FormLabel><FormControl><Input placeholder="e.g., Father, Spouse" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField name="emergencyContact.contactNumber" render={({ field }) => ( <FormItem><FormLabel>Contact Number</FormLabel><FormControl><Input placeholder="10-digit mobile number" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                </div>
+            </AccordionContent>
+        </AccordionItem>
 
-            <AccordionItem value="item-3">
-                <AccordionTrigger>3. Visit & Admission Details</AccordionTrigger>
-                <AccordionContent className="space-y-4">
-                    <FormField name="visitType" render={({ field }) => ( <FormItem><FormLabel>Visit Type</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Visit Type" /></SelectTrigger></FormControl><SelectContent><SelectItem value="OPD">OPD (Outpatient)</SelectItem><SelectItem value="IPD">IPD (Inpatient)</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
-                    
-                    {watchedVisitType === 'OPD' && (
-                        <div className="p-4 border rounded-md bg-muted/50 space-y-4">
-                            <h4 className="font-semibold">OPD Details</h4>
-                            <FormField name="opdDetails.department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="e.g., General Medicine" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                            <FormField name="opdDetails.doctorName" render={({ field }) => ( <FormItem><FormLabel>Doctor</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
-                            <FormField name="opdDetails.consultationFee" render={({ field }) => ( <FormItem><FormLabel>Consultation Fee</FormLabel><FormControl><Input type="number" placeholder="e.g., 500" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                            <FormField name="opdDetails.reasonForVisit" render={({ field }) => ( <FormItem><FormLabel>Reason for Visit</FormLabel><FormControl><Textarea placeholder="Chief complaints / symptoms" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        </div>
-                    )}
-                    
-                    {watchedVisitType === 'IPD' && (
-                         <div className="p-4 border rounded-md bg-muted/50 space-y-4">
-                             <h4 className="font-semibold">IPD Details</h4>
-                             <FormField name="ipdDetails.ward" render={({ field }) => ( <FormItem><FormLabel>Ward</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Ward" /></SelectTrigger></FormControl><SelectContent><SelectItem value="General">General</SelectItem><SelectItem value="Private">Private</SelectItem><SelectItem value="ICU">ICU</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
-                             <FormField name="ipdDetails.admittingDoctor" render={({ field }) => ( <FormItem><FormLabel>Admitting Doctor</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
-                             <FormField name="ipdDetails.bedNumber" render={({ field }) => ( <FormItem><FormLabel>Bed Number</FormLabel><FormControl><Input placeholder="e.g., B-102" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                             <FormField name="ipdDetails.advancePayment" render={({ field }) => ( <FormItem><FormLabel>Advance Payment</FormLabel><FormControl><Input type="number" placeholder="e.g., 5000" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                             <FormField name="ipdDetails.provisionalDiagnosis" render={({ field }) => ( <FormItem><FormLabel>Provisional Diagnosis</FormLabel><FormControl><Textarea placeholder="Initial diagnosis by the doctor" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        </div>
-                    )}
-                </AccordionContent>
-            </AccordionItem>
+        <AccordionItem value="item-3">
+            <AccordionTrigger>3. Visit & Admission Details</AccordionTrigger>
+            <AccordionContent className="space-y-4">
+                <FormField name="visitType" render={({ field }) => ( <FormItem><FormLabel>Visit Type</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Visit Type" /></SelectTrigger></FormControl><SelectContent><SelectItem value="OPD">OPD (Outpatient)</SelectItem><SelectItem value="IPD">IPD (Inpatient)</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                
+                {watchedVisitType === 'OPD' && (
+                    <div className="p-4 border rounded-md bg-muted/50 space-y-4">
+                        <h4 className="font-semibold">OPD Details</h4>
+                        <FormField name="opdDetails.department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="e.g., General Medicine" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="opdDetails.doctorName" render={({ field }) => ( <FormItem><FormLabel>Doctor</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                        <FormField name="opdDetails.consultationFee" render={({ field }) => ( <FormItem><FormLabel>Consultation Fee</FormLabel><FormControl><Input type="number" placeholder="e.g., 500" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="opdDetails.reasonForVisit" render={({ field }) => ( <FormItem><FormLabel>Reason for Visit</FormLabel><FormControl><Textarea placeholder="Chief complaints / symptoms" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    </div>
+                )}
+                
+                {watchedVisitType === 'IPD' && (
+                     <div className="p-4 border rounded-md bg-muted/50 space-y-4">
+                         <h4 className="font-semibold">IPD Details</h4>
+                         <FormField name="ipdDetails.ward" render={({ field }) => ( <FormItem><FormLabel>Ward</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Ward" /></SelectTrigger></FormControl><SelectContent><SelectItem value="General">General</SelectItem><SelectItem value="Private">Private</SelectItem><SelectItem value="ICU">ICU</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                         <FormField name="ipdDetails.admittingDoctor" render={({ field }) => ( <FormItem><FormLabel>Admitting Doctor</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                         <FormField name="ipdDetails.bedNumber" render={({ field }) => ( <FormItem><FormLabel>Bed Number</FormLabel><FormControl><Input placeholder="e.g., B-102" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                         <FormField name="ipdDetails.advancePayment" render={({ field }) => ( <FormItem><FormLabel>Advance Payment</FormLabel><FormControl><Input type="number" placeholder="e.g., 5000" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                         <FormField name="ipdDetails.provisionalDiagnosis" render={({ field }) => ( <FormItem><FormLabel>Provisional Diagnosis</FormLabel><FormControl><Textarea placeholder="Initial diagnosis by the doctor" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    </div>
+                )}
+            </AccordionContent>
+        </AccordionItem>
 
-            <AccordionItem value="item-4">
-                <AccordionTrigger>4. Medical History (Optional)</AccordionTrigger>
-                <AccordionContent className="space-y-4">
-                    <FormField name="medicalHistory.allergies" render={({ field }) => ( <FormItem><FormLabel>Known Allergies</FormLabel><FormControl><Textarea placeholder="e.g., Penicillin, Peanuts" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="medicalHistory.existingDiseases" render={({ field }) => ( <FormItem><FormLabel>Existing Diseases</FormLabel><FormControl><Textarea placeholder="e.g., Diabetes, Hypertension" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="medicalHistory.currentMedications" render={({ field }) => ( <FormItem><FormLabel>Current Medications</FormLabel><FormControl><Textarea placeholder="List any ongoing medications" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="medicalHistory.pastSurgeries" render={({ field }) => ( <FormItem><FormLabel>Past Surgeries</FormLabel><FormControl><Textarea placeholder="List any major surgeries" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                </AccordionContent>
-            </AccordionItem>
-            </Accordion>
-        </ScrollArea>
+        <AccordionItem value="item-4">
+            <AccordionTrigger>4. Medical History (Optional)</AccordionTrigger>
+            <AccordionContent className="space-y-4">
+                <FormField name="medicalHistory.allergies" render={({ field }) => ( <FormItem><FormLabel>Known Allergies</FormLabel><FormControl><Textarea placeholder="e.g., Penicillin, Peanuts" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField name="medicalHistory.existingDiseases" render={({ field }) => ( <FormItem><FormLabel>Existing Diseases</FormLabel><FormControl><Textarea placeholder="e.g., Diabetes, Hypertension" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField name="medicalHistory.currentMedications" render={({ field }) => ( <FormItem><FormLabel>Current Medications</FormLabel><FormControl><Textarea placeholder="List any ongoing medications" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField name="medicalHistory.pastSurgeries" render={({ field }) => ( <FormItem><FormLabel>Past Surgeries</FormLabel><FormControl><Textarea placeholder="List any major surgeries" {...field} /></FormControl><FormMessage /></FormItem> )} />
+            </AccordionContent>
+        </AccordionItem>
+        </Accordion>
         <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
           {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Register Patient

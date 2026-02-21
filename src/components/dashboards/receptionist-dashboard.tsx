@@ -8,11 +8,12 @@ import { appointments } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AddAppointmentForm } from '@/components/appointments/add-appointment-form';
-import { AddPatientForm } from '@/components/patients/add-patient-form';
 import type { Appointment } from '@/lib/types';
 import { useAppData } from '@/context/app-data-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Users } from 'lucide-react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 
 export function ReceptionistDashboard() {
@@ -20,7 +21,8 @@ export function ReceptionistDashboard() {
   const [upcomingAppointments, setUpcomingAppointments] = useState(appointments.filter(a => new Date(a.date) > new Date()));
   const [todaysAppointments, setTodaysAppointments] = useState(appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString()));
   const [isAddAppointmentOpen, setIsAddAppointmentOpen] = useState(false);
-  const [isAddPatientOpen, setIsAddPatientOpen] = useState(false);
+  const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
 
   const handleAddAppointment = (newAppointment: Omit<Appointment, 'id'>) => {
     const newId = (Math.max(...appointments.map(a => parseInt(a.id))) + 1).toString();
@@ -83,19 +85,11 @@ export function ReceptionistDashboard() {
           </CardHeader>
           <CardContent>
             <div className="pt-2">
-              <Dialog open={isAddPatientOpen} onOpenChange={setIsAddPatientOpen}>
-                <DialogTrigger asChild>
-                  <Button className="w-full">
-                    <PlusCircle className="mr-2 h-4 w-4" /> Register Patient
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-4xl">
-                  <DialogHeader>
-                    <DialogTitle>New Patient Registration</DialogTitle>
-                  </DialogHeader>
-                  <AddPatientForm setDialogOpen={setIsAddPatientOpen} />
-                </DialogContent>
-              </Dialog>
+              <Button className="w-full" asChild>
+                <Link href={`/patients/new?${queryString}`}>
+                  <PlusCircle className="mr-2 h-4 w-4" /> Register Patient
+                </Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
