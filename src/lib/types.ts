@@ -73,7 +73,7 @@ export type Patient = {
   
   opdDetails?: {
     department: string;
-    doctorName: string;
+    doctorName?: string;
     reasonForVisit: string;
     consultationFee: number;
   };
@@ -81,7 +81,7 @@ export type Patient = {
   ipdDetails?: {
     ward: Ward;
     bedNumber: string;
-    admittingDoctor: string;
+    admittingDoctor?: string;
     advancePayment: number;
     provisionalDiagnosis: string;
   };

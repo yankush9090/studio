@@ -44,14 +44,14 @@ const FormSchema = z.object({
   visitType: z.enum(['OPD', 'IPD']),
   opdDetails: z.object({
     department: z.string(),
-    doctorName: z.string(),
+    doctorName: z.string().optional(),
     reasonForVisit: z.string(),
     consultationFee: z.coerce.number().positive(),
   }).optional(),
   ipdDetails: z.object({
     ward: z.enum(['General', 'Private', 'ICU']),
     bedNumber: z.string(),
-    admittingDoctor: z.string(),
+    admittingDoctor: z.string().optional(),
     advancePayment: z.coerce.number().positive(),
     provisionalDiagnosis: z.string(),
   }).optional(),
@@ -66,10 +66,10 @@ const FormSchema = z.object({
 
 }).refine(data => {
     if (data.visitType === 'OPD') {
-        return !!data.opdDetails && data.opdDetails.department.length > 0 && data.opdDetails.doctorName.length > 0 && data.opdDetails.consultationFee > 0;
+        return !!data.opdDetails && data.opdDetails.department.length > 0 && data.opdDetails.consultationFee > 0;
     }
     if (data.visitType === 'IPD') {
-        return !!data.ipdDetails && data.ipdDetails.ward.length > 0 && data.ipdDetails.admittingDoctor.length > 0 && data.ipdDetails.advancePayment > 0;
+        return !!data.ipdDetails && data.ipdDetails.ward.length > 0 && data.ipdDetails.advancePayment > 0;
     }
     return false;
 }, {
@@ -158,7 +158,7 @@ export function AddPatientForm() {
                     <div className="p-4 border rounded-md bg-muted/50 space-y-4">
                         <h4 className="font-semibold">OPD Details</h4>
                         <FormField name="opdDetails.department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="e.g., General Medicine" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="opdDetails.doctorName" render={({ field }) => ( <FormItem><FormLabel>Doctor</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                        <FormField name="opdDetails.doctorName" render={({ field }) => ( <FormItem><FormLabel>Doctor (Optional)</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
                         <FormField name="opdDetails.consultationFee" render={({ field }) => ( <FormItem><FormLabel>Consultation Fee</FormLabel><FormControl><Input type="number" placeholder="e.g., 500" {...field} /></FormControl><FormMessage /></FormItem> )} />
                         <FormField name="opdDetails.reasonForVisit" render={({ field }) => ( <FormItem><FormLabel>Reason for Visit</FormLabel><FormControl><Textarea placeholder="Chief complaints / symptoms" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     </div>
@@ -168,9 +168,9 @@ export function AddPatientForm() {
                      <div className="p-4 border rounded-md bg-muted/50 space-y-4">
                          <h4 className="font-semibold">IPD Details</h4>
                          <FormField name="ipdDetails.ward" render={({ field }) => ( <FormItem><FormLabel>Ward</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Ward" /></SelectTrigger></FormControl><SelectContent><SelectItem value="General">General</SelectItem><SelectItem value="Private">Private</SelectItem><SelectItem value="ICU">ICU</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
-                         <FormField name="ipdDetails.admittingDoctor" render={({ field }) => ( <FormItem><FormLabel>Admitting Doctor</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                         <FormField name="ipdDetails.admittingDoctor" render={({ field }) => ( <FormItem><FormLabel>Admitting Doctor (Optional)</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
                          <FormField name="ipdDetails.bedNumber" render={({ field }) => ( <FormItem><FormLabel>Bed Number</FormLabel><FormControl><Input placeholder="e.g., B-102" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                         <FormField name="ipdDetails.advancePayment" render={({ field }) => ( <FormItem><FormLabel>Advance Payment</FormLabel><FormControl><Input type="number" placeholder="e.g., 5000" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                         <FormField name="ipdDetails.advancePayment" render={({ field }) => ( <FormItem><FormLabel>Advance Payment</FormLabel><FormControl><Input type="number" placeholder="e.g., 5000" {...field} /></FormControl><FormMessage /></FormMessage> )} />
                          <FormField name="ipdDetails.provisionalDiagnosis" render={({ field }) => ( <FormItem><FormLabel>Provisional Diagnosis</FormLabel><FormControl><Textarea placeholder="Initial diagnosis by the doctor" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     </div>
                 )}

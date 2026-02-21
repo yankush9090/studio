@@ -20,10 +20,10 @@ export default function PatientsPage() {
 
   const getAttendingDoctor = (patient: Patient) => {
     if (patient.visitType === 'IPD' && patient.ipdDetails) {
-      return patient.ipdDetails.admittingDoctor;
+      return patient.ipdDetails.admittingDoctor || 'N/A';
     }
     if (patient.visitType === 'OPD' && patient.opdDetails) {
-      return patient.opdDetails.doctorName;
+      return patient.opdDetails.doctorName || 'N/A';
     }
     return 'N/A';
   };
