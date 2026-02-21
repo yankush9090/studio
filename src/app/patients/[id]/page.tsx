@@ -82,7 +82,7 @@ export default function PatientDetailPage() {
                             <span className="text-sm text-muted-foreground">Visit Type:</span>
                             <Badge variant={patient.visitType === 'OPD' ? 'secondary' : 'default'}>{patient.visitType}</Badge>
                         </div>
-                        <DetailItem label="Registered On" value={format(new Date(patient.registrationDate), 'dd MMM yyyy')} />
+                        <DetailItem label="Registered On" value={patient.registrationDate ? format(new Date(patient.registrationDate), 'dd MMM yyyy') : 'N/A'} />
                         <Separator />
                         {patient.visitType === 'OPD' && patient.opdDetails && (
                             <div className="space-y-3">
@@ -96,7 +96,7 @@ export default function PatientDetailPage() {
                          {patient.visitType === 'IPD' && patient.ipdDetails && (
                             <div className="space-y-3">
                                 <h4 className="font-medium text-sm">IPD Details</h4>
-                                <DetailItem label="Admission Date" value={format(new Date(patient.registrationDate), 'dd MMM yyyy, hh:mm a')} />
+                                <DetailItem label="Admission Date" value={patient.registrationDate ? format(new Date(patient.registrationDate), 'dd MMM yyyy, hh:mm a') : 'N/A'} />
                                 <DetailItem label="Ward" value={patient.ipdDetails.ward} />
                                 <DetailItem label="Bed Number" value={patient.ipdDetails.bedNumber} />
                                 <DetailItem label="Admitting Doctor" value={patient.ipdDetails.admittingDoctor} />
