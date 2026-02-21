@@ -22,13 +22,18 @@ export type InventoryItem = {
   gst: number; // as a percentage, e.g., 5 for 5%
 };
 
+export type Ward = 'General' | 'Private' | 'ICU' | 'OPD';
+
 export type Patient = {
   id: string;
   name: string;
   age: number;
   gender: 'Male' | 'Female' | 'Other';
-  lastVisit: string;
+  admissionDate: string;
   bloodType: string;
+  ward: Ward;
+  admissionFee?: number;
+  opdFee?: number;
 };
 
 export type Appointment = {

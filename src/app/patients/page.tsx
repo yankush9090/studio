@@ -10,6 +10,7 @@ import { useAppData } from '@/context/app-data-context';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AddPatientForm } from '@/components/patients/add-patient-form';
+import { Badge } from '@/components/ui/badge';
 
 export default function PatientsPage() {
   const { patients } = useAppData();
@@ -45,8 +46,8 @@ export default function PatientsPage() {
                 <TableHead>Patient ID</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Age</TableHead>
-                <TableHead>Gender</TableHead>
-                <TableHead>Last Visit</TableHead>
+                <TableHead>Ward/Status</TableHead>
+                <TableHead>Admission Date</TableHead>
                 <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -56,8 +57,12 @@ export default function PatientsPage() {
                   <TableCell className="font-medium">{patient.id}</TableCell>
                   <TableCell>{patient.name}</TableCell>
                   <TableCell>{patient.age}</TableCell>
-                  <TableCell>{patient.gender}</TableCell>
-                  <TableCell>{patient.lastVisit}</TableCell>
+                  <TableCell>
+                    <Badge variant={patient.ward === 'OPD' ? 'secondary' : 'default'} className={patient.ward !== 'OPD' ? 'bg-accent text-accent-foreground' : ''}>
+                        {patient.ward}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{patient.admissionDate}</TableCell>
                   <TableCell className="text-right">
                     <Button asChild variant="ghost" size="icon">
                       <Link href={`/patients/${patient.id.toLowerCase()}`}>

@@ -14,7 +14,7 @@ type AppDataContextType = {
   deleteInventoryItem: (itemId: string) => void;
   addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
-  addPatient: (patientData: Omit<Patient, 'id' | 'lastVisit'>) => void;
+  addPatient: (patientData: Omit<Patient, 'id' | 'admissionDate'>) => void;
   isDataLoaded: boolean;
 };
 
@@ -22,7 +22,7 @@ const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
 // Helper function to generate a unique patient ID
 const generatePatientId = (
-  patient: Omit<Patient, 'id' | 'lastVisit'>,
+  patient: Omit<Patient, 'id' | 'admissionDate'>,
   existingPatients: Patient[]
 ): string => {
   const nameParts = patient.name.split(' ').filter(Boolean);
@@ -199,12 +199,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const addPatient = (patientData: Omit<Patient, 'id' | 'lastVisit'>) => {
+  const addPatient = (patientData: Omit<Patient, 'id' | 'admissionDate'>) => {
     setPatients(prev => {
         const newPatient: Patient = {
             ...patientData,
             id: generatePatientId(patientData, prev),
-            lastVisit: new Date().toLocaleDateString('en-CA'),
+            admissionDate: new Date().toLocaleDateString('en-CA'),
         };
         return [...prev, newPatient];
     });

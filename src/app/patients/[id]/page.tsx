@@ -4,6 +4,8 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useAppData } from '@/context/app-data-context';
 import { notFound, useParams } from 'next/navigation';
+import { Badge } from '@/components/ui/badge';
+import { format } from 'date-fns';
 
 export default function PatientDetailPage() {
     const { patients } = useAppData();
@@ -32,10 +34,24 @@ export default function PatientDetailPage() {
                         <div className="flex justify-between"><span>Age:</span> <span className="font-medium">{patient.age}</span></div>
                         <div className="flex justify-between"><span>Gender:</span> <span className="font-medium">{patient.gender}</span></div>
                         <div className="flex justify-between"><span>Blood Type:</span> <span className="font-medium">{patient.bloodType}</span></div>
-                        <div className="flex justify-between"><span>Last Visit:</span> <span className="font-medium">{patient.lastVisit}</span></div>
                     </CardContent>
                 </Card>
-                <Card className="lg:col-span-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Admission Details</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-sm">
+                        <div className="flex justify-between"><span>Admission Date:</span> <span className="font-medium">{format(new Date(patient.admissionDate), 'dd MMM yyyy')}</span></div>
+                        <div className="flex justify-between items-center"><span>Ward:</span> <Badge variant={patient.ward === 'OPD' ? 'secondary' : 'default'}>{patient.ward}</Badge></div>
+                        {patient.admissionFee != null && (
+                             <div className="flex justify-between"><span>Admission Fee:</span> <span className="font-medium">₹{patient.admissionFee.toFixed(2)}</span></div>
+                        )}
+                        {patient.opdFee != null && (
+                             <div className="flex justify-between"><span>OPD Fee:</span> <span className="font-medium">₹{patient.opdFee.toFixed(2)}</span></div>
+                        )}
+                    </CardContent>
+                </Card>
+                <Card className="lg:col-span-1">
                     <CardHeader>
                         <CardTitle>Medical History</CardTitle>
                         <CardDescription>A log of past diagnoses and treatments.</CardDescription>

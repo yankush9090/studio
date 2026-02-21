@@ -19,10 +19,10 @@ export const inventory: InventoryItem[] = [
 ];
 
 export const patients: Patient[] = [
-  { id: 'JDOE45M', name: 'John Doe', age: 45, gender: 'Male', lastVisit: '2024-07-15', bloodType: 'O+' },
-  { id: 'JSMI32F', name: 'Jane Smith', age: 32, gender: 'Female', lastVisit: '2024-07-22', bloodType: 'A-' },
-  { id: 'PJON67M', name: 'Peter Jones', age: 67, gender: 'Male', lastVisit: '2024-06-01', bloodType: 'B+' },
-  { id: 'MWIL28F', name: 'Mary Williams', age: 28, gender: 'Female', lastVisit: '2024-07-28', bloodType: 'AB+' },
+  { id: 'JDOE45M', name: 'John Doe', age: 45, gender: 'Male', admissionDate: '2024-07-15', bloodType: 'O+', ward: 'General', admissionFee: 5000 },
+  { id: 'JSMI32F', name: 'Jane Smith', age: 32, gender: 'Female', admissionDate: '2024-07-22', bloodType: 'A-', ward: 'Private', admissionFee: 12000 },
+  { id: 'PJON67M', name: 'Peter Jones', age: 67, gender: 'Male', admissionDate: '2024-06-01', bloodType: 'B+', ward: 'ICU', admissionFee: 25000 },
+  { id: 'MWIL28F', name: 'Mary Williams', age: 28, gender: 'Female', admissionDate: '2024-07-28', bloodType: 'AB+', ward: 'OPD', opdFee: 500 },
 ];
 
 export const beds: Bed[] = Array.from({ length: 20 }, (_, i) => {
