@@ -20,7 +20,7 @@ export const inventory: InventoryItem[] = [
 
 export const patients: Patient[] = [
   {
-    id: 'PAT240730A1',
+    id: 'PAT0001',
     fullName: 'John Doe',
     name: 'John Doe',
     age: 45,
@@ -37,14 +37,14 @@ export const patients: Patient[] = [
     ward: 'General',
     ipdDetails: {
       ward: 'General',
-      bedNumber: 'B-101',
+      bedNumber: 'GEN301',
       admittingDoctor: 'Dr. Evelyn Reed',
       advancePayment: 5000,
       provisionalDiagnosis: 'Viral Fever'
     },
   },
   {
-    id: 'PAT240730B2',
+    id: 'PAT0002',
     fullName: 'Jane Smith',
     name: 'Jane Smith',
     age: 32,
@@ -61,14 +61,14 @@ export const patients: Patient[] = [
     ward: 'Private',
     ipdDetails: {
       ward: 'Private',
-      bedNumber: 'P-05',
+      bedNumber: 'PVT401',
       admittingDoctor: 'Dr. Kenji Tanaka',
       advancePayment: 12000,
       provisionalDiagnosis: 'Minor surgery follow-up'
     },
   },
   {
-    id: 'PAT240730C3',
+    id: 'PAT0003',
     fullName: 'Mary Williams',
     name: 'Mary Williams',
     age: 28,
@@ -132,10 +132,10 @@ export const beds: Bed[] = Array.from({ length: 24 }, (_, i) => {
         case 2: status = 'Cleaning'; break;
         default: status = 'Available'; break;
     }
-    const patientIds = ['PAT240730A1', 'PAT240730B2'];
+    const patientIds = ['PAT0001', 'PAT0002'];
     
     return {
-        id: `${wardCode}-${floor}${bedIndex.toString().padStart(2, '0')}`, // e.g. ICU-101, GEN-301
+        id: `${wardCode}${floor}${bedIndex.toString().padStart(2, '0')}`, // e.g. ICU101, GEN301
         ward,
         floor,
         status,

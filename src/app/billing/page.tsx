@@ -122,7 +122,7 @@ function Invoice({ data }: { data: { bill: Bill; patient: Patient } | null }) {
 }
 
 export default function BillingPage() {
-    const { inventory, patients, addBill } = useAppData();
+    const { inventory, patients, addBill, bills } = useAppData();
     const searchParams = useSearchParams();
     const { toast } = useToast();
 
@@ -234,10 +234,13 @@ export default function BillingPage() {
 
         // Simulate a delay for effect
         setTimeout(() => {
+            const maxInvNum = bills.length > 0 ? Math.max(...bills.map(b => parseInt(b.invoiceNumber.replace('INV', '')))) : 0;
+            const newInvoiceNumber = `INV${(maxInvNum + 1).toString().padStart(4, '0')}`;
+
             const billForDialog: Bill = {
                 ...newBillData,
                 id: '', // these are generated in context, but needed for type
-                invoiceNumber: `INV-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000)}`,
+                invoiceNumber: newInvoiceNumber,
                 date: new Date().toISOString()
             };
             setInvoiceData({ bill: billForDialog, patient: foundPatient });

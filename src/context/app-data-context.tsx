@@ -155,13 +155,17 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   }
 
   const addInventoryItem = (item: Omit<InventoryItem, 'id'>) => {
-    setInventory(prev => [
-      ...prev,
-      {
-        ...item,
-        id: `I${(prev.length + 1).toString().padStart(3, '0')}`,
-      }
-    ]);
+    setInventory(prev => {
+        const maxId = Math.max(0, ...prev.map(i => parseInt(i.id.replace('INV', ''))));
+        const newId = `INV${(maxId + 1).toString().padStart(3, '0')}`;
+        return [
+            ...prev,
+            {
+                ...item,
+                id: newId,
+            }
+        ];
+    });
   };
 
   const updateInventoryItem = (itemId: string, data: { quantityToAdd: number, reorderLevel: number }): boolean => {
@@ -245,18 +249,35 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   };
   
   const addBill = (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => {
-    const newBill: Bill = {
+    setBills(prev => {
+        const maxBillId = prev.length > 0 ? Math.max(...prev.map(b => parseInt(b.id.replace('B', '')))) : 0;
+        const newBillId = `B${(maxBillId + 1).toString().padStart(3, '0')}`;
+        
+        const maxInvNum = prev.length > 0 ? Math.max(...prev.map(b => parseInt(b.invoiceNumber.replace('INV', '')))) : 0;
+        const newInvoiceNumber = `INV${(maxInvNum + 1).toString().padStart(4, '0')}`;
+
+        const newBill: Bill = {
+          ...billData,
+          id: newBillId,
+          invoiceNumber: newInvoiceNumber,
+          date: new Date().toISOString(),
+        };
+        
+        return [newBill, ...prev];
+    });
+
+    // This logic needs to run *after* the state has been updated.
+    // We'll pass the new bill directly to the inventory update logic.
+    const tempNewBill: Bill = {
       ...billData,
-      id: `B${(bills.length + 1).toString().padStart(3, '0')}`,
-      invoiceNumber: `INV-${new Date().getFullYear()}-${(bills.length + 1).toString().padStart(4, '0')}`,
+      id: '', // dummy
+      invoiceNumber: '', // dummy
       date: new Date().toISOString(),
     };
-    
-    setBills(prev => [newBill, ...prev]);
 
     setInventory(prevInventory => {
       const newInventory = [...prevInventory];
-      newBill.items.forEach(billedItem => {
+      tempNewBill.items.forEach(billedItem => {
         const itemIndex = newInventory.findIndex(invItem => invItem.id === billedItem.itemId);
         if (itemIndex !== -1) {
             const originalItem = newInventory[itemIndex];

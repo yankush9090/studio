@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { Calendar, Clock, Plus, UserPlus, PlusCircle } from 'lucide-react';
-import { appointments } from '@/lib/data';
+import { appointments, patients } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AddAppointmentForm } from '@/components/appointments/add-appointment-form';
@@ -25,7 +25,8 @@ export function ReceptionistDashboard() {
   const queryString = searchParams.toString();
 
   const handleAddAppointment = (newAppointment: Omit<Appointment, 'id'>) => {
-    const newId = (Math.max(...appointments.map(a => parseInt(a.id))) + 1).toString();
+    const maxId = Math.max(0, ...[...appointments, ...upcomingAppointments].map(a => parseInt(a.id.replace('APP', '') || '0')));
+    const newId = `APP${(maxId + 1).toString().padStart(3, '0')}`;
     const appointmentWithId: Appointment = { ...newAppointment, id: newId };
     
     setUpcomingAppointments(prev => [...prev, appointmentWithId].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
