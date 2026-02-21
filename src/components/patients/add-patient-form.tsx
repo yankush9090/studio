@@ -19,11 +19,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { format } from 'date-fns';
 import { Separator } from '../ui/separator';
 
-const FormSchema = z.object({
+const basePatientSchema = z.object({
   // 1. Basic Personal Details
   fullName: z.string().min(2, { message: 'Full name must be at least 2 characters.' }),
   dateOfBirth: z.string().min(1, { message: 'Date of birth is required.' }),
-  gender: z.enum(['Male', 'Female', 'Other']),
+  gender: z.enum(['Male', 'Female', 'Other'], { required_error: 'Gender is required.' }),
   mobileNumber: z.string().min(10, { message: 'Must be a valid 10-digit mobile number.' }),
   bloodGroup: z.string().min(1, { message: 'Blood group is required.' }),
   maritalStatus: z.enum(['Single', 'Married', 'Divorced', 'Widowed']).optional(),
@@ -42,23 +42,6 @@ const FormSchema = z.object({
     relationship: z.string().min(2, { message: 'Relationship is required.' }),
     contactNumber: z.string().min(10, { message: 'Must be a valid 10-digit mobile number.' }),
   }),
-
-  // 5. Visit Details
-  visitType: z.enum(['OPD', 'IPD']),
-  opdDetails: z.object({
-    department: z.string().min(1, { message: 'Department is required.' }),
-    doctorName: z.string().optional(),
-    reasonForVisit: z.string().min(1, { message: 'Reason for visit is required.' }),
-    consultationFee: z.coerce.number().positive({ message: 'Consultation fee must be a positive number.' }),
-    paymentMode: z.enum(['Cash', 'UPI', 'Card'], { required_error: 'Payment mode is required.' }),
-  }).optional(),
-  ipdDetails: z.object({
-    ward: z.enum(['General', 'Private', 'ICU']),
-    bedNumber: z.string().min(1, { message: 'Bed number is required.' }),
-    admittingDoctor: z.string().optional(),
-    advancePayment: z.coerce.number().positive({ message: 'Advance payment must be a positive number.' }),
-    provisionalDiagnosis: z.string().min(1, { message: 'Provisional diagnosis is required.' }),
-  }).optional(),
   
   // 7. Medical History
   medicalHistory: z.object({
@@ -67,19 +50,46 @@ const FormSchema = z.object({
       currentMedications: z.string().optional(),
       pastSurgeries: z.string().optional(),
   }).optional(),
-
-}).refine(data => {
-    if (data.visitType === 'OPD') {
-        return !!data.opdDetails;
-    }
-    if (data.visitType === 'IPD') {
-        return !!data.ipdDetails;
-    }
-    return false;
-}, {
-    message: "Please select a visit type and fill the corresponding details.",
-    path: ["visitType"],
 });
+
+const opdVisitSchema = z.object({
+  visitType: z.literal('OPD'),
+  opdDetails: z.object({
+    department: z.string().min(1, { message: 'Department is required.' }),
+    doctorName: z.string().optional(),
+    reasonForVisit: z.string().min(1, { message: 'Reason for visit is required.' }),
+    consultationFee: z.coerce.number().positive({ message: 'Consultation fee must be a positive number.' }),
+    paymentMode: z.enum(['Cash', 'UPI', 'Card'], { required_error: 'Payment mode is required.' }),
+  }),
+  ipdDetails: z.undefined().optional(),
+});
+
+const ipdVisitSchema = z.object({
+  visitType: z.literal('IPD'),
+  ipdDetails: z.object({
+    ward: z.enum(['General', 'Private', 'ICU'], { required_error: 'Ward is required.' }),
+    bedNumber: z.string().min(1, { message: 'Bed number is required.' }),
+    admittingDoctor: z.string().optional(),
+    advancePayment: z.coerce.number().positive({ message: 'Advance payment must be a positive number.' }),
+    provisionalDiagnosis: z.string().min(1, { message: 'Provisional diagnosis is required.' }),
+  }),
+  opdDetails: z.undefined().optional(),
+});
+
+const FormSchema = z.intersection(
+  basePatientSchema,
+  z.discriminatedUnion('visitType', [
+    opdVisitSchema,
+    ipdVisitSchema,
+  ], {
+    errorMap: (issue, ctx) => {
+        if (issue.code === "invalid_union_discriminator") {
+            return { message: 'Please select a visit type and fill the corresponding details.' };
+        }
+        return { message: ctx.defaultError };
+    }
+  })
+);
 
 type AddPatientFormValues = z.infer<typeof FormSchema>;
 
@@ -185,6 +195,12 @@ export function AddPatientForm() {
       bloodGroup: '',
       address: { street: '', city: '', state: '', pincode: '' },
       emergencyContact: { name: '', relationship: '', contactNumber: '' },
+      medicalHistory: {
+        allergies: '',
+        existingDiseases: '',
+        currentMedications: '',
+        pastSurgeries: '',
+      },
     },
   });
 
@@ -256,31 +272,31 @@ export function AddPatientForm() {
         <AccordionItem value="item-3">
             <AccordionTrigger>3. Visit & Admission Details</AccordionTrigger>
             <AccordionContent className="space-y-4">
-                <FormField name="visitType" render={({ field }) => ( <FormItem><FormLabel>Visit Type</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Visit Type" /></SelectTrigger></FormControl><SelectContent><SelectItem value="OPD">OPD (Outpatient)</SelectItem><SelectItem value="IPD">IPD (Inpatient)</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="visitType" render={({ field }) => ( <FormItem><FormLabel>Visit Type</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Visit Type" /></SelectTrigger></FormControl><SelectContent><SelectItem value="OPD">OPD (Outpatient)</SelectItem><SelectItem value="IPD">IPD (Inpatient)</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
                 
                 {watchedVisitType === 'OPD' && (
                     <div className="p-4 border rounded-md bg-muted/50 space-y-4">
                         <h4 className="font-semibold">OPD Details</h4>
                         <div className="grid grid-cols-2 gap-4">
-                            <FormField name="opdDetails.department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="e.g., General Medicine" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                            <FormField name="opdDetails.doctorName" render={({ field }) => ( <FormItem><FormLabel>Doctor (Optional)</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                            <FormField control={form.control} name="opdDetails.department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="e.g., General Medicine" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                            <FormField control={form.control} name="opdDetails.doctorName" render={({ field }) => ( <FormItem><FormLabel>Doctor (Optional)</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                             <FormField name="opdDetails.consultationFee" render={({ field }) => ( <FormItem><FormLabel>Consultation Fee</FormLabel><FormControl><Input type="number" placeholder="e.g., 500" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                             <FormField name="opdDetails.paymentMode" render={({ field }) => ( <FormItem><FormLabel>Payment Mode</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Mode" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Cash">Cash</SelectItem><SelectItem value="UPI">UPI</SelectItem><SelectItem value="Card">Card</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                             <FormField control={form.control} name="opdDetails.consultationFee" render={({ field }) => ( <FormItem><FormLabel>Consultation Fee</FormLabel><FormControl><Input type="number" placeholder="e.g., 500" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                             <FormField control={form.control} name="opdDetails.paymentMode" render={({ field }) => ( <FormItem><FormLabel>Payment Mode</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Mode" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Cash">Cash</SelectItem><SelectItem value="UPI">UPI</SelectItem><SelectItem value="Card">Card</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
                         </div>
-                        <FormField name="opdDetails.reasonForVisit" render={({ field }) => ( <FormItem><FormLabel>Reason for Visit</FormLabel><FormControl><Textarea placeholder="Chief complaints / symptoms" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField control={form.control} name="opdDetails.reasonForVisit" render={({ field }) => ( <FormItem><FormLabel>Reason for Visit</FormLabel><FormControl><Textarea placeholder="Chief complaints / symptoms" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     </div>
                 )}
                 
                 {watchedVisitType === 'IPD' && (
                      <div className="p-4 border rounded-md bg-muted/50 space-y-4">
                          <h4 className="font-semibold">IPD Details</h4>
-                         <FormField name="ipdDetails.ward" render={({ field }) => ( <FormItem><FormLabel>Ward</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Ward" /></SelectTrigger></FormControl><SelectContent><SelectItem value="General">General</SelectItem><SelectItem value="Private">Private</SelectItem><SelectItem value="ICU">ICU</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
-                         <FormField name="ipdDetails.admittingDoctor" render={({ field }) => ( <FormItem><FormLabel>Admitting Doctor (Optional)</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
-                         <FormField name="ipdDetails.bedNumber" render={({ field }) => ( <FormItem><FormLabel>Bed Number</FormLabel><FormControl><Input placeholder="e.g., B-102" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                         <FormField name="ipdDetails.advancePayment" render={({ field }) => ( <FormItem><FormLabel>Advance Payment</FormLabel><FormControl><Input type="number" placeholder="e.g., 5000" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                         <FormField name="ipdDetails.provisionalDiagnosis" render={({ field }) => ( <FormItem><FormLabel>Provisional Diagnosis</FormLabel><FormControl><Textarea placeholder="Initial diagnosis by the doctor" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                         <FormField control={form.control} name="ipdDetails.ward" render={({ field }) => ( <FormItem><FormLabel>Ward</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Ward" /></SelectTrigger></FormControl><SelectContent><SelectItem value="General">General</SelectItem><SelectItem value="Private">Private</SelectItem><SelectItem value="ICU">ICU</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                         <FormField control={form.control} name="ipdDetails.admittingDoctor" render={({ field }) => ( <FormItem><FormLabel>Admitting Doctor (Optional)</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                         <FormField control={form.control} name="ipdDetails.bedNumber" render={({ field }) => ( <FormItem><FormLabel>Bed Number</FormLabel><FormControl><Input placeholder="e.g., B-102" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                         <FormField control={form.control} name="ipdDetails.advancePayment" render={({ field }) => ( <FormItem><FormLabel>Advance Payment</FormLabel><FormControl><Input type="number" placeholder="e.g., 5000" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                         <FormField control={form.control} name="ipdDetails.provisionalDiagnosis" render={({ field }) => ( <FormItem><FormLabel>Provisional Diagnosis</FormLabel><FormControl><Textarea placeholder="Initial diagnosis by the doctor" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     </div>
                 )}
             </AccordionContent>
