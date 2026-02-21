@@ -10,6 +10,7 @@ import {
   Receipt,
   User,
   Users,
+  ShoppingCart,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -21,6 +22,7 @@ const allNavItems = [
   { href: '/profile', icon: User, label: 'Profile', roles: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
   { href: '/employees', icon: Users, label: 'Employees', roles: ['Admin', 'Receptionist'] as EmployeeRole[] },
   { href: '/inventory', icon: Package, label: 'Inventory', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
+  { href: '/order-approvals', icon: ShoppingCart, label: 'Order Approvals', roles: ['Admin'] as EmployeeRole[] },
   { href: '/patients', icon: ClipboardList, label: 'Patients', roles: ['Admin', 'Doctor', 'Nurse', 'Receptionist'] as EmployeeRole[] },
   { href: '/beds', icon: BedDouble, label: 'Beds', roles: ['Admin', 'Doctor', 'Nurse', 'Receptionist'] as EmployeeRole[] },
   { href: '/orders', icon: Pill, label: 'Orders', roles: ['Pharmacist'] as EmployeeRole[] },

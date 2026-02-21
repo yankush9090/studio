@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { ArrowUpRight, Bed, Pill, Users } from 'lucide-react';
@@ -16,8 +15,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { useAppData } from '@/context/app-data-context';
 import { Badge } from '@/components/ui/badge';
-import { OrderConfirmationDialog } from './order-confirmation-dialog';
-import type { Order } from '@/lib/types';
 
 const patientAdmissionsData = [
     { name: 'Jan', total: 186 },
@@ -30,25 +27,18 @@ const patientAdmissionsData = [
 ];
 
 export function AdminDashboard() {
-  const { patients, orders, approveOrderRequest, inventory, beds, employees } = useAppData();
-  const [orderToConfirm, setOrderToConfirm] = useState<Order | null>(null);
+  const { patients, orders, inventory, beds, employees } = useAppData();
 
   const lowStockItems = inventory.filter(item => item.stock < item.reorderLevel);
   const occupiedBeds = beds.filter(bed => bed.status === 'Occupied').length;
   const bedOccupancyPercentage = beds.length > 0 ? Math.round((occupiedBeds / beds.length) * 100) : 0;
   const activeEmployees = employees.filter(emp => emp.status === 'Active').length;
   const pendingOrders = orders.filter(o => o.status === 'Pending');
+  const approvedOrders = orders.filter(o => o.status === 'Approved');
 
   const recentEmployeeActivity = [...employees]
     .sort((a, b) => new Date(b.lastLogin).getTime() - new Date(a.lastLogin).getTime())
     .slice(0, 5);
-
-  const handleConfirmOrder = (orderId: string, dealerId: string) => {
-    approveOrderRequest(orderId);
-    // In a real app, you'd probably save the dealerId with the order
-    console.log(`Order ${orderId} placed with dealer ${dealerId}`);
-    setOrderToConfirm(null);
-  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -157,38 +147,28 @@ export function AdminDashboard() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <CardTitle>Pending Order Requests</CardTitle>
-            <CardDescription>Requests from pharmacy that need approval.</CardDescription>
+          <CardHeader className="flex flex-row items-center">
+            <div className="grid gap-2">
+              <CardTitle>Order Requests</CardTitle>
+              <CardDescription>
+                {pendingOrders.length} pending requests need your approval.
+              </CardDescription>
+            </div>
+            <Button asChild size="sm" className="ml-auto gap-1">
+              <Link href="/order-approvals">
+                Review Orders
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </Button>
           </CardHeader>
           <CardContent>
-            {pendingOrders.length === 0 ? (
-              <div className="flex items-center justify-center py-10 text-sm text-muted-foreground">No pending requests.</div>
-            ) : (
-              <Table>
-                <TableBody>
-                  {pendingOrders.slice(0, 4).map((order) => (
-                    <TableRow key={order.id}>
-                      <TableCell>
-                        <div className="font-medium">{order.itemName}</div>
-                        <div className="text-sm text-muted-foreground">Qty: {order.quantity} {order.unit}</div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button size="sm" onClick={() => setOrderToConfirm(order)}>Approve</Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
+            <div className="text-2xl font-bold">{pendingOrders.length}</div>
+            <p className="text-xs text-muted-foreground">
+              {approvedOrders.length} orders approved and awaiting delivery.
+            </p>
           </CardContent>
         </Card>
       </div>
-      <OrderConfirmationDialog 
-        order={orderToConfirm}
-        onConfirm={handleConfirmOrder}
-        onOpenChange={(open) => !open && setOrderToConfirm(null)}
-      />
     </div>
   );
 }
