@@ -12,7 +12,7 @@ import { Loader2 } from 'lucide-react';
 import type { InventoryItem } from '@/lib/types';
 
 const FormSchema = z.object({
-  stock: z.coerce.number().min(0, { message: 'Stock cannot be negative.' }),
+  quantityToAdd: z.coerce.number().min(0, { message: 'Quantity must be a positive number.' }),
 });
 
 type UpdateStockFormValues = z.infer<typeof FormSchema>;
@@ -28,15 +28,16 @@ export function UpdateStockForm({ item, setDialogOpen }: UpdateStockFormProps) {
   const form = useForm<UpdateStockFormValues>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      stock: item.stock,
+      quantityToAdd: 0,
     },
   });
 
   function onSubmit(data: UpdateStockFormValues) {
-    updateInventoryStock(item.id, data.stock);
+    const newTotalStock = item.stock + data.quantityToAdd;
+    updateInventoryStock(item.id, data.quantityToAdd);
     toast({
       title: 'Stock Updated',
-      description: `Stock for ${item.name} has been updated to ${data.stock}. Pending orders may have been marked as delivered.`,
+      description: `Stock for ${item.name} has been updated to ${newTotalStock}. Pending orders may have been marked as delivered.`,
     });
     setDialogOpen(false);
   }
@@ -46,10 +47,10 @@ export function UpdateStockForm({ item, setDialogOpen }: UpdateStockFormProps) {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
-          name="stock"
+          name="quantityToAdd"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>New Stock Quantity</FormLabel>
+              <FormLabel>Quantity to Add</FormLabel>
               <FormControl>
                 <Input type="number" {...field} />
               </FormControl>

@@ -8,7 +8,7 @@ type AppDataContextType = {
   inventory: InventoryItem[];
   orders: Order[];
   addInventoryItem: (item: Omit<InventoryItem, 'id'>) => void;
-  updateInventoryStock: (itemId: string, newStock: number) => void;
+  updateInventoryStock: (itemId: string, quantityToAdd: number) => void;
   addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
 };
 
@@ -72,13 +72,13 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     ]);
   };
 
-  const updateInventoryStock = (itemId: string, newStock: number) => {
+  const updateInventoryStock = (itemId: string, quantityToAdd: number) => {
     let updatedItemName: string | undefined;
     setInventory(prev =>
       prev.map(item => {
         if (item.id === itemId) {
           updatedItemName = item.name;
-          return { ...item, stock: newStock };
+          return { ...item, stock: item.stock + quantityToAdd };
         }
         return item;
       })
