@@ -16,6 +16,22 @@ export default function BedsPage() {
     return acc;
   }, {} as Record<Bed['status'], number>);
 
+  const bedsByFloor = beds.reduce((acc, bed) => {
+    const floorKey = `Floor ${bed.floor}`;
+    if (!acc[floorKey]) {
+      acc[floorKey] = [];
+    }
+    acc[floorKey].push(bed);
+    return acc;
+  }, {} as Record<string, Bed[]>);
+
+  // Sort floors numerically
+  const sortedFloors = Object.keys(bedsByFloor).sort((a, b) => {
+    const floorA = parseInt(a.replace('Floor ', ''));
+    const floorB = parseInt(b.replace('Floor ', ''));
+    return floorA - floorB;
+  });
+
   const getStatusInfo = (status: Bed['status']) => {
     switch (status) {
       case 'Available':
@@ -51,32 +67,37 @@ export default function BedsPage() {
         </Card>
       </div>
 
-      <Card className="mt-6">
-        <CardHeader><CardTitle>Bed Map</CardTitle></CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {!isDataLoaded ? (
-                [...Array(12)].map((_, i) => (
-                  <Skeleton key={i} className="h-32" />
-                ))
-            ) : (
-              beds.map((bed) => (
-                <div key={bed.id} className={cn('flex flex-col items-center justify-center gap-2 rounded-lg border p-4 transition-colors', getStatusInfo(bed.status).card)}>
-                  <BedDouble className="h-8 w-8 text-foreground/70" />
-                  <p className="font-semibold">{bed.id}</p>
-                  <p className="text-xs text-muted-foreground">Floor {bed.floor} &middot; {bed.ward}</p>
-                  {bed.status === 'Occupied' && (
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <User className="h-3 w-3" />
-                      <span>{bed.patientId}</span>
+      <div className="mt-6 space-y-6">
+        {!isDataLoaded ? (
+          <>
+            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </>
+        ) : (
+          sortedFloors.map(floor => (
+            <Card key={floor}>
+              <CardHeader><CardTitle>{floor}</CardTitle></CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+                  {bedsByFloor[floor].map(bed => (
+                    <div key={bed.id} className={cn('flex flex-col items-center justify-center gap-2 rounded-lg border p-4 transition-colors', getStatusInfo(bed.status).card)}>
+                      <BedDouble className="h-8 w-8 text-foreground/70" />
+                      <p className="font-semibold">{bed.id}</p>
+                      <p className="text-xs text-muted-foreground">{bed.ward}</p>
+                      {bed.status === 'Occupied' && bed.patientId && (
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <User className="h-3 w-3" />
+                          <span>{bed.patientId}</span>
+                        </div>
+                      )}
                     </div>
-                  )}
+                  ))}
                 </div>
-              ))
-            )}
-          </div>
-        </CardContent>
-      </Card>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
     </AppLayout>
   );
 }
