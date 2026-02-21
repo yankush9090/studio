@@ -79,28 +79,36 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
         <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3']} className="w-full">
             <AccordionItem value="item-1">
                 <AccordionTrigger>1. Login & Role</AccordionTrigger>
-                <AccordionContent className="space-y-4">
-                    <FormField name="name" render={({ field }) => ( <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="e.g., Alok Nath" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="e.g., a.nath@meditrack.pro" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="role" render={({ field }) => ( <FormItem><FormLabel>Role</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value} disabled={rolesToCreate.length === 0}><FormControl><SelectTrigger><SelectValue placeholder={rolesToCreate.length === 0 ? "No roles available to create" : "Select a role"} /></SelectTrigger></FormControl><SelectContent>{rolesToCreate.map((role) => ( <SelectItem key={role} value={role}>{role}</SelectItem> ))}</SelectContent></Select><FormMessage /></FormItem> )} />
+                <AccordionContent>
+                    <div className="grid pt-4 gap-4 md:grid-cols-2">
+                        <FormField name="name" render={({ field }) => ( <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="e.g., Alok Nath" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="e.g., a.nath@meditrack.pro" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="role" render={({ field }) => ( <FormItem><FormLabel>Role</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value} disabled={rolesToCreate.length === 0}><FormControl><SelectTrigger><SelectValue placeholder={rolesToCreate.length === 0 ? "No roles available to create" : "Select a role"} /></SelectTrigger></FormControl><SelectContent>{rolesToCreate.map((role) => ( <SelectItem key={role} value={role}>{role}</SelectItem> ))}</SelectContent></Select><FormMessage /></FormItem> )} />
+                    </div>
                 </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-2">
                 <AccordionTrigger>2. Contact Details</AccordionTrigger>
-                <AccordionContent className="space-y-4">
-                    <FormField name="phone" render={({ field }) => ( <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input placeholder="e.g., 9876543210" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="alternatePhone" render={({ field }) => ( <FormItem><FormLabel>Alternate Phone (Optional)</FormLabel><FormControl><Input placeholder="e.g., 9876543211" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input placeholder="e.g., 123 Main St, Mumbai" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <AccordionContent>
+                    <div className="grid pt-4 gap-4 md:grid-cols-2">
+                        <FormField name="phone" render={({ field }) => ( <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input placeholder="e.g., 9876543210" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="alternatePhone" render={({ field }) => ( <FormItem><FormLabel>Alternate Phone (Optional)</FormLabel><FormControl><Input placeholder="e.g., 9876543211" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <div className="md:col-span-2">
+                            <FormField name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input placeholder="e.g., 123 Main St, Mumbai" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        </div>
+                    </div>
                 </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-3">
                 <AccordionTrigger>3. Professional Details</AccordionTrigger>
-                <AccordionContent className="space-y-4">
-                    <FormField name="department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="e.g., Cardiology" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="dateOfJoining" render={({ field }) => ( <FormItem><FormLabel>Date of Joining</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="shift" render={({ field }) => ( <FormItem><FormLabel>Shift</FormLabel><FormControl><Input placeholder="e.g., 9 AM - 5 PM" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="baseSalary" render={({ field }) => ( <FormItem><FormLabel>Base Salary (per month)</FormLabel><FormControl><Input type="number" placeholder="e.g., 50000" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <AccordionContent>
+                    <div className="grid pt-4 gap-4 md:grid-cols-2">
+                        <FormField name="department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="e.g., Cardiology" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="dateOfJoining" render={({ field }) => ( <FormItem><FormLabel>Date of Joining</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="shift" render={({ field }) => ( <FormItem><FormLabel>Shift</FormLabel><FormControl><Input placeholder="e.g., 9 AM - 5 PM" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="baseSalary" render={({ field }) => ( <FormItem><FormLabel>Base Salary (per month)</FormLabel><FormControl><Input type="number" placeholder="e.g., 50000" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    </div>
                 </AccordionContent>
             </AccordionItem>
         </Accordion>
