@@ -23,8 +23,8 @@ const allNavItems = [
   { href: '/inventory', icon: Package, label: 'Inventory', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
   { href: '/patients', icon: ClipboardList, label: 'Patients', roles: ['Admin', 'Doctor', 'Nurse', 'Receptionist'] as EmployeeRole[] },
   { href: '/beds', icon: BedDouble, label: 'Beds', roles: ['Admin', 'Doctor', 'Nurse', 'Receptionist'] as EmployeeRole[] },
-  { href: '/orders', icon: Pill, label: 'Orders', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
-  { href: '/billing', icon: Receipt, label: 'Billing', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
+  { href: '/orders', icon: Pill, label: 'Orders', roles: ['Pharmacist'] as EmployeeRole[] },
+  { href: '/billing', icon: Receipt, label: 'Billing', roles: ['Pharmacist'] as EmployeeRole[] },
   { href: '/smart-order', icon: Bot, label: 'Smart Order', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
 ];
 

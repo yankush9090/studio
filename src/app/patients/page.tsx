@@ -10,13 +10,14 @@ import { useAppData } from '@/context/app-data-context';
 import { Badge } from '@/components/ui/badge';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import type { Patient } from '@/lib/types';
+import type { Patient, EmployeeRole } from '@/lib/types';
 
 export default function PatientsPage() {
   const { patients } = useAppData();
   const searchParams = useSearchParams();
   const router = useRouter();
   const queryString = searchParams.toString();
+  const role = searchParams.get('role') as EmployeeRole | null;
 
   const getAttendingDoctor = (patient: Patient) => {
     if (patient.visitType === 'IPD' && patient.ipdDetails) {
@@ -39,11 +40,13 @@ export default function PatientsPage() {
           <h1 className="text-2xl font-bold tracking-tight">Patient Records</h1>
           <p className="text-muted-foreground">Maintain patient records, appointments, and billing information.</p>
         </div>
-        <Button asChild>
-          <Link href={`/patients/new?${queryString}`}>
-            <PlusCircle className="mr-2 h-4 w-4" /> Add Patient
-          </Link>
-        </Button>
+        {role !== 'Admin' && (
+          <Button asChild>
+            <Link href={`/patients/new?${queryString}`}>
+              <PlusCircle className="mr-2 h-4 w-4" /> Add Patient
+            </Link>
+          </Button>
+        )}
       </div>
 
       <Card className="mt-6">
