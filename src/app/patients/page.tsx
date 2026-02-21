@@ -4,16 +4,33 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, ArrowRight } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useAppData } from '@/context/app-data-context';
 import { Badge } from '@/components/ui/badge';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { format } from 'date-fns';
+import type { Patient } from '@/lib/types';
 
 export default function PatientsPage() {
   const { patients } = useAppData();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const queryString = searchParams.toString();
+
+  const getAttendingDoctor = (patient: Patient) => {
+    if (patient.visitType === 'IPD' && patient.ipdDetails) {
+      return patient.ipdDetails.admittingDoctor;
+    }
+    if (patient.visitType === 'OPD' && patient.opdDetails) {
+      return patient.opdDetails.doctorName;
+    }
+    return 'N/A';
+  };
+
+  const handleRowClick = (patientId: string) => {
+    router.push(`/patients/${patientId.toLowerCase()}?${queryString}`);
+  };
 
   return (
     <AppLayout>
@@ -38,13 +55,13 @@ export default function PatientsPage() {
                 <TableHead>Name</TableHead>
                 <TableHead>Age</TableHead>
                 <TableHead>Ward/Status</TableHead>
+                <TableHead>Attending Doctor</TableHead>
                 <TableHead>Admission Date</TableHead>
-                <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {patients.map((patient) => (
-                <TableRow key={patient.id}>
+                <TableRow key={patient.id} onClick={() => handleRowClick(patient.id)} className="cursor-pointer">
                   <TableCell className="font-medium">{patient.id}</TableCell>
                   <TableCell>{patient.fullName}</TableCell>
                   <TableCell>{patient.age}</TableCell>
@@ -53,14 +70,8 @@ export default function PatientsPage() {
                         {patient.ward}
                     </Badge>
                   </TableCell>
-                  <TableCell>{patient.admissionDate}</TableCell>
-                  <TableCell className="text-right">
-                    <Button asChild variant="ghost" size="icon">
-                      <Link href={`/patients/${patient.id.toLowerCase()}?${queryString}`}>
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </Button>
-                  </TableCell>
+                  <TableCell>{getAttendingDoctor(patient)}</TableCell>
+                  <TableCell>{patient.admissionDate ? format(new Date(patient.admissionDate), 'dd MMM yyyy') : 'N/A'}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
