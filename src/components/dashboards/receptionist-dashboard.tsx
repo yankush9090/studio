@@ -10,9 +10,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { AddAppointmentForm } from '@/components/appointments/add-appointment-form';
 import { Appointment } from '@/lib/types';
 import { useAppData } from '@/context/app-data-context';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function ReceptionistDashboard() {
-  const { patients } = useAppData();
+  const { patients, isDataLoaded } = useAppData();
   const [upcomingAppointments, setUpcomingAppointments] = useState(appointments.filter(a => new Date(a.date) > new Date()));
   const [todaysAppointments, setTodaysAppointments] = useState(appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString()));
   const [isAddAppointmentOpen, setIsAddAppointmentOpen] = useState(false);
@@ -38,8 +39,17 @@ export function ReceptionistDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{patients.length}</div>
-            <p className="text-xs text-muted-foreground">+2 since last month</p>
+            {isDataLoaded ? (
+              <>
+                <div className="text-2xl font-bold">{patients.length}</div>
+                <p className="text-xs text-muted-foreground">+2 since last month</p>
+              </>
+            ) : (
+              <div className="space-y-1">
+                <Skeleton className="h-7 w-12" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            )}
           </CardContent>
         </Card>
         <Card>
