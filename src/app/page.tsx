@@ -13,7 +13,7 @@ import { useAppData } from '@/context/app-data-context';
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { employees } = useAppData();
+  const { employees, isDataLoaded } = useAppData();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -26,7 +26,7 @@ export default function LoginPage() {
     // Simulate API call
     setTimeout(() => {
       const employee = employees.find(
-        (emp) => emp.email === email && emp.password === password
+        (emp) => emp.email.trim().toLowerCase() === email.trim().toLowerCase() && emp.password === password
       );
 
       if (employee) {
@@ -82,7 +82,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                disabled={isLoading}
+                disabled={isLoading || !isDataLoaded}
               />
             </div>
             <div className="space-y-2">
@@ -93,7 +93,7 @@ export default function LoginPage() {
                   variant="link"
                   className="h-auto p-0 text-xs"
                   onClick={handleForgotPassword}
-                  disabled={isLoading}
+                  disabled={isLoading || !isDataLoaded}
                 >
                   Forgot password?
                 </Button>
@@ -106,7 +106,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  disabled={isLoading}
+                  disabled={isLoading || !isDataLoaded}
                   className="pr-10"
                 />
                 <Button
@@ -115,7 +115,7 @@ export default function LoginPage() {
                   size="icon"
                   className="absolute inset-y-0 right-0 h-full w-10 text-muted-foreground"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  disabled={isLoading}
+                  disabled={isLoading || !isDataLoaded}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   <span className="sr-only">
@@ -126,9 +126,9 @@ export default function LoginPage() {
             </div>
           </CardContent>
           <CardFooter>
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {isLoading ? 'Signing In...' : 'Sign In'}
+            <Button type="submit" className="w-full" disabled={isLoading || !isDataLoaded}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isLoading ? 'Signing In...' : !isDataLoaded ? 'Loading...' : 'Sign In'}
             </Button>
           </CardFooter>
         </form>
