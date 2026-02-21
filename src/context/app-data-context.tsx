@@ -1,9 +1,10 @@
 'use client';
 
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, ReactNode } from 'react';
 import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment } from '@/lib/types';
 import { inventory as initialInventory, patients as initialPatients, employees as initialEmployees, beds as initialBeds, appointments as initialAppointments } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
+import { useLocalStorage } from '@/hooks/use-local-storage';
 
 type AppDataContextType = {
   inventory: InventoryItem[];
@@ -74,14 +75,14 @@ const calculateAge = (dateOfBirth: string): number => {
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
-  const [inventory, setInventory] = useState<InventoryItem[]>(initialInventory);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [bills, setBills] = useState<Bill[]>([]);
-  const [patients, setPatients] = useState<Patient[]>(initialPatients);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
-  const [beds, setBeds] = useState<Bed[]>(initialBeds);
-  const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
+  const [inventory, setInventory] = useLocalStorage<InventoryItem[]>('inventory', initialInventory);
+  const [orders, setOrders] = useLocalStorage<Order[]>('orders', []);
+  const [bills, setBills] = useLocalStorage<Bill[]>('bills', []);
+  const [patients, setPatients] = useLocalStorage<Patient[]>('patients', initialPatients);
+  const [notifications, setNotifications] = useLocalStorage<Notification[]>('notifications', []);
+  const [employees, setEmployees] = useLocalStorage<Employee[]>('employees', initialEmployees);
+  const [beds, setBeds] = useLocalStorage<Bed[]>('beds', initialBeds);
+  const [appointments, setAppointments] = useLocalStorage<Appointment[]>('appointments', initialAppointments);
   const isDataLoaded = true;
 
   const addNotification = (notification: Omit<Notification, 'id' | 'date' | 'read'>) => {
@@ -261,18 +262,21 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const addPatient = (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>): Patient => {
     const registrationDate = new Date().toLocaleDateString('en-CA');
-    const newPatient: Patient = {
-        ...patientData,
-        id: generatePatientId(patients),
-        registrationDate: registrationDate,
-        age: calculateAge(patientData.dateOfBirth),
-        // Compatibility fields
-        name: patientData.fullName,
-        admissionDate: registrationDate,
-        ward: patientData.visitType === 'IPD' ? patientData.ipdDetails!.ward : 'OPD',
-    };
-    setPatients(prev => [newPatient, ...prev]);
-    return newPatient;
+    let newPatient: Patient | null = null;
+    setPatients(prev => {
+        newPatient = {
+            ...patientData,
+            id: generatePatientId(prev),
+            registrationDate: registrationDate,
+            age: calculateAge(patientData.dateOfBirth),
+            // Compatibility fields
+            name: patientData.fullName,
+            admissionDate: registrationDate,
+            ward: patientData.visitType === 'IPD' ? patientData.ipdDetails!.ward : 'OPD',
+        };
+        return [newPatient, ...prev];
+    });
+    return newPatient!;
   };
 
   const addEmployee = (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {

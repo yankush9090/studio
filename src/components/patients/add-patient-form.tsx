@@ -258,11 +258,11 @@ export function AddPatientForm() {
                 </div>
                 <Separator className="!my-6"/>
                 <h4 className="text-md font-medium">Emergency Contact</h4>
-                <FormField name="emergencyContact.name" render={({ field }) => ( <FormItem><FormLabel>Contact Name</FormLabel><FormControl><Input placeholder="Emergency contact name" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField name="emergencyContact.relationship" render={({ field }) => ( <FormItem><FormLabel>Relationship</FormLabel><FormControl><Input placeholder="e.g., Father, Spouse" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField name="emergencyContact.contactNumber" render={({ field }) => ( <FormItem><FormLabel>Contact Number</FormLabel><FormControl><Input placeholder="10-digit mobile number" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                  <FormField name="emergencyContact.name" render={({ field }) => ( <FormItem><FormLabel>Contact Name</FormLabel><FormControl><Input placeholder="Emergency contact name" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                  <FormField name="emergencyContact.relationship" render={({ field }) => ( <FormItem><FormLabel>Relationship</FormLabel><FormControl><Input placeholder="e.g., Father, Spouse" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 </div>
+                <FormField name="emergencyContact.contactNumber" render={({ field }) => ( <FormItem><FormLabel>Contact Number</FormLabel><FormControl><Input placeholder="10-digit mobile number" {...field} /></FormControl><FormMessage /></FormItem> )} />
             </div>
         </div>
 
@@ -290,9 +290,11 @@ export function AddPatientForm() {
           {watchedVisitType === 'IPD' && (
                 <div className="p-4 border rounded-md bg-secondary/50 space-y-4">
                     <h4 className="font-semibold">IPD Details</h4>
-                    <FormField control={form.control} name="ipdDetails.ward" render={({ field }) => ( <FormItem><FormLabel>Ward</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Ward" /></SelectTrigger></FormControl><SelectContent><SelectItem value="General">General</SelectItem><SelectItem value="Private">Private</SelectItem><SelectItem value="ICU">ICU</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField control={form.control} name="ipdDetails.ward" render={({ field }) => ( <FormItem><FormLabel>Ward</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Ward" /></SelectTrigger></FormControl><SelectContent><SelectItem value="General">General</SelectItem><SelectItem value="Private">Private</SelectItem><SelectItem value="ICU">ICU</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                      <FormField control={form.control} name="ipdDetails.bedNumber" render={({ field }) => ( <FormItem><FormLabel>Bed Number</FormLabel><FormControl><Input placeholder="e.g., B-102" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    </div>
                     <FormField control={form.control} name="ipdDetails.admittingDoctor" render={({ field }) => ( <FormItem><FormLabel>Admitting Doctor (Optional)</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
-                    <FormField control={form.control} name="ipdDetails.bedNumber" render={({ field }) => ( <FormItem><FormLabel>Bed Number</FormLabel><FormControl><Input placeholder="e.g., B-102" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     <FormField control={form.control} name="ipdDetails.advancePayment" render={({ field }) => ( <FormItem><FormLabel>Advance Payment</FormLabel><FormControl><Input type="number" placeholder="e.g., 5000" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     <FormField control={form.control} name="ipdDetails.provisionalDiagnosis" render={({ field }) => ( <FormItem><FormLabel>Provisional Diagnosis</FormLabel><FormControl><Textarea placeholder="Initial diagnosis by the doctor" {...field} /></FormControl><FormMessage /></FormItem> )} />
               </div>
