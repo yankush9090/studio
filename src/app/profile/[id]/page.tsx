@@ -1,12 +1,19 @@
+'use client';
+
 import { AppLayout } from '@/components/layout/app-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { employees } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Mail, Briefcase, CalendarCheck, Activity, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ShieldCheck, CalendarOff } from 'lucide-react';
+import { Mail, Briefcase, CalendarCheck, Activity, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ShieldCheck, CalendarOff, Hourglass, Plus, Banknote, IndianRupee } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { AddOvertimeForm } from '@/components/overtime/add-overtime-form';
+import { Employee } from '@/lib/types';
 
 function DetailItem({ label, value, children }: { label: string; value?: string | number | null; children?: React.ReactNode }) {
     if (!value && !children) return null;
@@ -20,7 +27,7 @@ function DetailItem({ label, value, children }: { label: string; value?: string 
 }
 
 function IconDetailItem({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value?: string | React.ReactNode }) {
-  if (!value) return null;
+  if (!value && typeof value !== 'number') return null;
   return (
     <div className="flex items-center gap-3 text-sm">
       <div className="flex w-6 items-center justify-center">
@@ -32,11 +39,25 @@ function IconDetailItem({ icon: Icon, label, value }: { icon: React.ElementType,
 }
 
 export default function ProfilePage({ params }: { params: { id: string } }) {
-  const employee = employees.find(e => e.id === params.id);
+  const initialEmployee = employees.find(e => e.id === params.id);
+  const [employee, setEmployee] = useState<Employee | undefined>(initialEmployee);
+  const [isAddOvertimeOpen, setIsAddOvertimeOpen] = useState(false);
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
 
   if (!employee) {
     notFound();
+  }
+  
+  const overtimeRate = 1.5;
+  const standardWorkHours = 160; // Assuming a 40-hour week
+  const hourlyRate = employee?.baseSalary ? employee.baseSalary / standardWorkHours : 0;
+  const overtimePay = employee?.overtimeHours ? employee.overtimeHours * hourlyRate * overtimeRate : 0;
+  const totalSalary = (employee?.baseSalary || 0) + overtimePay;
+
+
+  const handleAddOvertime = ({ hours }: { hours: number }) => {
+    setEmployee(prev => prev ? { ...prev, overtimeHours: (prev.overtimeHours || 0) + hours } : prev);
+    setIsAddOvertimeOpen(false);
   }
 
   const getBgvStatusBadge = (status?: 'Completed' | 'Pending' | 'Not Started') => {
@@ -116,8 +137,22 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
         </Card>
         
         <Card className="lg:col-span-1">
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>HR & Admin Info</CardTitle>
+             <Dialog open={isAddOvertimeOpen} onOpenChange={setIsAddOvertimeOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="gap-1">
+                  <Plus className="h-4 w-4" />
+                  Add Overtime
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add Overtime</DialogTitle>
+                </DialogHeader>
+                <AddOvertimeForm onSubmit={handleAddOvertime} />
+              </DialogContent>
+            </Dialog>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between text-sm">
@@ -130,6 +165,7 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
                 </Badge>
             </div>
             <IconDetailItem icon={CalendarCheck} label="Last login" value={employee.lastLogin} />
+            <IconDetailItem icon={Hourglass} label="Overtime" value={`${employee.overtimeHours || 0} hours`} />
             <Separator />
             <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-3">
@@ -150,6 +186,44 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
                     </div>
                 </div>
             )}
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle>Payroll & Compensation</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4 md:grid-cols-3">
+             <div className="flex items-start gap-3 rounded-lg border bg-card p-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
+                <IndianRupee className="h-6 w-6" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Base Salary</p>
+                <p className="text-2xl font-bold">₹{employee.baseSalary?.toLocaleString('en-IN') || 'N/A'}</p>
+                <p className="text-xs text-muted-foreground">per month</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 rounded-lg border bg-card p-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-secondary text-secondary-foreground">
+                <Hourglass className="h-6 w-6" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Overtime Pay</p>
+                <p className="text-2xl font-bold">₹{overtimePay.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+                <p className="text-xs text-muted-foreground">for {employee.overtimeHours || 0} hours</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 rounded-lg border bg-accent/50 p-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-accent text-accent-foreground">
+                <Banknote className="h-6 w-6" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Total Salary</p>
+                <p className="text-2xl font-bold">₹{totalSalary.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+                <p className="text-xs text-muted-foreground">for this month (est.)</p>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>

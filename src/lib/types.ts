@@ -13,6 +13,7 @@ export type Employee = {
   dateOfJoining?: string;
   lastLogin: string;
   password?: string;
+  overtimeHours?: number;
 
   // New fields for more detail
   shift?: string; // e.g. "9 AM - 5 PM"
@@ -21,6 +22,7 @@ export type Employee = {
     sick: number;
     personal: number;
   };
+  baseSalary?: number;
 };
 
 export type InventoryItem = {
