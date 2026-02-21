@@ -3,15 +3,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { format } from 'date-fns';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import type { Employee, EmployeeRole } from '@/lib/types';
-import { Loader2 } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 
 const availableRoles: Record<EmployeeRole, EmployeeRole[]> = {
   Admin: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'],
@@ -32,7 +36,7 @@ const FormSchema = z.object({
   alternatePhone: z.string().optional(),
   address: z.string().optional(),
   department: z.string().optional(),
-  dateOfJoining: z.string().min(1, { message: 'Date of joining is required.' }),
+  dateOfJoining: z.date({ required_error: "Date of joining is required." }),
   shift: z.string().optional(),
   baseSalary: z.coerce.number().positive().optional(),
 });
@@ -57,7 +61,7 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
       alternatePhone: '',
       address: '',
       department: '',
-      dateOfJoining: '',
+      dateOfJoining: undefined,
       shift: '',
       baseSalary: undefined,
     },
@@ -66,7 +70,10 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
   const rolesToCreate = availableRoles[currentUserRole] || [];
 
   function onSubmit(data: AddEmployeeFormValues) {
-    onAddEmployee(data);
+    onAddEmployee({
+        ...data,
+        dateOfJoining: format(data.dateOfJoining, 'yyyy-MM-dd')
+    });
     toast({
       title: 'Employee Added',
       description: `${data.name} has been added as a ${data.role}.`,
@@ -105,7 +112,47 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
                 <AccordionContent>
                     <div className="grid pt-4 gap-4 md:grid-cols-2">
                         <FormField name="department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="e.g., Cardiology" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="dateOfJoining" render={({ field }) => ( <FormItem><FormLabel>Date of Joining</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField
+                            control={form.control}
+                            name="dateOfJoining"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-col">
+                                <FormLabel>Date of Joining</FormLabel>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                    <FormControl>
+                                        <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-full pl-3 text-left font-normal",
+                                            !field.value && "text-muted-foreground"
+                                        )}
+                                        >
+                                        {field.value ? (
+                                            format(field.value, "PPP")
+                                        ) : (
+                                            <span>Pick a date</span>
+                                        )}
+                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                        </Button>
+                                    </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar
+                                        mode="single"
+                                        selected={field.value}
+                                        onSelect={field.onChange}
+                                        disabled={(date) =>
+                                        date > new Date() || date < new Date("1990-01-01")
+                                        }
+                                        initialFocus
+                                    />
+                                    </PopoverContent>
+                                </Popover>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                         <FormField name="shift" render={({ field }) => ( <FormItem><FormLabel>Shift</FormLabel><FormControl><Input placeholder="e.g., 9 AM - 5 PM" {...field} /></FormControl><FormMessage /></FormItem> )} />
                         <FormField name="baseSalary" render={({ field }) => ( <FormItem><FormLabel>Base Salary (per month)</FormLabel><FormControl><Input type="number" placeholder="e.g., 50000" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     </div>

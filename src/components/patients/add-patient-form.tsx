@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAppData } from '@/context/app-data-context';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Printer } from 'lucide-react';
+import { CalendarIcon, Loader2, Printer } from 'lucide-react';
 import type { Patient } from '@/lib/types';
 import { Textarea } from '../ui/textarea';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -17,11 +17,14 @@ import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { format } from 'date-fns';
 import { Separator } from '../ui/separator';
+import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 
 const basePatientSchema = z.object({
   // 1. Basic Personal Details
   fullName: z.string().min(2, { message: 'Full name must be at least 2 characters.' }),
-  dateOfBirth: z.string().min(1, { message: 'Date of birth is required.' }),
+  dateOfBirth: z.date({ required_error: 'Date of birth is required.' }),
   gender: z.enum(['Male', 'Female', 'Other'], { required_error: 'Gender is required.' }),
   mobileNumber: z.string().min(10, { message: 'Must be a valid 10-digit mobile number.' }),
   bloodGroup: z.string().min(1, { message: 'Blood group is required.' }),
@@ -189,7 +192,7 @@ export function AddPatientForm() {
     resolver: zodResolver(FormSchema),
     defaultValues: {
       fullName: '',
-      dateOfBirth: '',
+      dateOfBirth: undefined,
       mobileNumber: '',
       bloodGroup: '',
       address: { street: '', city: '', state: '', pincode: '' },
@@ -208,7 +211,10 @@ export function AddPatientForm() {
   const availableBeds = beds.filter(bed => bed.status === 'Available');
 
   function onSubmit(data: AddPatientFormValues) {
-    const newPatient = addPatient(data as Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>);
+    const newPatient = addPatient({
+        ...data,
+        dateOfBirth: format(data.dateOfBirth, 'yyyy-MM-dd')
+    });
     
     toast({
       title: 'Patient Registered Successfully',
@@ -238,7 +244,47 @@ export function AddPatientForm() {
           <h3 className="text-lg font-semibold tracking-tight">1. Personal Details</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField name="fullName" render={({ field }) => ( <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="Full Name (as per ID)" {...field} /></FormControl><FormMessage /></FormItem> )} />
-            <FormField name="dateOfBirth" render={({ field }) => ( <FormItem><FormLabel>Date of Birth</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
+            <FormField
+                control={form.control}
+                name="dateOfBirth"
+                render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                    <FormLabel>Date of Birth</FormLabel>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <FormControl>
+                            <Button
+                            variant={"outline"}
+                            className={cn(
+                                "w-full pl-3 text-left font-normal",
+                                !field.value && "text-muted-foreground"
+                            )}
+                            >
+                            {field.value ? (
+                                format(field.value, "PPP")
+                            ) : (
+                                <span>Pick a date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                        </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) =>
+                            date > new Date() || date < new Date("1900-01-01")
+                            }
+                            initialFocus
+                        />
+                        </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                    </FormItem>
+                )}
+             />
             <FormField name="gender" render={({ field }) => ( <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Male">Male</SelectItem><SelectItem value="Female">Female</SelectItem><SelectItem value="Other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
             <FormField name="mobileNumber" render={({ field }) => ( <FormItem><FormLabel>Mobile Number</FormLabel><FormControl><Input placeholder="10-digit mobile number" {...field} /></FormControl><FormMessage /></FormItem> )} />
             <FormField name="bloodGroup" render={({ field }) => ( <FormItem><FormLabel>Blood Group</FormLabel><FormControl><Input placeholder="e.g., O+, A-" {...field} /></FormControl><FormMessage /></FormItem> )} />
