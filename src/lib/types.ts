@@ -13,6 +13,14 @@ export type Employee = {
   dateOfJoining?: string;
   lastLogin: string;
   password?: string;
+
+  // New fields for more detail
+  shift?: string; // e.g. "9 AM - 5 PM"
+  bgvStatus?: 'Completed' | 'Pending' | 'Not Started';
+  leaveBalance?: {
+    sick: number;
+    personal: number;
+  };
 };
 
 export type InventoryItem = {
