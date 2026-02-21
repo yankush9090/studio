@@ -179,7 +179,7 @@ function OpdReceipt({ data }: { data: Patient | null }) {
 
 
 export function AddPatientForm() {
-  const { addPatient, employees } = useAppData();
+  const { addPatient, employees, beds } = useAppData();
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -205,6 +205,7 @@ export function AddPatientForm() {
 
   const doctors = employees.filter(emp => emp.role === 'Doctor').map(d => d.name);
   const watchedVisitType = form.watch('visitType');
+  const availableBeds = beds.filter(bed => bed.status === 'Available');
 
   function onSubmit(data: AddPatientFormValues) {
     const newPatient = addPatient(data as Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>);
@@ -292,7 +293,24 @@ export function AddPatientForm() {
                     <h4 className="font-semibold">IPD Details</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <FormField control={form.control} name="ipdDetails.ward" render={({ field }) => ( <FormItem><FormLabel>Ward</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Ward" /></SelectTrigger></FormControl><SelectContent><SelectItem value="General">General</SelectItem><SelectItem value="Private">Private</SelectItem><SelectItem value="ICU">ICU</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
-                      <FormField control={form.control} name="ipdDetails.bedNumber" render={({ field }) => ( <FormItem><FormLabel>Bed Number</FormLabel><FormControl><Input placeholder="e.g., B-102" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                      <FormField control={form.control} name="ipdDetails.bedNumber" render={({ field }) => ( 
+                        <FormItem>
+                            <FormLabel>Bed Number</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value} disabled={availableBeds.length === 0}>
+                                <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder={availableBeds.length === 0 ? "No beds available" : "Select a bed"} />
+                                    </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    {availableBeds.map(bed => (
+                                        <SelectItem key={bed.id} value={bed.id}>{bed.id} ({bed.ward})</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem> 
+                      )} />
                     </div>
                     <FormField control={form.control} name="ipdDetails.admittingDoctor" render={({ field }) => ( <FormItem><FormLabel>Admitting Doctor (Optional)</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl><SelectContent>{doctors.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
                     <FormField control={form.control} name="ipdDetails.advancePayment" render={({ field }) => ( <FormItem><FormLabel>Advance Payment</FormLabel><FormControl><Input type="number" placeholder="e.g., 5000" {...field} /></FormControl><FormMessage /></FormItem> )} />

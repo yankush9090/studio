@@ -85,6 +85,8 @@ export type Patient = {
     admittingDoctor?: string;
     advancePayment: number;
     provisionalDiagnosis: string;
+    status: 'Admitted' | 'Discharged';
+    dischargeDate?: string;
   };
   
   // 7. Medical History
@@ -98,7 +100,7 @@ export type Patient = {
   // For compatibility
   name: string;
   admissionDate: string;
-  ward: 'General' | 'Private' | 'ICU' | 'OPD';
+  ward: 'General' | 'Private' | 'ICU' | 'OPD' | 'Discharged';
 };
 
 

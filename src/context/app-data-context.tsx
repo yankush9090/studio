@@ -22,6 +22,7 @@ type AppDataContextType = {
   approveOrderRequest: (orderId: string) => void;
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
   addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => Patient;
+  dischargePatient: (patientId: string) => void;
   addEmployee: (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
   addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
   markAllNotificationsAsRead: () => void;
@@ -263,20 +264,81 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const addPatient = (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>): Patient => {
     const registrationDate = new Date().toLocaleDateString('en-CA');
     let newPatient: Patient | null = null;
+    
+    const processedPatientData = { ...patientData };
+    if (processedPatientData.visitType === 'IPD' && processedPatientData.ipdDetails) {
+        (processedPatientData.ipdDetails as any).status = 'Admitted';
+    }
+
     setPatients(prev => {
+        const generatedId = generatePatientId(prev);
         newPatient = {
-            ...patientData,
-            id: generatePatientId(prev),
+            ...processedPatientData,
+            id: generatedId,
             registrationDate: registrationDate,
-            age: calculateAge(patientData.dateOfBirth),
+            age: calculateAge(processedPatientData.dateOfBirth),
             // Compatibility fields
-            name: patientData.fullName,
+            name: processedPatientData.fullName,
             admissionDate: registrationDate,
-            ward: patientData.visitType === 'IPD' ? patientData.ipdDetails!.ward : 'OPD',
+            ward: processedPatientData.visitType === 'IPD' ? processedPatientData.ipdDetails!.ward : 'OPD',
         };
+
+        if (newPatient.visitType === 'IPD' && newPatient.ipdDetails) {
+            const bedId = newPatient.ipdDetails.bedNumber;
+            setBeds(prevBeds => prevBeds.map(bed => 
+                bed.id.toLowerCase() === bedId.toLowerCase()
+                ? { ...bed, status: 'Occupied', patientId: newPatient!.id }
+                : bed
+            ));
+        }
+
         return [newPatient, ...prev];
     });
     return newPatient!;
+  };
+
+  const dischargePatient = (patientId: string) => {
+    let patientToDischarge: Patient | undefined;
+    let bedToFree: Bed | undefined;
+
+    setPatients(prevPatients => prevPatients.map(p => {
+        if (p.id === patientId && p.visitType === 'IPD' && p.ipdDetails && p.ipdDetails.status === 'Admitted') {
+            patientToDischarge = p;
+            bedToFree = beds.find(b => b.patientId === p.id);
+            return {
+                ...p,
+                ward: 'Discharged',
+                ipdDetails: {
+                    ...p.ipdDetails,
+                    status: 'Discharged',
+                    dischargeDate: new Date().toISOString(),
+                }
+            };
+        }
+        return p;
+    }));
+
+    if (bedToFree) {
+        setBeds(prevBeds => prevBeds.map(b => {
+            if (b.id === (bedToFree as Bed).id) {
+                return { ...b, status: 'Cleaning', patientId: undefined };
+            }
+            return b;
+        }));
+    }
+
+    if (patientToDischarge) {
+        toast({
+            title: 'Patient Discharged',
+            description: `${(patientToDischarge as Patient).fullName} has been discharged. Their bed is now being cleaned.`
+        });
+        addNotification({
+            title: 'Patient Discharged',
+            description: `Patient ${(patientToDischarge as Patient).fullName} (ID: ${patientId}) has been discharged. Please finalize billing.`,
+            href: `/billing?patientId=${patientId}`,
+            roles: ['Admin', 'Pharmacist'],
+        });
+    }
   };
 
   const addEmployee = (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {
@@ -306,7 +368,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, addEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, dischargePatient, addEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>

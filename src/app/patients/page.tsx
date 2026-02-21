@@ -12,9 +12,10 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import type { Patient, EmployeeRole } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 export default function PatientsPage() {
-  const { patients, isDataLoaded } = useAppData();
+  const { patients, isDataLoaded, dischargePatient } = useAppData();
   const searchParams = useSearchParams();
   const router = useRouter();
   const queryString = searchParams.toString();
@@ -61,6 +62,7 @@ export default function PatientsPage() {
                 <TableHead>Ward/Status</TableHead>
                 <TableHead>Attending Doctor</TableHead>
                 <TableHead>Admission Date</TableHead>
+                {(role === 'Admin' || role === 'Receptionist') && <TableHead className="text-right">Actions</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -73,23 +75,52 @@ export default function PatientsPage() {
                     <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
                     <TableCell><Skeleton className="h-5 w-32" /></TableCell>
                     <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                    {(role === 'Admin' || role === 'Receptionist') && <TableCell><Skeleton className="h-9 w-24 ml-auto" /></TableCell>}
                   </TableRow>
                 ))
               ) : (
-                patients.map((patient) => (
-                  <TableRow key={patient.id} onClick={() => handleRowClick(patient.id)} className="cursor-pointer">
-                    <TableCell className="font-medium">{patient.id}</TableCell>
-                    <TableCell>{patient.fullName}</TableCell>
-                    <TableCell>{patient.age}</TableCell>
-                    <TableCell>
-                      <Badge variant={patient.ward === 'OPD' ? 'secondary' : 'default'} className={patient.ward !== 'OPD' ? 'bg-accent text-accent-foreground' : ''}>
-                          {patient.ward}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{getAttendingDoctor(patient)}</TableCell>
-                    <TableCell>{patient.admissionDate ? format(new Date(patient.admissionDate), 'dd MMM yyyy') : 'N/A'}</TableCell>
-                  </TableRow>
-                ))
+                patients.map((patient) => {
+                  const isDischargeable = patient.visitType === 'IPD' && patient.ipdDetails?.status === 'Admitted';
+                  return (
+                    <TableRow key={patient.id} onClick={() => handleRowClick(patient.id)} className="cursor-pointer">
+                      <TableCell className="font-medium">{patient.id}</TableCell>
+                      <TableCell>{patient.fullName}</TableCell>
+                      <TableCell>{patient.age}</TableCell>
+                      <TableCell>
+                        <Badge 
+                          variant={patient.ward === 'OPD' ? 'secondary' : (patient.ward === 'Discharged' || (patient.ipdDetails && patient.ipdDetails.status === 'Discharged')) ? 'outline' : 'default'} 
+                          className={(patient.ward !== 'OPD' && patient.ward !== 'Discharged' && patient.ipdDetails?.status !== 'Discharged') ? 'bg-accent text-accent-foreground' : ''}>
+                            {(patient.ipdDetails && patient.ipdDetails.status === 'Discharged') ? 'Discharged' : patient.ward}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{getAttendingDoctor(patient)}</TableCell>
+                      <TableCell>{patient.admissionDate ? format(new Date(patient.admissionDate), 'dd MMM yyyy') : 'N/A'}</TableCell>
+                      {(role === 'Admin' || role === 'Receptionist') && (
+                          <TableCell className="text-right">
+                              {isDischargeable && (
+                                  <AlertDialog>
+                                      <AlertDialogTrigger asChild>
+                                      <Button variant="outline" size="sm" onClick={(e) => e.stopPropagation()}>Discharge</Button>
+                                      </AlertDialogTrigger>
+                                      <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                                      <AlertDialogHeader>
+                                          <AlertDialogTitle>Discharge {patient.fullName}?</AlertDialogTitle>
+                                          <AlertDialogDescription>
+                                          This will mark the patient as discharged and free up their bed for cleaning. This action cannot be undone.
+                                          </AlertDialogDescription>
+                                      </AlertDialogHeader>
+                                      <AlertDialogFooter>
+                                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                          <AlertDialogAction onClick={() => dischargePatient(patient.id)}>Confirm Discharge</AlertDialogAction>
+                                      </AlertDialogFooter>
+                                      </AlertDialogContent>
+                                  </AlertDialog>
+                              )}
+                          </TableCell>
+                      )}
+                    </TableRow>
+                  )
+                })
               )}
             </TableBody>
           </Table>

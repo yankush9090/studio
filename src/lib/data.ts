@@ -40,7 +40,8 @@ export const patients: Patient[] = [
       bedNumber: 'GEN301',
       admittingDoctor: 'Dr. Priya Sharma',
       advancePayment: 5000,
-      provisionalDiagnosis: 'Viral Fever'
+      provisionalDiagnosis: 'Viral Fever',
+      status: 'Admitted',
     },
   },
   {
@@ -64,7 +65,8 @@ export const patients: Patient[] = [
       bedNumber: 'PVT401',
       admittingDoctor: 'Dr. Vikram Singh',
       advancePayment: 12000,
-      provisionalDiagnosis: 'Minor surgery follow-up'
+      provisionalDiagnosis: 'Minor surgery follow-up',
+      status: 'Admitted',
     },
   },
   {
@@ -88,6 +90,7 @@ export const patients: Patient[] = [
       doctorName: 'Dr. Priya Sharma',
       reasonForVisit: 'General check-up',
       consultationFee: 500,
+      paymentMode: 'UPI'
     }
   },
 ];
