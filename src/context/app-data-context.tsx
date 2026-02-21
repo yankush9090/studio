@@ -91,7 +91,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   // Self-healing mechanism for employee data.
   // If local storage is corrupted or empty, it resets to the initial default data.
   useEffect(() => {
-    if (employeesLoaded && (!employees || employees.length === 0)) {
+    if (employeesLoaded && (!Array.isArray(employees) || employees.length === 0)) {
       setEmployees(initialEmployees);
     }
   }, [employeesLoaded, employees, setEmployees]);
