@@ -12,9 +12,10 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts';
-import { employees, inventory, beds, appointments } from '@/lib/data';
+import { employees, inventory, beds } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { useAppData } from '@/context/app-data-context';
+import { Badge } from '@/components/ui/badge';
 
 const patientAdmissionsData = [
     { name: 'Jan', total: 186 },
@@ -33,6 +34,10 @@ export function AdminDashboard() {
   const bedOccupancyPercentage = beds.length > 0 ? Math.round((occupiedBeds / beds.length) * 100) : 0;
   const activeEmployees = employees.filter(emp => emp.status === 'Active').length;
   const pendingOrders = orders.filter(o => o.status === 'Pending');
+
+  const recentEmployeeActivity = [...employees]
+    .sort((a, b) => new Date(b.lastLogin).getTime() - new Date(a.lastLogin).getTime())
+    .slice(0, 5);
 
   return (
     <div className="flex flex-col gap-6">
@@ -107,11 +112,11 @@ export function AdminDashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center">
             <div className="grid gap-2">
-              <CardTitle>Upcoming Appointments</CardTitle>
-              <CardDescription>Latest scheduled appointments.</CardDescription>
+              <CardTitle>Employee Activity</CardTitle>
+              <CardDescription>Recent employee logins and status.</CardDescription>
             </div>
             <Button asChild size="sm" className="ml-auto gap-1">
-              <Link href="/patients">
+              <Link href="/employees">
                 View All
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
@@ -120,15 +125,20 @@ export function AdminDashboard() {
           <CardContent>
             <Table>
               <TableBody>
-                {appointments.slice(0, 4).map((appointment) => (
-                  <TableRow key={appointment.id}>
+                {recentEmployeeActivity.map((employee) => (
+                  <TableRow key={employee.id}>
                     <TableCell>
-                      <div className="font-medium">{appointment.patientName}</div>
+                      <div className="font-medium">{employee.name}</div>
                       <div className="hidden text-sm text-muted-foreground md:inline">
-                        {appointment.doctorName}
+                        {employee.role}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right">{appointment.date.split(' ')[1]} {appointment.date.split(' ')[2]}</TableCell>
+                    <TableCell>
+                      <Badge variant={employee.status === 'Active' ? 'default' : 'secondary'} className={employee.status === 'Active' ? 'bg-accent text-accent-foreground' : ''}>
+                        {employee.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">{employee.lastLogin}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
