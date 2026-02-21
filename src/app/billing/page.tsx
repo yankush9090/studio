@@ -16,7 +16,6 @@ import { PlusCircle, Trash2, Loader2, Printer } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { format } from 'date-fns';
-import { employees } from '@/lib/data';
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 
 // A component to render the final invoice
@@ -122,7 +121,7 @@ function Invoice({ data }: { data: { bill: Bill; patient: Patient } | null }) {
 }
 
 export default function BillingPage() {
-    const { inventory, patients, addBill, bills } = useAppData();
+    const { inventory, patients, addBill, bills, employees } = useAppData();
     const searchParams = useSearchParams();
     const { toast } = useToast();
 

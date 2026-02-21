@@ -8,11 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Stethoscope, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { employees } from '@/lib/data';
+import { useAppData } from '@/context/app-data-context';
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { employees } = useAppData();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
