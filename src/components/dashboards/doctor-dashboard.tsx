@@ -4,13 +4,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { ArrowUpRight, UserPlus, CalendarCheck, Stethoscope } from 'lucide-react';
 import Link from 'next/link';
-import { appointments, patients } from '@/lib/data';
 import { Button } from '@/components/ui/button';
+import { useAppData } from '@/context/app-data-context';
 
 // Assuming a logged-in doctor, you'd get this from auth context
-const CURRENT_DOCTOR_NAME = 'Dr. Emily Carter'; 
+const CURRENT_DOCTOR_NAME = 'Dr. Evelyn Reed'; 
 
 export function DoctorDashboard() {
+  const { appointments } = useAppData();
   const doctorAppointments = appointments.filter(a => a.doctorName === CURRENT_DOCTOR_NAME);
   const todaysAppointments = doctorAppointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString());
   const uniquePatientIds = new Set(doctorAppointments.map(a => a.patientName)); // Simplified for prototype

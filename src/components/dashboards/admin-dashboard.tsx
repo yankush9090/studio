@@ -13,7 +13,6 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts';
-import { employees, inventory, beds } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { useAppData } from '@/context/app-data-context';
 import { Badge } from '@/components/ui/badge';
@@ -31,7 +30,7 @@ const patientAdmissionsData = [
 ];
 
 export function AdminDashboard() {
-  const { patients, orders, approveOrderRequest } = useAppData();
+  const { patients, orders, approveOrderRequest, inventory, beds, employees } = useAppData();
   const [orderToConfirm, setOrderToConfirm] = useState<Order | null>(null);
 
   const lowStockItems = inventory.filter(item => item.stock < item.reorderLevel);

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { Calendar, Clock, Plus, UserPlus, PlusCircle } from 'lucide-react';
-import { appointments, patients } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AddAppointmentForm } from '@/components/appointments/add-appointment-form';
@@ -17,22 +16,16 @@ import { useSearchParams } from 'next/navigation';
 
 
 export function ReceptionistDashboard() {
-  const { patients, isDataLoaded } = useAppData();
-  const [upcomingAppointments, setUpcomingAppointments] = useState(appointments.filter(a => new Date(a.date) > new Date()));
-  const [todaysAppointments, setTodaysAppointments] = useState(appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString()));
+  const { patients, appointments, addAppointment, isDataLoaded } = useAppData();
   const [isAddAppointmentOpen, setIsAddAppointmentOpen] = useState(false);
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
 
+  const upcomingAppointments = appointments.filter(a => new Date(a.date) > new Date());
+  const todaysAppointments = appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString());
+
   const handleAddAppointment = (newAppointment: Omit<Appointment, 'id'>) => {
-    const maxId = Math.max(0, ...[...appointments, ...upcomingAppointments].map(a => parseInt(a.id.replace('APP', '') || '0')));
-    const newId = `APP${(maxId + 1).toString().padStart(3, '0')}`;
-    const appointmentWithId: Appointment = { ...newAppointment, id: newId };
-    
-    setUpcomingAppointments(prev => [...prev, appointmentWithId].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
-    if (new Date(newAppointment.date).toDateString() === new Date().toDateString()) {
-      setTodaysAppointments(prev => [...prev, appointmentWithId]);
-    }
+    addAppointment(newAppointment);
     setIsAddAppointmentOpen(false); // Close the dialog
   };
 

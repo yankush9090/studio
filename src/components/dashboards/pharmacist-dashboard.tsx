@@ -3,9 +3,10 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Pill, AlertTriangle, CheckCircle, PackageX } from 'lucide-react';
-import { inventory } from '@/lib/data';
+import { useAppData } from '@/context/app-data-context';
 
 export function PharmacistDashboard() {
+  const { inventory } = useAppData();
   const lowStockItems = inventory.filter(item => item.stock > 0 && item.stock <= item.reorderLevel);
   const inStockItems = inventory.filter(item => item.stock > item.reorderLevel);
   const outOfStockItems = inventory.filter(item => item.stock === 0);

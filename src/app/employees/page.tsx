@@ -8,11 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { employees as initialEmployees } from '@/lib/data';
 import type { Employee, EmployeeRole } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
 import { AddEmployeeForm } from '@/components/employees/add-employee-form';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAppData } from '@/context/app-data-context';
 
 function EmployeesPageContent() {
   const searchParams = useSearchParams();
@@ -20,17 +20,11 @@ function EmployeesPageContent() {
   // Default to 'Admin' for prototype robustness if role is not present
   const currentUserRole = (searchParams.get('role') as EmployeeRole) || 'Admin';
 
-  const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
+  const { employees, addEmployee } = useAppData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const handleAddEmployee = (newEmployeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {
-    const newEmployee: Employee = {
-      ...newEmployeeData,
-      id: `EMP${(employees.length + 1).toString().padStart(3, '0')}`,
-      status: 'Active',
-      lastLogin: new Date().toLocaleDateString(),
-    };
-    setEmployees(prev => [...prev, newEmployee]);
+    addEmployee(newEmployeeData);
     setIsDialogOpen(false);
   };
 

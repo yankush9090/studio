@@ -1,8 +1,8 @@
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { InventoryItem, Order, Bill, Patient, Notification } from '@/lib/types';
-import { inventory as initialInventory, patients as initialPatients } from '@/lib/data';
+import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment } from '@/lib/types';
+import { inventory as initialInventory, patients as initialPatients, employees as initialEmployees, beds as initialBeds, appointments as initialAppointments } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 
 type AppDataContextType = {
@@ -11,6 +11,9 @@ type AppDataContextType = {
   bills: Bill[];
   patients: Patient[];
   notifications: Notification[];
+  employees: Employee[];
+  beds: Bed[];
+  appointments: Appointment[];
   addInventoryItem: (item: Omit<InventoryItem, 'id'>) => void;
   updateInventoryItem: (itemId: string, data: { quantityToAdd: number; reorderLevel: number }) => boolean;
   deleteInventoryItem: (itemId: string) => void;
@@ -18,6 +21,8 @@ type AppDataContextType = {
   approveOrderRequest: (orderId: string) => void;
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
   addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => void;
+  addEmployee: (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
+  addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
   markAllNotificationsAsRead: () => void;
   isDataLoaded: boolean;
 };
@@ -67,6 +72,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [bills, setBills] = useState<Bill[]>([]);
   const [patients, setPatients] = useState<Patient[]>(initialPatients);
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
+  const [beds, setBeds] = useState<Bed[]>(initialBeds);
+  const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   useEffect(() => {
@@ -81,6 +89,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       setPatients(storedPatients ? JSON.parse(storedPatients) : []);
       const storedNotifications = window.localStorage.getItem('notifications');
       setNotifications(storedNotifications ? JSON.parse(storedNotifications) : []);
+      const storedEmployees = window.localStorage.getItem('employees');
+      setEmployees(storedEmployees ? JSON.parse(storedEmployees) : initialEmployees);
+      const storedBeds = window.localStorage.getItem('beds');
+      setBeds(storedBeds ? JSON.parse(storedBeds) : initialBeds);
+      const storedAppointments = window.localStorage.getItem('appointments');
+      setAppointments(storedAppointments ? JSON.parse(storedAppointments) : initialAppointments);
     } catch (error) {
       console.error('Error reading from localStorage', error);
     } finally {
@@ -137,6 +151,36 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [notifications, isDataLoaded]);
+
+  useEffect(() => {
+    if (isDataLoaded) {
+      try {
+        window.localStorage.setItem('employees', JSON.stringify(employees));
+      } catch (error) {
+        console.error('Error saving employees to localStorage', error);
+      }
+    }
+  }, [employees, isDataLoaded]);
+
+  useEffect(() => {
+    if (isDataLoaded) {
+      try {
+        window.localStorage.setItem('beds', JSON.stringify(beds));
+      } catch (error) {
+        console.error('Error saving beds to localStorage', error);
+      }
+    }
+  }, [beds, isDataLoaded]);
+
+  useEffect(() => {
+    if (isDataLoaded) {
+      try {
+        window.localStorage.setItem('appointments', JSON.stringify(appointments));
+      } catch (error) {
+        console.error('Error saving appointments to localStorage', error);
+      }
+    }
+  }, [appointments, isDataLoaded]);
 
   const addNotification = (notification: Omit<Notification, 'id' | 'date' | 'read'>) => {
     setNotifications(prev => [
@@ -250,10 +294,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   
   const addBill = (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => {
     setBills(prev => {
-        const maxBillId = prev.length > 0 ? Math.max(...prev.map(b => parseInt(b.id.replace('B', '')))) : 0;
+        const maxBillId = prev.length > 0 ? Math.max(...prev.map(b => parseInt(b.id.replace('B', '') || '0'))) : 0;
         const newBillId = `B${(maxBillId + 1).toString().padStart(3, '0')}`;
         
-        const maxInvNum = prev.length > 0 ? Math.max(...prev.map(b => parseInt(b.invoiceNumber.replace('INV', '')))) : 0;
+        const maxInvNum = prev.length > 0 ? Math.max(...prev.map(b => parseInt(b.invoiceNumber.replace('INV', '') || '0'))) : 0;
         const newInvoiceNumber = `INV${(maxInvNum + 1).toString().padStart(4, '0')}`;
 
         const newBill: Bill = {
@@ -330,10 +374,32 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const addEmployee = (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {
+    setEmployees(prev => {
+      const newEmployee: Employee = {
+        ...employeeData,
+        id: `EMP${(prev.length + 1).toString().padStart(3, '0')}`,
+        status: 'Active',
+        lastLogin: new Date().toLocaleDateString(),
+      };
+      return [...prev, newEmployee];
+    });
+  };
+
+  const addAppointment = (appointmentData: Omit<Appointment, 'id'>) => {
+    setAppointments(prev => {
+      const maxId = Math.max(0, ...prev.map(a => parseInt(a.id.replace('APP', '') || '0')));
+      const newId = `APP${(maxId + 1).toString().padStart(3, '0')}`;
+      const newAppointment: Appointment = { ...appointmentData, id: newId };
+      const sortedAppointments = [...prev, newAppointment].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      return sortedAppointments;
+    });
+  };
+
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, notifications, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, markAllNotificationsAsRead, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, addEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>
