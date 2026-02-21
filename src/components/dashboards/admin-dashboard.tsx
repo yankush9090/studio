@@ -98,7 +98,7 @@ export function AdminDashboard() {
                   }}
                 />
                 <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-              </BarChart>.
+              </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
@@ -159,7 +159,6 @@ export function AdminDashboard() {
                   ))}
                 </TableBody>
               </Table>
-            </Table>
             )}
           </CardContent>
         </Card>
