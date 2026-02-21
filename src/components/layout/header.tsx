@@ -5,18 +5,23 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Stethoscope } from 'lucide-react';
+import { Menu, Stethoscope, Bell } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { SidebarNav } from './sidebar-nav';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { employees } from '@/lib/data';
+import { useAppData } from '@/context/app-data-context';
+import { formatDistanceToNow } from 'date-fns';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 export function Header() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
@@ -25,6 +30,9 @@ export function Header() {
   const role = searchParams.get('role');
   const currentUser = employees.find(emp => emp.id === id);
   const queryString = searchParams.toString();
+  const { notifications, markAllNotificationsAsRead } = useAppData();
+
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   const createHref = (baseHref: string) => {
     if (baseHref === '/profile' && id) {
@@ -59,6 +67,39 @@ export function Header() {
       </Sheet>
 
       <div className="flex w-full items-center justify-end gap-4">
+        <DropdownMenu onOpenChange={(open) => { if (open) markAllNotificationsAsRead() }}>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon" className="relative rounded-full">
+              <Bell className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <Badge className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full p-0">{unreadCount}</Badge>
+              )}
+              <span className="sr-only">Toggle notifications</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-80">
+            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              {notifications.length > 0 ? (
+                notifications.slice(0, 5).map(notification => (
+                  <Link key={notification.id} href={createHref(notification.href || '#')}>
+                    <DropdownMenuItem className={cn("flex-col items-start whitespace-normal", !notification.read && "bg-secondary")}>
+                      <div className="font-semibold">{notification.title}</div>
+                      <p className="text-xs text-muted-foreground">{notification.description}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{formatDistanceToNow(new Date(notification.date), { addSuffix: true })}</p>
+                    </DropdownMenuItem>
+                  </Link>
+                ))
+              ) : (
+                <div className="p-4 text-center text-sm text-muted-foreground">
+                  No new notifications
+                </div>
+              )}
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="secondary" size="icon" className="rounded-full">

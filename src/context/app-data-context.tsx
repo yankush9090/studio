@@ -1,20 +1,23 @@
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { InventoryItem, Order, Bill, Patient, VisitType } from '@/lib/types';
+import type { InventoryItem, Order, Bill, Patient, Notification } from '@/lib/types';
 import { inventory as initialInventory, patients as initialPatients } from '@/lib/data';
+import { useToast } from '@/hooks/use-toast';
 
 type AppDataContextType = {
   inventory: InventoryItem[];
   orders: Order[];
   bills: Bill[];
   patients: Patient[];
+  notifications: Notification[];
   addInventoryItem: (item: Omit<InventoryItem, 'id'>) => void;
   updateInventoryItem: (itemId: string, data: { quantityToAdd: number; reorderLevel: number }) => boolean;
   deleteInventoryItem: (itemId: string) => void;
   addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
   addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => void;
+  markAllNotificationsAsRead: () => void;
   isDataLoaded: boolean;
 };
 
@@ -54,10 +57,12 @@ const calculateAge = (dateOfBirth: string): number => {
 
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
+  const { toast } = useToast();
   const [inventory, setInventory] = useState<InventoryItem[]>(initialInventory);
   const [orders, setOrders] = useState<Order[]>([]);
   const [bills, setBills] = useState<Bill[]>([]);
   const [patients, setPatients] = useState<Patient[]>(initialPatients);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   useEffect(() => {
@@ -70,6 +75,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       setBills(storedBills ? JSON.parse(storedBills) : []);
       const storedPatients = window.localStorage.getItem('patients');
       setPatients(storedPatients ? JSON.parse(storedPatients) : []);
+      const storedNotifications = window.localStorage.getItem('notifications');
+      setNotifications(storedNotifications ? JSON.parse(storedNotifications) : []);
     } catch (error) {
       console.error('Error reading from localStorage', error);
     } finally {
@@ -117,6 +124,31 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }
   }, [patients, isDataLoaded]);
 
+  useEffect(() => {
+    if (isDataLoaded) {
+      try {
+        window.localStorage.setItem('notifications', JSON.stringify(notifications));
+      } catch (error) {
+        console.error('Error saving notifications to localStorage', error);
+      }
+    }
+  }, [notifications, isDataLoaded]);
+
+  const addNotification = (notification: Omit<Notification, 'id' | 'date' | 'read'>) => {
+    setNotifications(prev => [
+      {
+        ...notification,
+        id: `N${(prev.length + 1).toString().padStart(3, '0')}`,
+        date: new Date().toISOString(),
+        read: false,
+      },
+      ...prev,
+    ]);
+  };
+  
+  const markAllNotificationsAsRead = () => {
+      setNotifications(prev => prev.map(n => ({...n, read: true})));
+  }
 
   const addInventoryItem = (item: Omit<InventoryItem, 'id'>) => {
     setInventory(prev => [
@@ -191,10 +223,28 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       newBill.items.forEach(billedItem => {
         const itemIndex = newInventory.findIndex(invItem => invItem.id === billedItem.itemId);
         if (itemIndex !== -1) {
+            const originalItem = newInventory[itemIndex];
+            const newStock = originalItem.stock - billedItem.quantity;
             newInventory[itemIndex] = {
-                ...newInventory[itemIndex],
-                stock: newInventory[itemIndex].stock - billedItem.quantity,
+                ...originalItem,
+                stock: newStock,
             };
+
+            const isAlreadyNotified = notifications.some(n => n.href === `/inventory#${originalItem.id}` && !n.read);
+
+            if (newStock > 0 && newStock <= originalItem.reorderLevel && !isAlreadyNotified) {
+                const notif = {
+                    title: 'Low Stock Alert',
+                    description: `${originalItem.name} is running low. Only ${newStock} ${originalItem.unit} left.`,
+                    href: `/inventory#${originalItem.id}`,
+                };
+                addNotification(notif);
+                toast({
+                    title: notif.title,
+                    description: notif.description,
+                    variant: 'destructive',
+                });
+            }
         }
       });
       return newInventory;
@@ -221,7 +271,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, addInventoryItem, updateInventoryItem, addOrder, deleteInventoryItem, addBill, addPatient, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, addInventoryItem, updateInventoryItem, addOrder, deleteInventoryItem, addBill, addPatient, markAllNotificationsAsRead, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>

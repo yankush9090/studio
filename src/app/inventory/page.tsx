@@ -102,7 +102,7 @@ export default function InventoryPage() {
               inventory.map((item) => {
                 const status = getStockStatus(item.stock, item.reorderLevel);
                 return (
-                  <TableRow key={item.id}>
+                  <TableRow key={item.id} id={item.id}>
                     <TableCell className="font-medium">{item.name}</TableCell>
                     <TableCell>{item.category}</TableCell>
                     <TableCell>

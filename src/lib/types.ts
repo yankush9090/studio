@@ -75,6 +75,14 @@ export type Patient = {
     provisionalDiagnosis: string;
   };
   
+  // 7. Medical History
+  medicalHistory?: {
+    allergies?: string;
+    existingDiseases?: string;
+    currentMedications?: string;
+    pastSurgeries?: string;
+  };
+
   // For compatibility
   name: string;
   admissionDate: string;
@@ -131,4 +139,13 @@ export type Bill = {
   gstAmount: number;
   grandTotal: number;
   paymentMode: 'Cash' | 'UPI' | 'Card';
+};
+
+export type Notification = {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  read: boolean;
+  href?: string;
 };
