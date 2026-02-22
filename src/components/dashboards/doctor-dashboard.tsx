@@ -9,14 +9,22 @@ import { useAppData } from '@/context/app-data-context';
 import { useSearchParams } from 'next/navigation';
 
 export function DoctorDashboard() {
-  const { appointments, employees } = useAppData();
+  const { appointments, employees, patients } = useAppData();
   const searchParams = useSearchParams();
   const currentDoctorId = searchParams.get('id');
   const currentDoctor = employees.find(emp => emp.id === currentDoctorId);
+
+  const myPatients = currentDoctor
+    ? patients.filter(p => {
+        const isOpdDoctor = p.opdDetails?.doctorName === currentDoctor.name;
+        const isIpdDoctor = p.ipdDetails?.admittingDoctor === currentDoctor.name;
+        return isOpdDoctor || isIpdDoctor;
+      })
+    : [];
+
   const doctorAppointments = currentDoctor ? appointments.filter(a => a.doctorName === currentDoctor.name) : [];
   
   const todaysAppointments = doctorAppointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString());
-  const uniquePatientIds = new Set(doctorAppointments.map(a => a.patientName)); // Simplified for prototype
 
   return (
     <div className="flex flex-col gap-6">
@@ -28,7 +36,7 @@ export function DoctorDashboard() {
             <UserPlus className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{uniquePatientIds.size}</div>
+            <div className="text-2xl font-bold">{myPatients.length}</div>
             <p className="text-xs text-muted-foreground">Total unique patients assigned.</p>
           </CardContent>
         </Card>
