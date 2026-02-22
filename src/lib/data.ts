@@ -50,8 +50,6 @@ export const patients: Patient[] = [
     medicalRecord: {
       vitals: [
         { timestamp: '2024-07-29 09:00 AM', bloodPressure: '130/85', heartRate: 88, temperature: 38.5, spo2: 97 },
-        { timestamp: '2024-07-29 01:00 PM', bloodPressure: '128/82', heartRate: 85, temperature: 38.0, spo2: 98 },
-        { timestamp: '2024-07-29 05:00 PM', bloodPressure: '125/80', heartRate: 82, temperature: 37.5, spo2: 99 },
       ],
       labReports: [
         { id: 'LAB001', testName: 'Complete Blood Count (CBC)', result: 'Within Normal Limits', referenceRange: 'N/A', date: '2024-07-29' }
@@ -61,7 +59,6 @@ export const patients: Patient[] = [
       ],
       prescriptions: [
         { id: 'PRE001', medication: 'Paracetamol 500mg', dosage: '1 tablet', frequency: 'Thrice a day', duration: '5 days', date: '2024-07-29' },
-        { id: 'PRE002', medication: 'Amlodipine 5mg', dosage: '1 tablet', frequency: 'Once a day', duration: 'Ongoing', date: '2024-07-29' }
       ]
     }
   },
@@ -89,6 +86,7 @@ export const patients: Patient[] = [
       provisionalDiagnosis: 'Minor surgery follow-up',
       status: 'Admitted',
     },
+     medicalHistory: { allergies: 'Penicillin' },
   },
   {
     id: 'PAT0003',
@@ -126,17 +124,16 @@ export const patients: Patient[] = [
     maritalStatus: 'Married',
     address: { street: '12B, Windsor Apartments', city: 'Pune', state: 'Maharashtra', pincode: '411007' },
     emergencyContact: { name: 'Reena Sharma', relationship: 'Wife', contactNumber: '9811122334' },
-    visitType: 'IPD',
+    visitType: 'OPD',
     registrationDate: '2024-07-29',
     admissionDate: '2024-07-29',
-    ward: 'Private Ward',
-    ipdDetails: {
-      ward: 'Private',
-      bedNumber: 'PVT402',
-      admittingDoctor: 'Dr. Evelyn Reed',
-      advancePayment: 15000,
-      provisionalDiagnosis: 'Chest Pain, observation required',
-      status: 'Admitted',
+    ward: 'OPD',
+    opdDetails: {
+      department: 'Cardiology',
+      doctorName: 'Dr. Evelyn Reed',
+      reasonForVisit: 'Follow-up on chest pain',
+      consultationFee: 750,
+      paymentMode: 'Card'
     },
   },
 ];

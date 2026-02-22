@@ -1,10 +1,12 @@
 'use client';
 
-import { createContext, useContext, ReactNode, useEffect } from 'react';
+import { createContext, useContext, ReactNode, useEffect, useState } from 'react';
 import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment } from '@/lib/types';
 import { inventory as initialInventory, patients as initialPatients, employees as initialEmployees, beds as initialBeds, appointments as initialAppointments } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
+
+const DATA_VERSION = "1.1"; // Increment this version to force-clear local storage on data structure changes.
 
 type AppDataContextType = {
   inventory: InventoryItem[];
@@ -75,6 +77,26 @@ const calculateAge = (dateOfBirth: string): number => {
 
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
+  const [isDataReady, setIsDataReady] = useState(false);
+  
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedVersion = localStorage.getItem('data_version');
+      if (storedVersion !== DATA_VERSION) {
+        // Clear all app-related storage to force a reset from initial data.
+        Object.keys(localStorage).forEach(key => {
+            if (key !== 'data_version') { // Don't clear the version itself yet
+                localStorage.removeItem(key);
+            }
+        });
+        localStorage.setItem('data_version', DATA_VERSION);
+        window.location.reload();
+      } else {
+        setIsDataReady(true);
+      }
+    }
+  }, []);
+
   const { toast } = useToast();
   const [inventory, setInventory, inventoryLoaded] = useLocalStorage<InventoryItem[]>('inventory', initialInventory);
   const [orders, setOrders, ordersLoaded] = useLocalStorage<Order[]>('orders', []);
@@ -86,7 +108,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [appointments, setAppointments, appointmentsLoaded] = useLocalStorage<Appointment[]>('appointments', initialAppointments);
   
   // The data is considered loaded only when all hooks have loaded their data from localStorage.
-  const isDataLoaded = inventoryLoaded && ordersLoaded && billsLoaded && patientsLoaded && notificationsLoaded && employeesLoaded && bedsLoaded && appointmentsLoaded;
+  const isDataLoaded = isDataReady && inventoryLoaded && ordersLoaded && billsLoaded && patientsLoaded && notificationsLoaded && employeesLoaded && bedsLoaded && appointmentsLoaded;
 
   // Self-healing mechanism for employee data.
   // If local storage is corrupted or empty, it resets to the initial default data.
@@ -410,6 +432,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  if (!isDataReady) {
+    // You can render a loading spinner here to prevent flash of old content
+    return null;
+  }
 
   return (
     <AppDataContext.Provider
