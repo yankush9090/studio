@@ -55,7 +55,7 @@ export default function PatientsPage() {
           <h1 className="text-2xl font-bold tracking-tight">Patient Records</h1>
           <p className="text-muted-foreground">Maintain patient records, appointments, and billing information.</p>
         </div>
-        {role !== 'Admin' && (
+        {role === 'Receptionist' && (
           <Button asChild>
             <Link href={`/patients/new?${queryString}`}>
               <PlusCircle className="mr-2 h-4 w-4" /> Add Patient
