@@ -1,12 +1,12 @@
 'use client';
 
 import { createContext, useContext, ReactNode, useEffect, useState } from 'react';
-import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment } from '@/lib/types';
+import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment, Ward } from '@/lib/types';
 import { inventory as initialInventory, patients as initialPatients, employees as initialEmployees, beds as initialBeds, appointments as initialAppointments } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
-const DATA_VERSION = "1.1"; // Increment this version to force-clear local storage on data structure changes.
+const DATA_VERSION = "1.2"; // Increment this version to force-clear local storage on data structure changes.
 
 type AppDataContextType = {
   inventory: InventoryItem[];
@@ -24,6 +24,7 @@ type AppDataContextType = {
   approveOrderRequest: (orderId: string) => void;
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
   addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => Patient;
+  admitPatient: (patientId: string, ipdData: { ward: Ward; bedNumber: string; admittingDoctor?: string; advancePayment: number; provisionalDiagnosis: string; }) => void;
   dischargePatient: (patientId: string) => void;
   addEmployee: (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
   addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
@@ -90,6 +91,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
             }
         });
         localStorage.setItem('data_version', DATA_VERSION);
+        console.log("Forcing data reload due to version change.");
         window.location.reload();
       } else {
         setIsDataReady(true);
@@ -364,6 +366,48 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     return newPatient!;
   };
 
+  const admitPatient = (patientId: string, ipdData: { ward: Ward; bedNumber: string; admittingDoctor?: string; advancePayment: number; provisionalDiagnosis: string; }) => {
+    let admittedPatientName = '';
+
+    setPatients(prevPatients => prevPatients.map(p => {
+        if (p.id === patientId && p.visitType === 'OPD') {
+            admittedPatientName = p.fullName;
+            const { opdDetails, ...patientWithoutOpd } = p;
+            return {
+                ...patientWithoutOpd,
+                visitType: 'IPD',
+                ward: ipdData.ward,
+                ipdDetails: {
+                    ...ipdData,
+                    status: 'Admitted',
+                }
+            };
+        }
+        return p;
+    }));
+
+    // Update bed status
+    const bedId = ipdData.bedNumber;
+    setBeds(prevBeds => prevBeds.map(bed => 
+        bed.id === bedId
+        ? { ...bed, status: 'Occupied' as const, patientId: patientId }
+        : bed
+    ));
+
+    if (admittedPatientName) {
+        toast({
+            title: 'Patient Admitted',
+            description: `${admittedPatientName} has been admitted as an inpatient.`
+        });
+        addNotification({
+            title: 'Patient Admitted',
+            description: `Patient ${admittedPatientName} (ID: ${patientId}) has been admitted to ${ipdData.ward}.`,
+            href: `/patients/${patientId.toLowerCase()}`,
+            roles: ['Admin', 'Doctor', 'Receptionist'],
+        });
+    }
+  };
+
   const dischargePatient = (patientId: string) => {
     let patientToDischarge: Patient | undefined;
     let bedToFree: Bed | undefined;
@@ -439,7 +483,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, dischargePatient, addEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, addEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>

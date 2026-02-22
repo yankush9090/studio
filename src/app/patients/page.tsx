@@ -13,14 +13,18 @@ import { format } from 'date-fns';
 import type { Patient, EmployeeRole } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { useState } from 'react';
+import { AdmitPatientDialog } from '@/components/patients/admit-patient-dialog';
 
 export default function PatientsPage() {
-  const { patients, isDataLoaded, dischargePatient, employees } = useAppData();
+  const { patients, isDataLoaded, dischargePatient, employees, admitPatient } = useAppData();
   const searchParams = useSearchParams();
   const router = useRouter();
   const queryString = searchParams.toString();
   const role = searchParams.get('role') as EmployeeRole | null;
   const currentUserId = searchParams.get('id');
+
+  const [patientToAdmit, setPatientToAdmit] = useState<Patient | null>(null);
 
   const currentUser = employees.find(e => e.id === currentUserId);
 
@@ -46,6 +50,11 @@ export default function PatientsPage() {
 
   const handleRowClick = (patientId: string) => {
     router.push(`/patients/${patientId.toLowerCase()}?${queryString}`);
+  };
+
+  const handleAdmitPatient = (patientId: string, ipdData: { ward: "General" | "Private" | "ICU", bedNumber: string, admittingDoctor?: string, advancePayment: number, provisionalDiagnosis: string }) => {
+    admitPatient(patientId, ipdData);
+    setPatientToAdmit(null);
   };
 
   return (
@@ -94,6 +103,7 @@ export default function PatientsPage() {
               ) : (
                 patientsForDisplay.map((patient) => {
                   const isDischargeable = patient.visitType === 'IPD' && patient.ipdDetails?.status === 'Admitted';
+                  const isAdmittable = patient.visitType === 'OPD';
                   return (
                     <TableRow key={patient.id} onClick={() => handleRowClick(patient.id)} className="cursor-pointer">
                       <TableCell className="font-medium">{patient.id}</TableCell>
@@ -107,9 +117,9 @@ export default function PatientsPage() {
                         </Badge>
                       </TableCell>
                       <TableCell>{getAttendingDoctor(patient)}</TableCell>
-                      <TableCell>{patient.admissionDate ? format(new Date(patient.admissionDate), 'dd MMM yyyy') : 'N/A'}</TableCell>
+                      <TableCell>{patient.admissionDate ? format(new Date(patient.admissionDate), 'dd-MMM-yyyy') : 'N/A'}</TableCell>
                       {(role === 'Admin' || role === 'Receptionist') && (
-                          <TableCell className="text-right">
+                          <TableCell className="text-right space-x-2">
                               {isDischargeable && (
                                   <AlertDialog>
                                       <AlertDialogTrigger asChild>
@@ -129,6 +139,9 @@ export default function PatientsPage() {
                                       </AlertDialogContent>
                                   </AlertDialog>
                               )}
+                              {isAdmittable && (
+                                  <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setPatientToAdmit(patient); }}>Admit</Button>
+                              )}
                           </TableCell>
                       )}
                     </TableRow>
@@ -139,6 +152,11 @@ export default function PatientsPage() {
           </Table>
         </CardContent>
       </Card>
+      <AdmitPatientDialog 
+        patient={patientToAdmit}
+        onAdmit={handleAdmitPatient}
+        onOpenChange={(open) => !open && setPatientToAdmit(null)}
+      />
     </AppLayout>
   );
 }
