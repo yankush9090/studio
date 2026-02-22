@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Stethoscope, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAppData } from '@/context/app-data-context';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -65,11 +66,11 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Stethoscope className="h-8 w-8" />
-          </div>
-          <CardTitle className="text-3xl font-bold">MediTrack Pro</CardTitle>
-          <CardDescription>Advanced Hospital Management System</CardDescription>
+          <Link href="/" className="flex items-center justify-center gap-2 font-bold text-lg mb-4">
+            <Stethoscope className="h-8 w-8 text-primary" />
+            <CardTitle className="text-3xl font-bold">MediTrack Pro</CardTitle>
+          </Link>
+          <CardDescription>Advanced Hospital Management System Login</CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">
@@ -125,11 +126,14 @@ export default function LoginPage() {
               </div>
             </div>
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex flex-col items-center gap-4">
             <Button type="submit" className="w-full" disabled={isLoading || !isDataLoaded}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isLoading ? 'Signing In...' : !isDataLoaded ? 'Loading...' : 'Sign In'}
             </Button>
+            <p className="text-xs text-muted-foreground text-center">
+              Don't have an account? Please contact your hospital administrator.
+            </p>
           </CardFooter>
         </form>
       </Card>

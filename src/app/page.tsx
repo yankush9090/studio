@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, BarChart3, Users, Package, FileText, CheckCircle } from 'lucide-react';
+import { Stethoscope, BarChart3, Users, Package, FileText, CheckCircle, Mail, Phone, MapPin } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
@@ -28,9 +28,14 @@ export default function LandingPage() {
                         <Stethoscope className="h-6 w-6 text-primary" />
                         <span>MediTrack Pro</span>
                     </Link>
-                    <Button asChild>
-                        <Link href="/login">Sign In</Link>
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button asChild variant="outline">
+                            <Link href="#contact">Contact Us</Link>
+                        </Button>
+                        <Button asChild>
+                            <Link href="/login">Sign In</Link>
+                        </Button>
+                    </div>
                 </div>
             </header>
 
@@ -162,7 +167,35 @@ export default function LandingPage() {
                                 <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
                                 <div>
                                     <h3 className="font-bold">Data-Driven Decisions</h3>
-                                    <p className="text-muted-foreground">Leverage AI-powered insights and real-time dashboards to optimize inventory and manage hospital resources effectively.</p>
+                                    <p className="text-muted-foreground">Leverage AI-powered tools and real-time dashboards to optimize inventory and manage hospital resources effectively.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Contact Section */}
+                <section id="contact" className="py-16 md:py-24">
+                    <div className="container mx-auto px-4 md:px-6">
+                        <div className="text-center max-w-3xl mx-auto">
+                            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Get in Touch</h2>
+                            <p className="mt-4 text-lg text-muted-foreground">
+                                Have questions or want to request a personalized demo? Contact us today.
+                            </p>
+                        </div>
+                        <div className="mt-12 max-w-lg mx-auto bg-card p-8 rounded-lg shadow-lg">
+                            <div className="space-y-4">
+                                <div className="flex items-center gap-4">
+                                    <Mail className="h-6 w-6 text-primary"/>
+                                    <a href="mailto:sales@meditrack.pro" className="hover:underline">sales@meditrack.pro</a>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                    <Phone className="h-6 w-6 text-primary"/>
+                                    <span>+91 98765 43210</span>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                    <MapPin className="h-6 w-6 text-primary"/>
+                                    <span>123 Medi-Tech Avenue, Health City, Mumbai, India</span>
                                 </div>
                             </div>
                         </div>
@@ -172,12 +205,34 @@ export default function LandingPage() {
 
             {/* Footer */}
             <footer className="bg-muted border-t">
-                <div className="container mx-auto flex items-center justify-between px-4 h-16 md:px-6">
-                    <p className="text-sm text-muted-foreground">&copy; 2024 MediTrack Pro. All rights reserved.</p>
-                    <nav className="flex gap-4">
-                        <Link href="#" className="text-sm hover:underline">Privacy Policy</Link>
-                        <Link href="#" className="text-sm hover:underline">Terms of Service</Link>
-                    </nav>
+                <div className="container mx-auto py-8 px-4 md:px-6">
+                    <div className="grid gap-8 md:grid-cols-3">
+                        <div>
+                             <Link href="/" className="flex items-center gap-2 font-bold text-lg mb-2">
+                                <Stethoscope className="h-6 w-6 text-primary" />
+                                <span>MediTrack Pro</span>
+                            </Link>
+                            <p className="text-sm text-muted-foreground">Advanced Hospital Management System</p>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold mb-2">Quick Links</h4>
+                            <nav className="flex flex-col gap-1">
+                                <Link href="#features" className="text-sm hover:underline text-muted-foreground">Features</Link>
+                                <Link href="#advantages" className="text-sm hover:underline text-muted-foreground">Advantages</Link>
+                                <Link href="#contact" className="text-sm hover:underline text-muted-foreground">Contact</Link>
+                            </nav>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold mb-2">Legal</h4>
+                            <nav className="flex flex-col gap-1">
+                                <Link href="#" className="text-sm hover:underline text-muted-foreground">Privacy Policy</Link>
+                                <Link href="#" className="text-sm hover:underline text-muted-foreground">Terms of Service</Link>
+                            </nav>
+                        </div>
+                    </div>
+                    <div className="mt-8 border-t pt-4 text-center">
+                         <p className="text-sm text-muted-foreground">&copy; 2024 MediTrack Pro. All rights reserved.</p>
+                    </div>
                 </div>
             </footer>
         </div>
