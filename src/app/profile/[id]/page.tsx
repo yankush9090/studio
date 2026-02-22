@@ -5,13 +5,15 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Mail, Briefcase, CalendarCheck, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ShieldCheck, CalendarOff } from 'lucide-react';
-import { notFound, useParams } from 'next/navigation';
+import { Mail, Briefcase, CalendarCheck, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ShieldCheck, CalendarOff, ArrowLeft } from 'lucide-react';
+import { notFound, useParams, useSearchParams } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
 import { useState, useEffect } from 'react';
 import { Employee } from '@/lib/types';
 import { useAppData } from '@/context/app-data-context';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 
 function DetailItem({ label, value, children }: { label: string; value?: string | number | null; children?: React.ReactNode }) {
@@ -59,6 +61,8 @@ function ProfilePageSkeleton() {
 
 export default function ProfilePage() {
   const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
   const { employees, isDataLoaded } = useAppData();
   
   const [employee, setEmployee] = useState<Employee | undefined>(() => employees.find(e => e.id === params.id));
@@ -92,17 +96,25 @@ export default function ProfilePage() {
 
   return (
     <AppLayout>
-      <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <Avatar className="h-24 w-24 border-4 border-card">
-          {userAvatar && <AvatarImage src={userAvatar.imageUrl} data-ai-hint={userAvatar.imageHint} alt={employee.name} />}
-          <AvatarFallback className="text-3xl">{employee.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-        </Avatar>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">{employee.name}</h1>
-          <p className="flex items-center gap-2 text-muted-foreground">
-            <Briefcase className="h-4 w-4" />
-            {employee.role} {employee.department && `at ${employee.department}`}
-          </p>
+      <div className="flex items-center gap-4">
+        <Button variant="outline" size="icon" className="h-7 w-7" asChild>
+          <Link href={`/employees?${queryString}`}>
+            <ArrowLeft className="h-4 w-4" />
+            <span className="sr-only">Back</span>
+          </Link>
+        </Button>
+        <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left sm:gap-4">
+          <Avatar className="h-24 w-24 border-4 border-card">
+            {userAvatar && <AvatarImage src={userAvatar.imageUrl} data-ai-hint={userAvatar.imageHint} alt={employee.name} />}
+            <AvatarFallback className="text-3xl">{employee.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+          </Avatar>
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">{employee.name}</h1>
+            <p className="flex items-center justify-center sm:justify-start gap-2 text-muted-foreground">
+              <Briefcase className="h-4 w-4" />
+              {employee.role} {employee.department && `at ${employee.department}`}
+            </p>
+          </div>
         </div>
       </div>
       
