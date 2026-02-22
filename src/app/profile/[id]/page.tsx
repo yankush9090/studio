@@ -5,15 +5,17 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Mail, Briefcase, CalendarCheck, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ShieldCheck, CalendarOff, ArrowLeft } from 'lucide-react';
+import { Mail, Briefcase, CalendarCheck, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ShieldCheck, CalendarOff, ArrowLeft, Pencil, BookOpen } from 'lucide-react';
 import { notFound, useParams, useSearchParams } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Employee } from '@/lib/types';
 import { useAppData } from '@/context/app-data-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { EditProfileForm } from '@/components/employees/edit-profile-form';
 
 
 function DetailItem({ label, value, children }: { label: string; value?: string | number | null; children?: React.ReactNode }) {
@@ -65,14 +67,11 @@ export default function ProfilePage() {
   const queryString = searchParams.toString();
   const { employees, isDataLoaded } = useAppData();
   
-  const [employee, setEmployee] = useState<Employee | undefined>(() => employees.find(e => e.id === params.id));
-  
-  useEffect(() => {
-    const employeeFromContext = employees.find(e => e.id === params.id);
-    if (employeeFromContext) {
-      setEmployee(employeeFromContext);
-    }
-  }, [employees, params.id]);
+  const employee = employees.find(e => e.id === params.id);
+  const currentUserId = searchParams.get('id');
+  const isOwnProfile = employee?.id === currentUserId;
+
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
 
@@ -96,26 +95,44 @@ export default function ProfilePage() {
 
   return (
     <AppLayout>
-      <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" className="h-7 w-7" asChild>
-          <Link href={`/employees?${queryString}`}>
-            <ArrowLeft className="h-4 w-4" />
-            <span className="sr-only">Back</span>
-          </Link>
-        </Button>
-        <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left sm:gap-4">
-          <Avatar className="h-24 w-24 border-4 border-card">
-            {userAvatar && <AvatarImage src={userAvatar.imageUrl} data-ai-hint={userAvatar.imageHint} alt={employee.name} />}
-            <AvatarFallback className="text-3xl">{employee.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-          </Avatar>
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">{employee.name}</h1>
-            <p className="flex items-center justify-center sm:justify-start gap-2 text-muted-foreground">
-              <Briefcase className="h-4 w-4" />
-              {employee.role} {employee.department && `at ${employee.department}`}
-            </p>
+      <div className="flex items-start justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon" className="h-7 w-7" asChild>
+            <Link href={`/employees?${queryString}`}>
+              <ArrowLeft className="h-4 w-4" />
+              <span className="sr-only">Back</span>
+            </Link>
+          </Button>
+          <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left sm:gap-4">
+            <Avatar className="h-24 w-24 border-4 border-card">
+              {userAvatar && <AvatarImage src={userAvatar.imageUrl} data-ai-hint={userAvatar.imageHint} alt={employee.name} />}
+              <AvatarFallback className="text-3xl">{employee.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+            </Avatar>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">{employee.name}</h1>
+              <p className="flex items-center justify-center sm:justify-start gap-2 text-muted-foreground">
+                <Briefcase className="h-4 w-4" />
+                {employee.role} {employee.department && `at ${employee.department}`}
+              </p>
+            </div>
           </div>
         </div>
+        
+        {isOwnProfile && employee.role === 'Doctor' && (
+          <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline">
+                <Pencil className="mr-2 h-4 w-4" /> Edit Profile
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Edit Profile Details</DialogTitle>
+              </DialogHeader>
+              <EditProfileForm employee={employee} setDialogOpen={setIsEditDialogOpen} />
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
       
       <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -194,6 +211,17 @@ export default function ProfilePage() {
                     </div>
                 </div>
             )}
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><BookOpen /> Achievements & Publications</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground whitespace-pre-line">
+                {employee.achievements || 'No achievements listed.'}
+            </p>
           </CardContent>
         </Card>
 

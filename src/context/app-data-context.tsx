@@ -28,6 +28,7 @@ type AppDataContextType = {
   dischargePatient: (patientId: string) => void;
   completeOpdVisit: (patientId: string) => void;
   addEmployee: (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
+  updateEmployee: (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address' | 'achievements'>>) => void;
   addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
   markAllNotificationsAsRead: () => void;
   isDataLoaded: boolean;
@@ -488,6 +489,18 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const updateEmployee = (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address' | 'achievements'>>) => {
+    setEmployees(prev =>
+      prev.map(emp =>
+        emp.id === employeeId ? { ...emp, ...updatedData } : emp
+      )
+    );
+    toast({
+      title: "Profile Updated",
+      description: "Your profile details have been successfully updated.",
+    });
+  };
+
   const addAppointment = (appointmentData: Omit<Appointment, 'id'>) => {
     setAppointments(prev => {
       const maxId = Math.max(0, ...prev.map(a => parseInt(a.id.replace('APP', '') || '0')));
@@ -505,7 +518,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, addEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, addEmployee, updateEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>

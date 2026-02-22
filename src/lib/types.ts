@@ -23,6 +23,7 @@ export type Employee = {
     personal: number;
   };
   baseSalary?: number;
+  achievements?: string;
 };
 
 export type InventoryItem = {
