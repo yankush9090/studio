@@ -1,23 +1,49 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
+import * as React from 'react';
+import Autoplay from 'embla-carousel-autoplay';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, BarChart3, Users, Package, FileText, CheckCircle, Mail, Phone, MapPin } from 'lucide-react';
+import { Stethoscope, CheckCircle, Mail, Phone, MapPin } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 
-function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
+function FeatureCard({ imageUrl, imageHint, title, description }: { imageUrl: string, imageHint: string, title: string, description: string }) {
   return (
-    <div className="flex flex-col items-center p-6 text-center bg-card rounded-lg shadow-md transition-transform hover:scale-105">
-      <div className="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-primary/10 text-primary">
-        {icon}
+    <div className="flex flex-col bg-card rounded-lg shadow-md transition-transform hover:scale-105 overflow-hidden">
+      <div className="relative h-48 w-full">
+         <Image
+            src={imageUrl}
+            alt={title}
+            fill
+            className="object-cover"
+            data-ai-hint={imageHint}
+        />
       </div>
-      <h3 className="mb-2 text-xl font-bold">{title}</h3>
-      <p className="text-muted-foreground">{description}</p>
+      <div className="p-6 text-center">
+        <h3 className="mb-2 text-xl font-bold">{title}</h3>
+        <p className="text-muted-foreground">{description}</p>
+      </div>
     </div>
   );
 }
 
 export default function LandingPage() {
-    const heroImage = PlaceHolderImages.find(p => p.id === 'landing-hero');
+    const plugin = React.useRef(
+        Autoplay({ delay: 5000, stopOnInteraction: true })
+    );
+
+    const heroImages = [
+        PlaceHolderImages.find(p => p.id === 'landing-hero-1'),
+        PlaceHolderImages.find(p => p.id === 'landing-hero-2'),
+        PlaceHolderImages.find(p => p.id === 'landing-hero-3'),
+    ].filter(Boolean);
+
+    const featureDashboard = PlaceHolderImages.find(p => p.id === 'feature-dashboard');
+    const featurePatientManagement = PlaceHolderImages.find(p => p.id === 'feature-patient-management');
+    const featureInventory = PlaceHolderImages.find(p => p.id === 'feature-inventory');
+    const featureBilling = PlaceHolderImages.find(p => p.id === 'feature-billing');
 
     return (
         <div className="bg-background text-foreground">
@@ -41,19 +67,32 @@ export default function LandingPage() {
 
             <main>
                 {/* Hero Section */}
-                <section className="relative h-[60vh] min-h-[500px] flex items-center justify-center text-center text-white">
-                    {heroImage && (
-                        <Image
-                            src={heroImage.imageUrl}
-                            alt="Modern hospital reception"
-                            fill
-                            className="object-cover"
-                            priority
-                            data-ai-hint={heroImage.imageHint}
-                        />
-                    )}
+                <section className="relative h-[60vh] min-h-[500px] text-white">
+                    <Carousel
+                        plugins={[plugin.current]}
+                        className="absolute inset-0 w-full h-full"
+                        onMouseEnter={plugin.current.stop}
+                        onMouseLeave={plugin.current.reset}
+                    >
+                        <CarouselContent className="h-full">
+                            {heroImages.map((image, index) => image && (
+                                <CarouselItem key={index} className="h-full">
+                                    <Image
+                                        src={image.imageUrl}
+                                        alt={image.description}
+                                        fill
+                                        className="object-cover"
+                                        priority={index === 0}
+                                        data-ai-hint={image.imageHint}
+                                    />
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                    </Carousel>
+
                     <div className="absolute inset-0 bg-black/50" />
-                    <div className="relative z-10 p-4">
+
+                    <div className="relative z-10 p-4 flex flex-col items-center justify-center text-center h-full">
                         <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl">
                             Revolutionize Your Hospital Management
                         </h1>
@@ -76,26 +115,38 @@ export default function LandingPage() {
                             </p>
                         </div>
                         <div className="grid gap-8 mt-12 md:grid-cols-2 lg:grid-cols-4">
-                           <FeatureCard
-                                icon={<BarChart3 className="w-8 h-8" />}
-                                title="Comprehensive Dashboards"
-                                description="Role-specific dashboards provide instant insights into key metrics for admins, doctors, and pharmacists."
-                            />
-                            <FeatureCard
-                                icon={<Users className="w-8 h-8" />}
-                                title="Seamless Patient Management"
-                                description="From registration and admission to discharge and reporting, manage the complete patient lifecycle."
-                            />
-                            <FeatureCard
-                                icon={<Package className="w-8 h-8" />}
-                                title="Smart Inventory Control"
-                                description="Track medicine stock, get low-stock alerts, and manage order requests to prevent stockouts."
-                            />
-                            <FeatureCard
-                                icon={<FileText className="w-8 h-8" />}
-                                title="Integrated Billing & Orders"
-                                description="Generate patient bills, manage pharmacy sales, and approve new inventory orders all in one place."
-                            />
+                           {featureDashboard && (
+                                <FeatureCard
+                                    imageUrl={featureDashboard.imageUrl}
+                                    imageHint={featureDashboard.imageHint}
+                                    title="Comprehensive Dashboards"
+                                    description="Role-specific dashboards provide instant insights into key metrics for admins, doctors, and pharmacists."
+                                />
+                           )}
+                           {featurePatientManagement && (
+                                <FeatureCard
+                                    imageUrl={featurePatientManagement.imageUrl}
+                                    imageHint={featurePatientManagement.imageHint}
+                                    title="Seamless Patient Management"
+                                    description="From registration and admission to discharge and reporting, manage the complete patient lifecycle."
+                                />
+                           )}
+                           {featureInventory && (
+                                <FeatureCard
+                                    imageUrl={featureInventory.imageUrl}
+                                    imageHint={featureInventory.imageHint}
+                                    title="Smart Inventory Control"
+                                    description="Track medicine stock, get low-stock alerts, and manage order requests to prevent stockouts."
+                                />
+                           )}
+                           {featureBilling && (
+                                <FeatureCard
+                                    imageUrl={featureBilling.imageUrl}
+                                    imageHint={featureBilling.imageHint}
+                                    title="Integrated Billing & Orders"
+                                    description="Generate patient bills, manage pharmacy sales, and approve new inventory orders all in one place."
+                                />
+                           )}
                         </div>
                     </div>
                 </section>

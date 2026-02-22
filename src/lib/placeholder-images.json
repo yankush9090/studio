@@ -13,10 +13,46 @@
       "imageHint": "chest x-ray"
     },
     {
-      "id": "landing-hero",
+      "id": "landing-hero-1",
       "description": "Hero image for the landing page.",
       "imageUrl": "https://images.unsplash.com/photo-1586773860414-72d7638186e2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBob3NwaXRhbCUyMHJlY2VwdGlvbnxlbnwwfHx8fDE3MjE4MTk5NTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "modern hospital reception"
+    },
+    {
+      "id": "landing-hero-2",
+      "description": "Hero image for the landing page - doctor with patient.",
+      "imageUrl": "https://images.unsplash.com/photo-1581056771107-24ca5f033842?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxkb2N0b3IlMjBwYXRpZW50fGVufDB8fHx8MTc3MTY5NjI2NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "doctor patient"
+    },
+    {
+      "id": "landing-hero-3",
+      "description": "Hero image for the landing page - operating room.",
+      "imageUrl": "https://images.unsplash.com/photo-1516549655169-df83a0774514?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxvcGVyYXRpbmclMjByb29tfGVufDB8fHx8MTc3MTc0OTg0NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "operating room"
+    },
+    {
+      "id": "feature-dashboard",
+      "description": "Image for the 'Comprehensive Dashboards' feature.",
+      "imageUrl": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhbmFseXRpY3MlMjBkYXNoYm9hcmR8ZW58MHx8fHwxNzcxNjc2MjIxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "analytics dashboard"
+    },
+    {
+      "id": "feature-patient-management",
+      "description": "Image for the 'Seamless Patient Management' feature.",
+      "imageUrl": "https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxkb2N0b3IlMjBwYXRpZW50fGVufDB8fHx8MTc3MTY5NjI2NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "doctor patient"
+    },
+    {
+      "id": "feature-inventory",
+      "description": "Image for the 'Smart Inventory Control' feature.",
+      "imageUrl": "https://images.unsplash.com/photo-1698466632366-09fa1d925de6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cGhhcm1hY3klMjBpbnZlbnRvcnl8ZW58MHx8fHwxNzcxNzQ5ODQ1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pharmacy inventory"
+    },
+    {
+      "id": "feature-billing",
+      "description": "Image for the 'Integrated Billing & Orders' feature.",
+      "imageUrl": "https://images.unsplash.com/photo-1654762930571-dcf2ebc11542?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxob3NwaXRhbCUyMGJpbGxpbmd8ZW58MHx8fHwxNzcxNzQ5ODQ1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hospital billing"
     }
   ]
 }
