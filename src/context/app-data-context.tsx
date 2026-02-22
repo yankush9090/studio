@@ -27,6 +27,7 @@ type AppDataContextType = {
   admitPatient: (patientId: string, ipdData: { ward: Ward; bedNumber: string; admittingDoctor?: string; advancePayment: number; provisionalDiagnosis: string; }) => void;
   dischargePatient: (patientId: string) => void;
   completeOpdVisit: (patientId: string) => void;
+  transferPatient: (patientId: string, newDoctorName: string) => void;
   addEmployee: (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
   updateEmployee: (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address' | 'achievements'>>) => void;
   addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
@@ -475,6 +476,51 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const transferPatient = (patientId: string, newDoctorName: string) => {
+    let patientName = '';
+    let oldDoctorName = 'N/A';
+
+    setPatients(prevPatients => prevPatients.map(p => {
+        if (p.id === patientId) {
+            patientName = p.fullName;
+            if (p.visitType === 'IPD' && p.ipdDetails) {
+                oldDoctorName = p.ipdDetails.admittingDoctor || 'N/A';
+                return {
+                    ...p,
+                    ipdDetails: {
+                        ...p.ipdDetails,
+                        admittingDoctor: newDoctorName,
+                    }
+                };
+            }
+            if (p.visitType === 'OPD' && p.opdDetails) {
+                oldDoctorName = p.opdDetails.doctorName || 'N/A';
+                return {
+                    ...p,
+                    opdDetails: {
+                        ...p.opdDetails,
+                        doctorName: newDoctorName,
+                    }
+                };
+            }
+        }
+        return p;
+    }));
+
+    if (patientName) {
+        toast({
+            title: 'Patient Transferred',
+            description: `${patientName} has been transferred to Dr. ${newDoctorName.split(' ').pop()}.`
+        });
+        addNotification({
+            title: 'Patient Doctor Transfer',
+            description: `Patient ${patientName} (ID: ${patientId}) has been transferred to Dr. ${newDoctorName.split(' ').pop()}.`,
+            href: `/patients/${patientId.toLowerCase()}`,
+            roles: ['Admin', 'Receptionist', 'Doctor'],
+        });
+    }
+  };
+
   const addEmployee = (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {
     setEmployees(prev => {
       const maxId = Math.max(0, ...prev.map(e => parseInt(e.id.replace('EMP', '') || '0')));
@@ -518,7 +564,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, addEmployee, updateEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, transferPatient, addEmployee, updateEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>

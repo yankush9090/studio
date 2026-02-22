@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useState } from 'react';
 import { AdmitPatientDialog } from '@/components/patients/admit-patient-dialog';
+import { TransferPatientDialog } from '@/components/patients/transfer-patient-dialog';
 
 export default function PatientsPage() {
   const { patients, isDataLoaded, dischargePatient, employees, admitPatient, completeOpdVisit } = useAppData();
@@ -25,6 +26,7 @@ export default function PatientsPage() {
   const currentUserId = searchParams.get('id');
 
   const [patientToAdmit, setPatientToAdmit] = useState<Patient | null>(null);
+  const [patientToTransfer, setPatientToTransfer] = useState<Patient | null>(null);
 
   const currentUser = employees.find(e => e.id === currentUserId);
 
@@ -159,6 +161,9 @@ export default function PatientsPage() {
                                       <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setPatientToAdmit(patient); }}>Admit</Button>
                                   </>
                               )}
+                              {patient.ward !== 'Discharged' && patient.ipdDetails?.status !== 'Discharged' && (
+                                <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setPatientToTransfer(patient); }}>Transfer</Button>
+                              )}
                           </TableCell>
                       )}
                     </TableRow>
@@ -173,6 +178,10 @@ export default function PatientsPage() {
         patient={patientToAdmit}
         onAdmit={handleAdmitPatient}
         onOpenChange={(open) => !open && setPatientToAdmit(null)}
+      />
+      <TransferPatientDialog
+        patient={patientToTransfer}
+        onOpenChange={(open) => !open && setPatientToTransfer(null)}
       />
     </AppLayout>
   );
