@@ -1,138 +1,185 @@
-'use client';
-
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Stethoscope, Loader2, Eye, EyeOff } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { useAppData } from '@/context/app-data-context';
+import { Stethoscope, BarChart3, Users, Package, FileText, CheckCircle } from 'lucide-react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-export default function LoginPage() {
-  const router = useRouter();
-  const { toast } = useToast();
-  const { employees, isDataLoaded } = useAppData();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-
-    // Simulate API call
-    setTimeout(() => {
-      const employee = employees.find(
-        (emp) => emp.email.trim().toLowerCase() === email.trim().toLowerCase() && emp.password === password
-      );
-
-      if (employee) {
-        toast({
-          title: 'Login Successful',
-          description: `Welcome back, ${employee.name}!`,
-        });
-        router.push(`/dashboard?role=${employee.role}&id=${employee.id}`);
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Login Failed',
-          description: 'Invalid email or password.',
-        });
-        setIsLoading(false);
-      }
-    }, 1000);
-  };
-
-  const handleForgotPassword = () => {
-    if (!email) {
-      toast({
-        variant: 'destructive',
-        title: 'Email Required',
-        description: 'Please enter your email address to reset your password.',
-      });
-      return;
-    }
-    toast({
-      title: 'Password Reset',
-      description: `A password reset link has been sent to ${email}.`,
-    });
-  };
-
+function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md shadow-2xl">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Stethoscope className="h-8 w-8" />
-          </div>
-          <CardTitle className="text-3xl font-bold">MediTrack Pro</CardTitle>
-          <CardDescription>Advanced Hospital Management System</CardDescription>
-        </CardHeader>
-        <form onSubmit={handleLogin}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="e.g., a.gupta@meditrack.pro"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                disabled={isLoading || !isDataLoaded}
-              />
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <Button
-                  type="button"
-                  variant="link"
-                  className="h-auto p-0 text-xs"
-                  onClick={handleForgotPassword}
-                  disabled={isLoading || !isDataLoaded}
-                >
-                  Forgot password?
-                </Button>
-              </div>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="password123"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={isLoading || !isDataLoaded}
-                  className="pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute inset-y-0 right-0 h-full w-10 text-muted-foreground"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  disabled={isLoading || !isDataLoaded}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  <span className="sr-only">
-                    {showPassword ? 'Hide password' : 'Show password'}
-                  </span>
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button type="submit" className="w-full" disabled={isLoading || !isDataLoaded}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isLoading ? 'Signing In...' : !isDataLoaded ? 'Loading...' : 'Sign In'}
-            </Button>
-          </CardFooter>
-        </form>
-      </Card>
-    </main>
+    <div className="flex flex-col items-center p-6 text-center bg-card rounded-lg shadow-md transition-transform hover:scale-105">
+      <div className="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-primary/10 text-primary">
+        {icon}
+      </div>
+      <h3 className="mb-2 text-xl font-bold">{title}</h3>
+      <p className="text-muted-foreground">{description}</p>
+    </div>
   );
+}
+
+export default function LandingPage() {
+    const heroImage = PlaceHolderImages.find(p => p.id === 'landing-hero');
+
+    return (
+        <div className="bg-background text-foreground">
+            {/* Header */}
+            <header className="sticky top-0 z-40 w-full bg-background/80 backdrop-blur-sm">
+                <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
+                    <Link href="/" className="flex items-center gap-2 font-bold text-lg">
+                        <Stethoscope className="h-6 w-6 text-primary" />
+                        <span>MediTrack Pro</span>
+                    </Link>
+                    <Button asChild>
+                        <Link href="/login">Sign In</Link>
+                    </Button>
+                </div>
+            </header>
+
+            <main>
+                {/* Hero Section */}
+                <section className="relative h-[60vh] min-h-[500px] flex items-center justify-center text-center text-white">
+                    {heroImage && (
+                        <Image
+                            src={heroImage.imageUrl}
+                            alt="Modern hospital reception"
+                            fill
+                            className="object-cover"
+                            priority
+                            data-ai-hint={heroImage.imageHint}
+                        />
+                    )}
+                    <div className="absolute inset-0 bg-black/50" />
+                    <div className="relative z-10 p-4">
+                        <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl">
+                            Revolutionize Your Hospital Management
+                        </h1>
+                        <p className="max-w-3xl mx-auto mt-4 text-lg md:text-xl text-gray-200">
+                            MediTrack Pro is an all-in-one solution designed to streamline operations, enhance patient care, and boost efficiency.
+                        </p>
+                        <Button size="lg" className="mt-8" asChild>
+                            <Link href="/login">Get Started</Link>
+                        </Button>
+                    </div>
+                </section>
+
+                {/* What We Do Section */}
+                <section id="features" className="py-16 md:py-24 bg-secondary/50">
+                    <div className="container mx-auto px-4 md:px-6">
+                        <div className="text-center max-w-3xl mx-auto">
+                            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">What We Do</h2>
+                            <p className="mt-4 text-lg text-muted-foreground">
+                                We provide a powerful, role-based platform to manage every aspect of your hospital's workflow.
+                            </p>
+                        </div>
+                        <div className="grid gap-8 mt-12 md:grid-cols-2 lg:grid-cols-4">
+                           <FeatureCard
+                                icon={<BarChart3 className="w-8 h-8" />}
+                                title="Comprehensive Dashboards"
+                                description="Role-specific dashboards provide instant insights into key metrics for admins, doctors, and pharmacists."
+                            />
+                            <FeatureCard
+                                icon={<Users className="w-8 h-8" />}
+                                title="Seamless Patient Management"
+                                description="From registration and admission to discharge and reporting, manage the complete patient lifecycle."
+                            />
+                            <FeatureCard
+                                icon={<Package className="w-8 h-8" />}
+                                title="Smart Inventory Control"
+                                description="Track medicine stock, get low-stock alerts, and manage order requests to prevent stockouts."
+                            />
+                            <FeatureCard
+                                icon={<FileText className="w-8 h-8" />}
+                                title="Integrated Billing & Orders"
+                                description="Generate patient bills, manage pharmacy sales, and approve new inventory orders all in one place."
+                            />
+                        </div>
+                    </div>
+                </section>
+                
+                {/* How We Do It Section */}
+                <section id="how-it-works" className="py-16 md:py-24">
+                     <div className="container mx-auto px-4 md:px-6">
+                        <div className="text-center max-w-3xl mx-auto">
+                            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">How It Works</h2>
+                            <p className="mt-4 text-lg text-muted-foreground">
+                                A simple, intuitive process to get your hospital running smarter.
+                            </p>
+                        </div>
+                        <div className="relative mt-12">
+                             <div className="absolute left-1/2 top-0 h-full w-px bg-border -translate-x-1/2 hidden md:block" aria-hidden="true"></div>
+                            <div className="grid gap-12 md:grid-cols-3">
+                                <div className="text-center">
+                                    <div className="flex items-center justify-center w-16 h-16 mx-auto mb-4 rounded-full bg-primary text-primary-foreground font-bold text-2xl">1</div>
+                                    <h3 className="text-xl font-bold">Login & Access</h3>
+                                    <p className="mt-2 text-muted-foreground">Staff log in to a secure, role-based dashboard tailored to their specific tasks and permissions.</p>
+                                </div>
+                                <div className="text-center">
+                                    <div className="flex items-center justify-center w-16 h-16 mx-auto mb-4 rounded-full bg-primary text-primary-foreground font-bold text-2xl">2</div>
+                                    <h3 className="text-xl font-bold">Manage & Track</h3>
+                                    <p className="mt-2 text-muted-foreground">Access real-time data on patients, bed occupancy, inventory, and appointments from anywhere.</p>
+                                </div>
+                                <div className="text-center">
+                                    <div className="flex items-center justify-center w-16 h-16 mx-auto mb-4 rounded-full bg-primary text-primary-foreground font-bold text-2xl">3</div>
+                                    <h3 className="text-xl font-bold">Analyze & Optimize</h3>
+                                    <p className="mt-2 text-muted-foreground">Utilize AI-powered tools and comprehensive reports to make data-driven decisions and optimize hospital operations.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Advantages Section */}
+                 <section id="advantages" className="py-16 md:py-24 bg-secondary/50">
+                    <div className="container mx-auto px-4 md:px-6">
+                         <div className="text-center max-w-3xl mx-auto">
+                            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Advantages of MediTrack Pro</h2>
+                            <p className="mt-4 text-lg text-muted-foreground">
+                                Unlock unparalleled efficiency and control in your hospital management.
+                            </p>
+                        </div>
+                        <div className="grid gap-8 mt-12 md:grid-cols-2">
+                             <div className="flex gap-4">
+                                <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
+                                <div>
+                                    <h3 className="font-bold">Centralized Data Management</h3>
+                                    <p className="text-muted-foreground">Access all patient, employee, and inventory data from a single, secure platform, eliminating data silos.</p>
+                                </div>
+                            </div>
+                             <div className="flex gap-4">
+                                <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
+                                <div>
+                                    <h3 className="font-bold">Improved Operational Efficiency</h3>
+                                    <p className="text-muted-foreground">Automate routine tasks like patient admission, billing, and inventory requests, freeing up staff time.</p>
+                                </div>
+                            </div>
+                             <div className="flex gap-4">
+                                <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
+                                <div>
+                                    <h3 className="font-bold">Enhanced Patient Care</h3>
+                                    <p className="text-muted-foreground">Doctors get a complete view of patient history, reports, and prescriptions, leading to better clinical decisions.</p>
+                                </div>
+                            </div>
+                             <div className="flex gap-4">
+                                <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
+                                <div>
+                                    <h3 className="font-bold">Data-Driven Decisions</h3>
+                                    <p className="text-muted-foreground">Leverage AI-powered insights and real-time dashboards to optimize inventory and manage hospital resources effectively.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            {/* Footer */}
+            <footer className="bg-muted border-t">
+                <div className="container mx-auto flex items-center justify-between px-4 h-16 md:px-6">
+                    <p className="text-sm text-muted-foreground">&copy; 2024 MediTrack Pro. All rights reserved.</p>
+                    <nav className="flex gap-4">
+                        <Link href="#" className="text-sm hover:underline">Privacy Policy</Link>
+                        <Link href="#" className="text-sm hover:underline">Terms of Service</Link>
+                    </nav>
+                </div>
+            </footer>
+        </div>
+    );
 }

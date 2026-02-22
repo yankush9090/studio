@@ -11,6 +11,12 @@
       "description": "Placeholder for an X-ray image in medical reports.",
       "imageUrl": "https://images.unsplash.com/photo-1631651363531-fd29aec4cb5c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjaGVzdCUyMHgtcmF5fGVufDB8fHx8MTc3MTc0MjM0Nnww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "chest x-ray"
+    },
+    {
+      "id": "landing-hero",
+      "description": "Hero image for the landing page.",
+      "imageUrl": "https://images.unsplash.com/photo-1586773860414-72d7638186e2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBob3NwaXRhbCUyMHJlY2VwdGlvbnxlbnwwfHx8fDE3MjE4MTk5NTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern hospital reception"
     }
   ]
 }
