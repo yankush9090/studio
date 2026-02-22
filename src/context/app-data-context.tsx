@@ -6,7 +6,7 @@ import { inventory as initialInventory, patients as initialPatients, employees a
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
-const DATA_VERSION = "1.2"; // Increment this version to force-clear local storage on data structure changes.
+const DATA_VERSION = "1.3"; // Increment this version to force-clear local storage on data structure changes.
 
 type AppDataContextType = {
   inventory: InventoryItem[];
@@ -26,6 +26,7 @@ type AppDataContextType = {
   addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => Patient;
   admitPatient: (patientId: string, ipdData: { ward: Ward; bedNumber: string; admittingDoctor?: string; advancePayment: number; provisionalDiagnosis: string; }) => void;
   dischargePatient: (patientId: string) => void;
+  completeOpdVisit: (patientId: string) => void;
   addEmployee: (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
   addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
   markAllNotificationsAsRead: () => void;
@@ -452,6 +453,27 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const completeOpdVisit = (patientId: string) => {
+    let patientName = '';
+    setPatients(prevPatients => prevPatients.map(p => {
+        if (p.id === patientId && p.visitType === 'OPD') {
+            patientName = p.fullName;
+            return {
+                ...p,
+                ward: 'Discharged' // Mark as discharged
+            };
+        }
+        return p;
+    }));
+
+    if (patientName) {
+        toast({
+            title: 'OPD Visit Completed',
+            description: `${patientName}'s outpatient visit has been marked as complete.`
+        });
+    }
+  };
+
   const addEmployee = (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {
     setEmployees(prev => {
       const maxId = Math.max(0, ...prev.map(e => parseInt(e.id.replace('EMP', '') || '0')));
@@ -483,7 +505,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, addEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, addEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>

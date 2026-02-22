@@ -17,7 +17,7 @@ import { useState } from 'react';
 import { AdmitPatientDialog } from '@/components/patients/admit-patient-dialog';
 
 export default function PatientsPage() {
-  const { patients, isDataLoaded, dischargePatient, employees, admitPatient } = useAppData();
+  const { patients, isDataLoaded, dischargePatient, employees, admitPatient, completeOpdVisit } = useAppData();
   const searchParams = useSearchParams();
   const router = useRouter();
   const queryString = searchParams.toString();
@@ -97,13 +97,11 @@ export default function PatientsPage() {
                     <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
                     <TableCell><Skeleton className="h-5 w-32" /></TableCell>
                     <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                    {(role === 'Admin' || role === 'Receptionist') && <TableCell><Skeleton className="h-9 w-24 ml-auto" /></TableCell>}
+                    {(role === 'Admin' || role === 'Receptionist') && <TableCell><Skeleton className="h-9 w-44 ml-auto" /></TableCell>}
                   </TableRow>
                 ))
               ) : (
                 patientsForDisplay.map((patient) => {
-                  const isDischargeable = patient.visitType === 'IPD' && patient.ipdDetails?.status === 'Admitted';
-                  const isAdmittable = patient.visitType === 'OPD';
                   return (
                     <TableRow key={patient.id} onClick={() => handleRowClick(patient.id)} className="cursor-pointer">
                       <TableCell className="font-medium">{patient.id}</TableCell>
@@ -120,7 +118,7 @@ export default function PatientsPage() {
                       <TableCell>{patient.admissionDate ? format(new Date(patient.admissionDate), 'dd-MMM-yyyy') : 'N/A'}</TableCell>
                       {(role === 'Admin' || role === 'Receptionist') && (
                           <TableCell className="text-right space-x-2">
-                              {isDischargeable && (
+                              {patient.visitType === 'IPD' && patient.ipdDetails?.status === 'Admitted' && (
                                   <AlertDialog>
                                       <AlertDialogTrigger asChild>
                                       <Button variant="outline" size="sm" onClick={(e) => e.stopPropagation()}>Discharge</Button>
@@ -139,8 +137,27 @@ export default function PatientsPage() {
                                       </AlertDialogContent>
                                   </AlertDialog>
                               )}
-                              {isAdmittable && (
-                                  <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setPatientToAdmit(patient); }}>Admit</Button>
+                              {patient.visitType === 'OPD' && patient.ward !== 'Discharged' && (
+                                  <>
+                                      <AlertDialog>
+                                          <AlertDialogTrigger asChild>
+                                          <Button variant="outline" size="sm" onClick={(e) => e.stopPropagation()}>Discharge</Button>
+                                          </AlertDialogTrigger>
+                                          <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                                          <AlertDialogHeader>
+                                              <AlertDialogTitle>Complete OPD Visit for {patient.fullName}?</AlertDialogTitle>
+                                              <AlertDialogDescription>
+                                              This will mark the patient's outpatient visit as complete. This patient can no longer be admitted.
+                                              </AlertDialogDescription>
+                                          </AlertDialogHeader>
+                                          <AlertDialogFooter>
+                                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                              <AlertDialogAction onClick={() => completeOpdVisit(patient.id)}>Confirm</AlertDialogAction>
+                                          </AlertDialogFooter>
+                                          </AlertDialogContent>
+                                      </AlertDialog>
+                                      <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setPatientToAdmit(patient); }}>Admit</Button>
+                                  </>
                               )}
                           </TableCell>
                       )}
