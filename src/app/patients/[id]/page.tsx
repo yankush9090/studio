@@ -3,7 +3,7 @@
 import { AppLayout } from '@/components/layout/app-layout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useAppData } from '@/context/app-data-context';
-import { notFound, useParams } from 'next/navigation';
+import { notFound, useParams, useSearchParams } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
@@ -11,7 +11,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
-import { HeartPulse, FlaskConical, Scan, ClipboardPlus, Microscope, Stethoscope } from 'lucide-react';
+import { HeartPulse, FlaskConical, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 
 function DetailItem({ label, value }: { label: string; value?: string | number | null; }) {
@@ -27,6 +29,8 @@ function DetailItem({ label, value }: { label: string; value?: string | number |
 export default function PatientDetailPage() {
     const { patients } = useAppData();
     const params = useParams();
+    const searchParams = useSearchParams();
+    const queryString = searchParams.toString();
     const patient = patients.find(p => p.id.toLowerCase() === (params.id as string)?.toLowerCase());
     
     const xrayImage = PlaceHolderImages.find(p => p.id === 'xray-placeholder');
@@ -39,9 +43,17 @@ export default function PatientDetailPage() {
 
     return (
         <AppLayout>
-            <div>
-                <h1 className="text-2xl font-bold tracking-tight">Patient Details: {patient.fullName}</h1>
-                <p className="text-muted-foreground">ID: {patient.id}</p>
+            <div className="flex items-center gap-4">
+                <Button variant="outline" size="icon" className="h-7 w-7" asChild>
+                    <Link href={`/patients?${queryString}`}>
+                        <ArrowLeft className="h-4 w-4" />
+                        <span className="sr-only">Back</span>
+                    </Link>
+                </Button>
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight">Patient Details: {patient.fullName}</h1>
+                    <p className="text-muted-foreground">ID: {patient.id}</p>
+                </div>
             </div>
             
             <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -52,7 +64,7 @@ export default function PatientDetailPage() {
                     <CardContent className="space-y-3">
                         <DetailItem label="Age" value={patient.age} />
                         <DetailItem label="Gender" value={patient.gender} />
-                        <DetailItem label="Date of Birth" value={patient.dateOfBirth ? format(new Date(patient.dateOfBirth), 'dd MMM yyyy') : 'N/A'} />
+                        <DetailItem label="Date of Birth" value={patient.dateOfBirth ? format(new Date(patient.dateOfBirth), 'dd-MMM-yyyy') : 'N/A'} />
                         <DetailItem label="Blood Group" value={patient.bloodGroup} />
                         <DetailItem label="Marital Status" value={patient.maritalStatus} />
                     </CardContent>
@@ -92,7 +104,7 @@ export default function PatientDetailPage() {
                             <span className="text-sm text-muted-foreground">Visit Type:</span>
                             <Badge variant={patient.visitType === 'OPD' ? 'secondary' : 'default'}>{patient.visitType}</Badge>
                         </div>
-                        <DetailItem label="Registered On" value={patient.registrationDate ? format(new Date(patient.registrationDate), 'dd MMM yyyy') : 'N/A'} />
+                        <DetailItem label="Registered On" value={patient.registrationDate ? format(new Date(patient.registrationDate), 'dd-MMM-yyyy') : 'N/A'} />
                         <Separator />
                         {patient.visitType === 'OPD' && patient.opdDetails && (
                             <div className="space-y-3">
@@ -185,7 +197,7 @@ export default function PatientDetailPage() {
                                 <TableBody>
                                     {patient.medicalRecord.prescriptions.map(p => (
                                         <TableRow key={p.id}>
-                                            <TableCell>{format(new Date(p.date), 'dd MMM yyyy')}</TableCell>
+                                            <TableCell>{format(new Date(p.date), 'dd-MMM-yyyy')}</TableCell>
                                             <TableCell className="font-medium">{p.medication}</TableCell>
                                             <TableCell>{p.dosage}</TableCell>
                                             <TableCell>{p.frequency}</TableCell>
@@ -217,7 +229,7 @@ export default function PatientDetailPage() {
                                         <TableBody>
                                             {patient.medicalRecord.labReports.map(r => (
                                                 <TableRow key={r.id}>
-                                                    <TableCell>{format(new Date(r.date), 'dd MMM yyyy')}</TableCell>
+                                                    <TableCell>{format(new Date(r.date), 'dd-MMM-yyyy')}</TableCell>
                                                     <TableCell className="font-medium">{r.testName}</TableCell>
                                                     <TableCell>{r.result}</TableCell>
                                                 </TableRow>
@@ -239,7 +251,7 @@ export default function PatientDetailPage() {
                                                 <h4 className="font-bold">{report.title} ({report.modality})</h4>
                                                 <div><p className="font-semibold text-sm">Findings</p><p className="text-sm text-muted-foreground">{report.findings}</p></div>
                                                 <div><p className="font-semibold text-sm">Impression</p><p className="text-sm text-muted-foreground">{report.impression}</p></div>
-                                                <p className="text-xs text-muted-foreground">Report date: {format(new Date(report.date), 'dd MMM yyyy')}</p>
+                                                <p className="text-xs text-muted-foreground">Report date: {format(new Date(report.date), 'dd-MMM-yyyy')}</p>
                                             </div>
                                         </div>
                                     ))
