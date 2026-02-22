@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Stethoscope, Loader2, Eye, EyeOff, ArrowLeft } from 'lucide-react';
@@ -63,83 +62,88 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md shadow-2xl">
-        <CardHeader className="text-center">
-          <Link href="/" className="flex items-center justify-center gap-2 font-bold text-lg mb-4">
+    <div className="flex h-screen w-full items-center justify-center bg-background px-4">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 text-center">
+          <div className="flex items-center justify-center gap-2">
             <Stethoscope className="h-8 w-8 text-primary" />
-            <CardTitle className="text-3xl font-bold">MediTrack Pro</CardTitle>
-          </Link>
-          <CardDescription>Advanced Hospital Management System Login</CardDescription>
-        </CardHeader>
-        <form onSubmit={handleLogin}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+            <h1 className="text-3xl font-bold">MediTrack Pro</h1>
+          </div>
+          <p className="mt-2 text-muted-foreground">
+            Advanced Hospital Management System Login
+          </p>
+        </div>
+
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="e.g., a.gupta@meditrack.pro"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              disabled={isLoading || !isDataLoaded}
+            />
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password">Password</Label>
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto p-0 text-xs"
+                onClick={handleForgotPassword}
+                disabled={isLoading || !isDataLoaded}
+              >
+                Forgot password?
+              </Button>
+            </div>
+            <div className="relative">
               <Input
-                id="email"
-                type="email"
-                placeholder="e.g., a.gupta@meditrack.pro"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="password123"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
                 disabled={isLoading || !isDataLoaded}
+                className="pr-10"
               />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute inset-y-0 right-0 h-full w-10 text-muted-foreground"
+                onClick={() => setShowPassword((prev) => !prev)}
+                disabled={isLoading || !isDataLoaded}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                <span className="sr-only">
+                  {showPassword ? 'Hide password' : 'Show password'}
+                </span>
+              </Button>
             </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <Button
-                  type="button"
-                  variant="link"
-                  className="h-auto p-0 text-xs"
-                  onClick={handleForgotPassword}
-                  disabled={isLoading || !isDataLoaded}
-                >
-                  Forgot password?
-                </Button>
-              </div>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="password123"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={isLoading || !isDataLoaded}
-                  className="pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute inset-y-0 right-0 h-full w-10 text-muted-foreground"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  disabled={isLoading || !isDataLoaded}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  <span className="sr-only">
-                    {showPassword ? 'Hide password' : 'Show password'}
-                  </span>
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col items-center gap-4">
+          </div>
+          <div className="!mt-6">
             <Button type="submit" className="w-full" disabled={isLoading || !isDataLoaded}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isLoading ? 'Signing In...' : !isDataLoaded ? 'Loading...' : 'Sign In'}
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isLoading ? 'Signing In...' : !isDataLoaded ? 'Loading...' : 'Sign In'}
             </Button>
-            <p className="text-xs text-muted-foreground text-center">
-              Don't have an account? Please contact your hospital administrator.
-            </p>
+          </div>
+        </form>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Don't have an account? Please contact your hospital administrator.
+        </p>
+        
+        <div className="mt-8 text-center">
             <Button variant="link" asChild className="text-sm text-muted-foreground">
                 <Link href="/"><ArrowLeft className="mr-2 h-4 w-4" />Back to Website</Link>
             </Button>
-          </CardFooter>
-        </form>
-      </Card>
-    </main>
+        </div>
+      </div>
+    </div>
   );
 }
