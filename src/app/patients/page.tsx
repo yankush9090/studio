@@ -15,11 +15,24 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 export default function PatientsPage() {
-  const { patients, isDataLoaded, dischargePatient } = useAppData();
+  const { patients, isDataLoaded, dischargePatient, employees } = useAppData();
   const searchParams = useSearchParams();
   const router = useRouter();
   const queryString = searchParams.toString();
   const role = searchParams.get('role') as EmployeeRole | null;
+  const currentUserId = searchParams.get('id');
+
+  const currentUser = employees.find(e => e.id === currentUserId);
+
+  const patientsForDisplay =
+    role === 'Doctor' && currentUser
+      ? patients.filter(p => {
+          const isOpdDoctor = p.opdDetails?.doctorName === currentUser.name;
+          const isIpdDoctor = p.ipdDetails?.admittingDoctor === currentUser.name;
+          return isOpdDoctor || isIpdDoctor;
+        })
+      : patients;
+
 
   const getAttendingDoctor = (patient: Patient) => {
     if (patient.visitType === 'IPD' && patient.ipdDetails) {
@@ -79,7 +92,7 @@ export default function PatientsPage() {
                   </TableRow>
                 ))
               ) : (
-                patients.map((patient) => {
+                patientsForDisplay.map((patient) => {
                   const isDischargeable = patient.visitType === 'IPD' && patient.ipdDetails?.status === 'Admitted';
                   return (
                     <TableRow key={patient.id} onClick={() => handleRowClick(patient.id)} className="cursor-pointer">

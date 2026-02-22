@@ -40,6 +40,48 @@ export type InventoryItem = {
 export type Ward = 'General' | 'Private' | 'ICU';
 export type VisitType = 'OPD' | 'IPD';
 
+export type Vitals = {
+  timestamp: string;
+  bloodPressure: string; // e.g., '120/80'
+  heartRate: number;
+  temperature: number; // in Celsius
+  spo2: number;
+};
+
+export type LabReport = {
+  id: string;
+  testName: string;
+  result: string;
+  referenceRange: string;
+  date: string;
+};
+
+export type ImagingReport = {
+  id: string;
+  modality: 'X-Ray' | 'MRI' | 'CT Scan';
+  title: string;
+  findings: string;
+  impression: string;
+  imageUrl?: string;
+  date: string;
+};
+
+export type Prescription = {
+  id: string;
+  medication: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  date: string;
+};
+
+export type MedicalRecord = {
+  vitals: Vitals[];
+  labReports: LabReport[];
+  imagingReports: ImagingReport[];
+  prescriptions: Prescription[];
+};
+
 export type Patient = {
   id: string; // Auto-generated UHID
   
@@ -96,6 +138,9 @@ export type Patient = {
     currentMedications?: string;
     pastSurgeries?: string;
   };
+
+  // New Medical Record
+  medicalRecord?: MedicalRecord;
 
   // For compatibility
   name: string;

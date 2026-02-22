@@ -3,7 +3,7 @@ import type { Employee, InventoryItem, Patient, Bed, Appointment, Dealer } from 
 export const employees: Employee[] = [
   { id: 'EMP001', name: 'Dr. Evelyn Reed', email: 'e.reed@meditrack.pro', role: 'Doctor', status: 'Active', lastLogin: '2024-07-29 08:15 AM', password: 'password123', phone: '9820098200', alternatePhone: '9820198201', address: '12, A-Wing, Sunrise Apartments, J.P. Road, Andheri (W), Mumbai', department: 'Cardiology', dateOfJoining: '2020-01-15', shift: '10 AM - 6 PM', bgvStatus: 'Completed', leaveBalance: { sick: 5, personal: 10 }, baseSalary: 250000, overtimeHours: 5 },
   { id: 'EMP002', name: 'Markus Vance', email: 'm.vance@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:55 AM', password: 'password123', phone: '9876543211', address: 'B-101, Sagar Darshan, Worli Sea Face, Mumbai', department: 'General Ward', dateOfJoining: '2021-06-01', shift: '7 AM - 3 PM', bgvStatus: 'Completed', leaveBalance: { sick: 8, personal: 12 }, baseSalary: 80000, overtimeHours: 12.5 },
-  { id: 'EMP003', name: 'Aria Chen', email: 'yankush9090@gmail.com', role: 'Admin', status: 'Active', lastLogin: '2024-07-29 09:02 AM', password: 'password123', phone: '9988776655', alternatePhone: '9988776654', address: '404, Pearl Heights, Carter Road, Bandra (W), Mumbai', department: 'Administration', dateOfJoining: '2019-03-10', shift: '9 AM - 5 PM', bgvStatus: 'Completed', leaveBalance: { sick: 10, personal: 15 }, baseSalary: 120000, overtimeHours: 2 },
+  { id: 'EMP003', name: 'Aria Chen', email: 'a.chen@meditrack.pro', role: 'Admin', status: 'Active', lastLogin: '2024-07-29 09:02 AM', password: 'password123', phone: '9988776655', alternatePhone: '9988776654', address: '404, Pearl Heights, Carter Road, Bandra (W), Mumbai', department: 'Administration', dateOfJoining: '2019-03-10', shift: '9 AM - 5 PM', bgvStatus: 'Completed', leaveBalance: { sick: 10, personal: 15 }, baseSalary: 120000, overtimeHours: 2 },
   { id: 'EMP004', name: 'Leo Martinez', email: 'l.martinez@meditrack.pro', role: 'Pharmacist', status: 'Active', lastLogin: '2024-07-29 08:30 AM', password: 'password123', phone: '9123456789', address: '5, Green Park, Chembur, Mumbai', department: 'Pharmacy', dateOfJoining: '2022-09-20', shift: '8 AM - 4 PM', bgvStatus: 'Pending', leaveBalance: { sick: 3, personal: 8 }, baseSalary: 95000, overtimeHours: 0 },
   { id: 'EMP005', name: 'Dr. Kenji Tanaka', email: 'k.tanaka@meditrack.pro', role: 'Doctor', status: 'On Leave', lastLogin: '2024-07-25 05:00 PM', password: 'password123', phone: '9821098210', address: 'C-301, Royal Palms, Goregaon (E), Mumbai', department: 'Orthopedics', dateOfJoining: '2018-11-05', shift: '12 PM - 8 PM', bgvStatus: 'Completed', leaveBalance: { sick: 0, personal: 2 }, baseSalary: 275000, overtimeHours: 0 },
   { id: 'EMP006', name: 'Sofia Rossi', email: 's.rossi@meditrack.pro', role: 'Receptionist', status: 'Active', lastLogin: '2024-07-29 07:48 AM', password: 'password123', phone: '9870098700', alternatePhone: '9870198701', address: '15, Gulmohar Society, Vile Parle (E), Mumbai', department: 'Front Desk', dateOfJoining: '2023-02-18', shift: '9 AM - 5 PM', bgvStatus: 'Not Started', leaveBalance: { sick: 7, personal: 10 }, baseSalary: 60000, overtimeHours: 8 },
@@ -38,11 +38,32 @@ export const patients: Patient[] = [
     ipdDetails: {
       ward: 'General',
       bedNumber: 'GEN301',
-      admittingDoctor: 'Dr. Priya Sharma',
+      admittingDoctor: 'Dr. Evelyn Reed',
       advancePayment: 5000,
       provisionalDiagnosis: 'Viral Fever',
       status: 'Admitted',
     },
+    medicalHistory: {
+      allergies: 'None',
+      existingDiseases: 'Hypertension (controlled)',
+    },
+    medicalRecord: {
+      vitals: [
+        { timestamp: '2024-07-29 09:00 AM', bloodPressure: '130/85', heartRate: 88, temperature: 38.5, spo2: 97 },
+        { timestamp: '2024-07-29 01:00 PM', bloodPressure: '128/82', heartRate: 85, temperature: 38.0, spo2: 98 },
+        { timestamp: '2024-07-29 05:00 PM', bloodPressure: '125/80', heartRate: 82, temperature: 37.5, spo2: 99 },
+      ],
+      labReports: [
+        { id: 'LAB001', testName: 'Complete Blood Count (CBC)', result: 'Within Normal Limits', referenceRange: 'N/A', date: '2024-07-29' }
+      ],
+      imagingReports: [
+        { id: 'IMG001', modality: 'X-Ray', title: 'Chest X-Ray', findings: 'Lungs are clear. No signs of pneumonia.', impression: 'No acute cardiopulmonary process.', imageUrl: 'xray-placeholder', date: '2024-07-29' }
+      ],
+      prescriptions: [
+        { id: 'PRE001', medication: 'Paracetamol 500mg', dosage: '1 tablet', frequency: 'Thrice a day', duration: '5 days', date: '2024-07-29' },
+        { id: 'PRE002', medication: 'Amlodipine 5mg', dosage: '1 tablet', frequency: 'Once a day', duration: 'Ongoing', date: '2024-07-29' }
+      ]
+    }
   },
   {
     id: 'PAT0002',
@@ -63,7 +84,7 @@ export const patients: Patient[] = [
     ipdDetails: {
       ward: 'Private',
       bedNumber: 'PVT401',
-      admittingDoctor: 'Dr. Vikram Singh',
+      admittingDoctor: 'Dr. Kenji Tanaka',
       advancePayment: 12000,
       provisionalDiagnosis: 'Minor surgery follow-up',
       status: 'Admitted',
@@ -87,7 +108,7 @@ export const patients: Patient[] = [
     ward: 'OPD',
     opdDetails: {
       department: 'General Medicine',
-      doctorName: 'Dr. Priya Sharma',
+      doctorName: 'Dr. Evelyn Reed',
       reasonForVisit: 'General check-up',
       consultationFee: 500,
       paymentMode: 'UPI'
@@ -112,7 +133,7 @@ export const patients: Patient[] = [
     ipdDetails: {
       ward: 'Private',
       bedNumber: 'PVT402',
-      admittingDoctor: 'Dr. Vikram Singh',
+      admittingDoctor: 'Dr. Evelyn Reed',
       advancePayment: 15000,
       provisionalDiagnosis: 'Chest Pain, observation required',
       status: 'Admitted',
@@ -185,9 +206,9 @@ export const beds: Bed[] = allBeds.map((bed) => {
 });
 
 export const appointments: Appointment[] = [
-    { id: 'APP001', patientName: 'Anjali Desai', doctorName: 'Dr. Priya Sharma', date: '2024-08-05 10:00 AM', reason: 'Follow-up consultation' },
-    { id: 'APP002', patientName: 'Rajesh Kumar', doctorName: 'Dr. Vikram Singh', date: '2024-08-05 11:30 AM', reason: 'Annual Check-up' },
-    { id: 'APP003', patientName: 'Priya Singh', doctorName: 'Dr. Priya Sharma', date: '2024-08-06 02:00 PM', reason: 'Post-operative care' },
+    { id: 'APP001', patientName: 'Anjali Desai', doctorName: 'Dr. Evelyn Reed', date: '2024-08-05 10:00 AM', reason: 'Follow-up consultation' },
+    { id: 'APP002', patientName: 'Rajesh Kumar', doctorName: 'Dr. Evelyn Reed', date: '2024-08-05 11:30 AM', reason: 'Annual Check-up' },
+    { id: 'APP003', patientName: 'Priya Singh', doctorName: 'Dr. Kenji Tanaka', date: '2024-08-06 02:00 PM', reason: 'Post-operative care' },
 ];
 
 export const dealers: Dealer[] = [

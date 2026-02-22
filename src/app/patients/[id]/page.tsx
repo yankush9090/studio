@@ -7,6 +7,12 @@ import { notFound, useParams } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Image from 'next/image';
+import { HeartPulse, FlaskConical, Scan, ClipboardPlus, Microscope, Stethoscope } from 'lucide-react';
+
 
 function DetailItem({ label, value }: { label: string; value?: string | number | null; }) {
     if (!value) return null;
@@ -22,10 +28,14 @@ export default function PatientDetailPage() {
     const { patients } = useAppData();
     const params = useParams();
     const patient = patients.find(p => p.id.toLowerCase() === (params.id as string)?.toLowerCase());
+    
+    const xrayImage = PlaceHolderImages.find(p => p.id === 'xray-placeholder');
 
     if (!patient) {
         notFound();
     }
+
+    const latestVitals = patient.medicalRecord?.vitals?.[patient.medicalRecord.vitals.length - 1];
 
     return (
         <AppLayout>
@@ -109,8 +119,44 @@ export default function PatientDetailPage() {
                 
                 <Card className="lg:col-span-3">
                     <CardHeader>
-                        <CardTitle>Medical History</CardTitle>
-                        <CardDescription>A log of past diagnoses and treatments.</CardDescription>
+                        <CardTitle className="flex items-center gap-2"><HeartPulse/>Vitals Log</CardTitle>
+                        <CardDescription>Latest vital signs recorded for the patient.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                         {latestVitals ? (
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                                <div className="p-4 bg-secondary rounded-lg">
+                                    <p className="text-sm text-muted-foreground">Blood Pressure</p>
+                                    <p className="text-2xl font-bold">{latestVitals.bloodPressure}</p>
+                                    <p className="text-xs text-muted-foreground">mmHg</p>
+                                </div>
+                                <div className="p-4 bg-secondary rounded-lg">
+                                    <p className="text-sm text-muted-foreground">Heart Rate</p>
+                                    <p className="text-2xl font-bold">{latestVitals.heartRate}</p>
+                                    <p className="text-xs text-muted-foreground">BPM</p>
+                                </div>
+                                <div className="p-4 bg-secondary rounded-lg">
+                                    <p className="text-sm text-muted-foreground">Temperature</p>
+                                    <p className="text-2xl font-bold">{latestVitals.temperature}°C</p>
+                                    <p className="text-xs text-muted-foreground">Celsius</p>
+                                </div>
+                                <div className="p-4 bg-secondary rounded-lg">
+                                    <p className="text-sm text-muted-foreground">SpO2</p>
+                                    <p className="text-2xl font-bold">{latestVitals.spo2}%</p>
+                                    <p className="text-xs text-muted-foreground">Oxygen Saturation</p>
+                                </div>
+                                <p className="col-span-full text-center text-xs text-muted-foreground mt-2">Last updated: {format(new Date(latestVitals.timestamp), "dd MMM yyyy, hh:mm a")}</p>
+                            </div>
+                         ) : (
+                             <p className="text-sm text-muted-foreground text-center py-4">No vital signs recorded.</p>
+                         )}
+                    </CardContent>
+                </Card>
+
+                <Card className="lg:col-span-3">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Stethoscope/>Medical History</CardTitle>
+                        <CardDescription>Allergies and pre-existing conditions.</CardDescription>
                     </CardHeader>
                     <CardContent className="grid md:grid-cols-2 gap-x-8 gap-y-4">
                         <div><h4 className="font-semibold text-sm">Allergies</h4><p className="text-sm text-muted-foreground">{patient.medicalHistory?.allergies || 'No known allergies'}</p></div>
@@ -119,6 +165,90 @@ export default function PatientDetailPage() {
                         <div><h4 className="font-semibold text-sm">Past Surgeries</h4><p className="text-sm text-muted-foreground">{patient.medicalHistory?.pastSurgeries || 'None'}</p></div>
                     </CardContent>
                 </Card>
+
+                <Card className="lg:col-span-3">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><ClipboardPlus/>Prescription History</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {patient.medicalRecord?.prescriptions?.length ? (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Date</TableHead>
+                                        <TableHead>Medication</TableHead>
+                                        <TableHead>Dosage</TableHead>
+                                        <TableHead>Frequency</TableHead>
+                                        <TableHead>Duration</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {patient.medicalRecord.prescriptions.map(p => (
+                                        <TableRow key={p.id}>
+                                            <TableCell>{format(new Date(p.date), 'dd MMM yyyy')}</TableCell>
+                                            <TableCell className="font-medium">{p.medication}</TableCell>
+                                            <TableCell>{p.dosage}</TableCell>
+                                            <TableCell>{p.frequency}</TableCell>
+                                            <TableCell>{p.duration}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        ) : (
+                            <p className="text-sm text-muted-foreground text-center py-4">No prescriptions found.</p>
+                        )}
+                    </CardContent>
+                </Card>
+
+                <Card className="lg:col-span-3">
+                    <CardHeader>
+                        <CardTitle>Lab & Imaging Reports</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <Tabs defaultValue="lab">
+                            <TabsList className="grid w-full grid-cols-2 md:w-[400px]">
+                                <TabsTrigger value="lab"><Microscope className="mr-2 h-4 w-4"/>Lab Reports</TabsTrigger>
+                                <TabsTrigger value="imaging"><Scan className="mr-2 h-4 w-4"/>Imaging</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="lab" className="mt-4">
+                                {patient.medicalRecord?.labReports?.length ? (
+                                    <Table>
+                                        <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Test Name</TableHead><TableHead>Result</TableHead></TableRow></TableHeader>
+                                        <TableBody>
+                                            {patient.medicalRecord.labReports.map(r => (
+                                                <TableRow key={r.id}>
+                                                    <TableCell>{format(new Date(r.date), 'dd MMM yyyy')}</TableCell>
+                                                    <TableCell className="font-medium">{r.testName}</TableCell>
+                                                    <TableCell>{r.result}</TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                ) : ( <p className="text-sm text-muted-foreground text-center py-4">No lab reports found.</p> )}
+                            </TabsContent>
+                            <TabsContent value="imaging" className="mt-4">
+                                {patient.medicalRecord?.imagingReports?.length ? (
+                                    patient.medicalRecord.imagingReports.map(report => (
+                                        <div key={report.id} className="grid md:grid-cols-2 gap-6">
+                                            {xrayImage?.imageUrl && report.imageUrl === 'xray-placeholder' && (
+                                                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border">
+                                                    <Image src={xrayImage.imageUrl} alt={report.title} fill className="object-cover" data-ai-hint={xrayImage.imageHint} />
+                                                </div>
+                                            )}
+                                            <div className="space-y-4">
+                                                <h4 className="font-bold">{report.title} ({report.modality})</h4>
+                                                <div><p className="font-semibold text-sm">Findings</p><p className="text-sm text-muted-foreground">{report.findings}</p></div>
+                                                <div><p className="font-semibold text-sm">Impression</p><p className="text-sm text-muted-foreground">{report.impression}</p></div>
+                                                <p className="text-xs text-muted-foreground">Report date: {format(new Date(report.date), 'dd MMM yyyy')}</p>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : ( <p className="text-sm text-muted-foreground text-center py-4">No imaging reports found.</p> )}
+                            </TabsContent>
+                        </Tabs>
+                    </CardContent>
+                </Card>
+
             </div>
         </AppLayout>
     );
