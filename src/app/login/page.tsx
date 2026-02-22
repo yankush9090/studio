@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Stethoscope, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Stethoscope, Loader2, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAppData } from '@/context/app-data-context';
 import Link from 'next/link';
@@ -134,6 +134,9 @@ export default function LoginPage() {
             <p className="text-xs text-muted-foreground text-center">
               Don't have an account? Please contact your hospital administrator.
             </p>
+            <Button variant="link" asChild className="text-sm text-muted-foreground">
+                <Link href="/"><ArrowLeft className="mr-2 h-4 w-4" />Back to Website</Link>
+            </Button>
           </CardFooter>
         </form>
       </Card>
