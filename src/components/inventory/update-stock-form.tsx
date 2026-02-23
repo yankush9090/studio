@@ -10,11 +10,18 @@ import { useAppData } from '@/context/app-data-context';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import type { InventoryItem } from '@/lib/types';
+import { Textarea } from '../ui/textarea';
 
 const FormSchema = z.object({
-  quantityToAdd: z.coerce.number().min(0, { message: 'Quantity must be a positive number.' }),
+  quantityReceived: z.coerce.number().min(0).default(0),
+  quantityDamaged: z.coerce.number().min(0).default(0),
+  notes: z.string().optional(),
   reorderLevel: z.coerce.number().min(0, { message: 'Reorder level cannot be negative.' }),
+}).refine(data => data.quantityDamaged <= data.quantityReceived, {
+  message: "Damaged quantity cannot exceed received quantity.",
+  path: ["quantityDamaged"],
 });
+
 
 type EditItemFormValues = z.infer<typeof FormSchema>;
 
@@ -29,29 +36,36 @@ export function EditItemForm({ item, setDialogOpen }: EditItemFormProps) {
   const form = useForm<EditItemFormValues>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      quantityToAdd: 0,
+      quantityReceived: 0,
+      quantityDamaged: 0,
+      notes: '',
       reorderLevel: item.reorderLevel,
     },
   });
 
   function onSubmit(data: EditItemFormValues) {
-    const newTotalStock = item.stock + data.quantityToAdd;
-    const ordersWereUpdated = updateInventoryItem(item.id, data);
+    const netQuantityReceived = data.quantityReceived - data.quantityDamaged;
+    
+    const ordersWereUpdated = updateInventoryItem(item.id, {
+      quantityToAdd: netQuantityReceived, // The context function expects the quantity in the item's main unit (e.g., strips, boxes)
+      reorderLevel: data.reorderLevel
+    });
 
-    let description = `Details for ${item.name} have been updated.`;
-    if(data.quantityToAdd > 0) {
-      description = `Stock for ${item.name} is now ${newTotalStock}. Reorder level is now ${data.reorderLevel}.`;
-      if (ordersWereUpdated) {
-        description += ` Approved order requests were marked as delivered.`
-      }
-    } else if (data.reorderLevel !== item.reorderLevel) {
-      description = `Reorder level for ${item.name} is now ${data.reorderLevel}.`;
-    } else {
-        description = `No changes were made to ${item.name}.`
+    const newTotalStock = item.stock + netQuantityReceived;
+
+    let description = `Stock for ${item.name} updated to ${newTotalStock}. Reorder level is now ${data.reorderLevel}.`;
+    if (data.quantityDamaged > 0) {
+      description += ` ${data.quantityDamaged} ${item.unit} were marked as damaged.`
+    }
+    if (ordersWereUpdated) {
+      description += ` Approved order requests were marked as delivered.`
+    }
+    if (data.notes) {
+      description += ` Note: ${data.notes}`;
     }
 
     toast({
-        title: 'Item Updated',
+        title: 'Stock Updated',
         description,
     });
 
@@ -60,15 +74,43 @@ export function EditItemForm({ item, setDialogOpen }: EditItemFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="quantityReceived"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Quantity Received <span className="text-muted-foreground">({item.unit})</span></FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+           <FormField
+            control={form.control}
+            name="quantityDamaged"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Quantity Damaged <span className="text-muted-foreground">({item.unit})</span></FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
         <FormField
           control={form.control}
-          name="quantityToAdd"
+          name="notes"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Quantity to Add</FormLabel>
+              <FormLabel>Notes (Optional)</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
+                <Textarea placeholder="Note any expired items or other issues..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -79,7 +121,7 @@ export function EditItemForm({ item, setDialogOpen }: EditItemFormProps) {
           name="reorderLevel"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Reorder Level (Stock Limit)</FormLabel>
+              <FormLabel>New Reorder Level</FormLabel>
               <FormControl>
                 <Input type="number" {...field} />
               </FormControl>
@@ -89,7 +131,7 @@ export function EditItemForm({ item, setDialogOpen }: EditItemFormProps) {
         />
         <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
           {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Update Item
+          Update Stock
         </Button>
       </form>
     </Form>

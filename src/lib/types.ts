@@ -36,6 +36,7 @@ export type InventoryItem = {
   mrp: number;
   brand: string;
   gst: number; // as a percentage, e.g., 5 for 5%
+  tabletsPerStrip?: number;
 };
 
 export type Ward = 'General' | 'Private' | 'ICU';
