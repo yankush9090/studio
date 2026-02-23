@@ -70,7 +70,9 @@ export default function InventoryPage() {
             <DialogHeader>
               <DialogTitle>Add New Inventory Item</DialogTitle>
             </DialogHeader>
-            <AddItemForm setDialogOpen={setIsAddDialogOpen} />
+            <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-3 -mr-3">
+              <AddItemForm setDialogOpen={setIsAddDialogOpen} />
+            </div>
           </DialogContent>
         </Dialog>
       </div>
@@ -82,7 +84,7 @@ export default function InventoryPage() {
               <TableRow>
                 <TableHead className="w-[300px]">Item Name</TableHead>
                 <TableHead>Category</TableHead>
-                <TableHead>Stock Level</TableHead>
+                <TableHead>Stock</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -107,7 +109,7 @@ export default function InventoryPage() {
                     <TableCell>{item.category}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-4">
-                        <span>{item.stock} {item.unit} (Reorder: {item.reorderLevel})</span>
+                        <span>{item.stock} {item.unit}</span>
                         <Progress value={status.progress} className="h-2 w-24" />
                       </div>
                     </TableCell>
