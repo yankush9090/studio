@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { format } from 'date-fns';
 import { Separator } from '../ui/separator';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const basePatientSchema = z.object({
   // 1. Basic Personal Details
@@ -283,7 +284,29 @@ export function AddPatientForm() {
 
         <div className="space-y-4">
           <h3 className="text-lg font-semibold tracking-tight">3. Visit & Admission Details</h3>
-          <FormField control={form.control} name="visitType" render={({ field }) => ( <FormItem><FormLabel>Visit Type</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Visit Type" /></SelectTrigger></FormControl><SelectContent><SelectItem value="OPD">OPD (Outpatient)</SelectItem><SelectItem value="IPD">IPD (Inpatient)</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+          <FormField
+            control={form.control}
+            name="visitType"
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Visit Type</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select Visit Type" />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="OPD">OPD (Outpatient)</SelectItem>
+                            <SelectItem value="IPD" disabled={availableBeds.length === 0}>
+                                IPD (Inpatient) {availableBeds.length === 0 && "(No beds available)"}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
           
           {watchedVisitType === 'OPD' && (
               <div className="p-4 border rounded-md bg-secondary/50 space-y-4">
@@ -333,15 +356,21 @@ export function AddPatientForm() {
 
         <Separator />
 
-        <div className="space-y-4">
-            <h3 className="text-lg font-semibold tracking-tight">4. Medical History (Optional)</h3>
-            <div className="space-y-4">
-                <FormField name="medicalHistory.allergies" render={({ field }) => ( <FormItem><FormLabel>Known Allergies</FormLabel><FormControl><Textarea placeholder="e.g., Penicillin, Peanuts" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                <FormField name="medicalHistory.existingDiseases" render={({ field }) => ( <FormItem><FormLabel>Existing Diseases</FormLabel><FormControl><Textarea placeholder="e.g., Diabetes, Hypertension" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                <FormField name="medicalHistory.currentMedications" render={({ field }) => ( <FormItem><FormLabel>Current Medications</FormLabel><FormControl><Textarea placeholder="List any ongoing medications" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                <FormField name="medicalHistory.pastSurgeries" render={({ field }) => ( <FormItem><FormLabel>Past Surgeries</FormLabel><FormControl><Textarea placeholder="List any major surgeries" {...field} /></FormControl><FormMessage /></FormItem> )} />
-            </div>
-        </div>
+        <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="item-1">
+                <AccordionTrigger className="hover:no-underline">
+                    <h3 className="text-lg font-semibold tracking-tight">4. Medical History (Optional)</h3>
+                </AccordionTrigger>
+                <AccordionContent>
+                    <div className="space-y-4 pt-4">
+                        <FormField name="medicalHistory.allergies" render={({ field }) => ( <FormItem><FormLabel>Known Allergies</FormLabel><FormControl><Textarea placeholder="e.g., Penicillin, Peanuts" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="medicalHistory.existingDiseases" render={({ field }) => ( <FormItem><FormLabel>Existing Diseases</FormLabel><FormControl><Textarea placeholder="e.g., Diabetes, Hypertension" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="medicalHistory.currentMedications" render={({ field }) => ( <FormItem><FormLabel>Current Medications</FormLabel><FormControl><Textarea placeholder="List any ongoing medications" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="medicalHistory.pastSurgeries" render={({ field }) => ( <FormItem><FormLabel>Past Surgeries</FormLabel><FormControl><Textarea placeholder="List any major surgeries" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+        </Accordion>
 
         <Button type="submit" disabled={form.formState.isSubmitting} className="w-full !mt-10">
           {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
