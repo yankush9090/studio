@@ -192,6 +192,7 @@ export type Bill = {
   id: string;
   invoiceNumber: string;
   date: string;
+  patientId: string;
   patientName: string;
   doctorName: string;
   pharmacistId: string;

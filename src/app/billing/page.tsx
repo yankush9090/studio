@@ -218,6 +218,7 @@ export default function BillingPage() {
         setIsLoading(true);
 
         const newBillData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'> = {
+            patientId: foundPatient.id,
             patientName: foundPatient.fullName,
             doctorName,
             pharmacistId,

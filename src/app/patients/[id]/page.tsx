@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
-import { HeartPulse, FlaskConical, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft } from 'lucide-react';
+import { HeartPulse, FileText, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
@@ -27,7 +27,7 @@ function DetailItem({ label, value }: { label: string; value?: string | number |
 }
 
 export default function PatientDetailPage() {
-    const { patients } = useAppData();
+    const { patients, bills } = useAppData();
     const params = useParams();
     const searchParams = useSearchParams();
     const queryString = searchParams.toString();
@@ -38,6 +38,8 @@ export default function PatientDetailPage() {
     if (!patient) {
         notFound();
     }
+    
+    const patientBills = bills.filter(b => b.patientId === patient.id);
 
     const latestVitals = patient.medicalRecord?.vitals?.[patient.medicalRecord.vitals.length - 1];
 
@@ -175,6 +177,38 @@ export default function PatientDetailPage() {
                         <div><h4 className="font-semibold text-sm">Existing Chronic Diseases</h4><p className="text-sm text-muted-foreground">{patient.medicalHistory?.existingDiseases || 'None'}</p></div>
                         <div><h4 className="font-semibold text-sm">Current Medications</h4><p className="text-sm text-muted-foreground">{patient.medicalHistory?.currentMedications || 'None'}</p></div>
                         <div><h4 className="font-semibold text-sm">Past Surgeries</h4><p className="text-sm text-muted-foreground">{patient.medicalHistory?.pastSurgeries || 'None'}</p></div>
+                    </CardContent>
+                </Card>
+                
+                 <Card className="lg:col-span-3">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><FileText/>Billing History</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {patientBills.length > 0 ? (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Invoice #</TableHead>
+                                        <TableHead>Date</TableHead>
+                                        <TableHead>Doctor</TableHead>
+                                        <TableHead className="text-right">Amount</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {patientBills.map(bill => (
+                                        <TableRow key={bill.id}>
+                                            <TableCell className="font-medium">{bill.invoiceNumber}</TableCell>
+                                            <TableCell>{format(new Date(bill.date), 'dd-MMM-yyyy')}</TableCell>
+                                            <TableCell>{bill.doctorName}</TableCell>
+                                            <TableCell className="text-right">₹{bill.grandTotal.toFixed(2)}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        ) : (
+                            <p className="text-sm text-muted-foreground text-center py-4">No billing history found.</p>
+                        )}
                     </CardContent>
                 </Card>
 
