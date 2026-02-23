@@ -57,41 +57,43 @@ export function AddItemForm({ setDialogOpen }: { setDialogOpen: (open: boolean) 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField name="name" render={({ field }) => (<FormItem><FormLabel>Item Name</FormLabel><FormControl><Input placeholder="e.g., Atorvastatin 40mg" {...field} /></FormControl><FormMessage /></FormItem>)} />
-        <FormField name="brand" render={({ field }) => (<FormItem><FormLabel>Brand</FormLabel><FormControl><Input placeholder="e.g., Lipitor" {...field} /></FormControl><FormMessage /></FormItem>)} />
-        <FormField name="category" render={({ field }) => (<FormItem><FormLabel>Category</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Medication">Medication</SelectItem><SelectItem value="Supply">Supply</SelectItem><SelectItem value="Equipment">Equipment</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
-        
-        {watchedCategory === 'Medication' && (
-          <FormField
-            control={form.control}
-            name="tabletsPerStrip"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Tablets per Strip (if applicable)</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    placeholder="e.g., 10"
-                    {...field}
-                    value={field.value ?? ''}
-                    onChange={e => field.onChange(e.target.value === '' ? undefined : e.target.value)}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+        <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-3 -mr-3">
+            <FormField name="name" render={({ field }) => (<FormItem><FormLabel>Item Name</FormLabel><FormControl><Input placeholder="e.g., Atorvastatin 40mg" {...field} /></FormControl><FormMessage /></FormItem>)} />
+            <FormField name="brand" render={({ field }) => (<FormItem><FormLabel>Brand</FormLabel><FormControl><Input placeholder="e.g., Lipitor" {...field} /></FormControl><FormMessage /></FormItem>)} />
+            <FormField name="category" render={({ field }) => (<FormItem><FormLabel>Category</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Medication">Medication</SelectItem><SelectItem value="Supply">Supply</SelectItem><SelectItem value="Equipment">Equipment</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+            
+            {watchedCategory === 'Medication' && (
+              <FormField
+                control={form.control}
+                name="tabletsPerStrip"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tablets per Strip (if applicable)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="e.g., 10"
+                        {...field}
+                        value={field.value ?? ''}
+                        onChange={e => field.onChange(e.target.value === '' ? undefined : e.target.value)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             )}
-          />
-        )}
 
-        <div className="grid grid-cols-2 gap-4">
-          <FormField name="stock" render={({ field }) => (<FormItem><FormLabel>Opening Stock</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
-          <FormField name="reorderLevel" render={({ field }) => (<FormItem><FormLabel>Reorder Level</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField name="stock" render={({ field }) => (<FormItem><FormLabel>Opening Stock</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField name="reorderLevel" render={({ field }) => (<FormItem><FormLabel>Reorder Level</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <FormField name="unit" render={({ field }) => (<FormItem><FormLabel>Measuring Unit</FormLabel><FormControl><Input placeholder="e.g., Strips, Boxes" {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField name="mrp" render={({ field }) => (<FormItem><FormLabel>MRP (per unit)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+            </div>
+            <FormField name="gst" render={({ field }) => (<FormItem><FormLabel>GST (%)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
         </div>
-        <div className="grid grid-cols-2 gap-4">
-          <FormField name="unit" render={({ field }) => (<FormItem><FormLabel>Measuring Unit</FormLabel><FormControl><Input placeholder="e.g., Strips, Boxes" {...field} /></FormControl><FormMessage /></FormItem>)} />
-          <FormField name="mrp" render={({ field }) => (<FormItem><FormLabel>MRP (per unit)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
-        </div>
-        <FormField name="gst" render={({ field }) => (<FormItem><FormLabel>GST (%)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
 
         <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
           {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
