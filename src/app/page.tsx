@@ -5,7 +5,7 @@ import Image from 'next/image';
 import * as React from 'react';
 import Autoplay from 'embla-carousel-autoplay';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, CheckCircle, Mail, Phone, MapPin } from 'lucide-react';
+import { Stethoscope, CheckCircle, Mail, Phone, MapPin, Bot, Workflow, TrendingUp } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 
@@ -183,42 +183,66 @@ export default function LandingPage() {
                     </div>
                 </section>
 
-                {/* Advantages Section */}
-                 <section id="advantages" className="py-16 md:py-24 bg-secondary/50">
+                {/* Why Choose Us Section */}
+                <section id="advantages" className="py-16 md:py-24 bg-secondary/50">
                     <div className="container mx-auto px-4 md:px-6">
-                         <div className="text-center max-w-3xl mx-auto">
-                            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Advantages of MediTrack Pro</h2>
+                        <div className="text-center max-w-3xl mx-auto">
+                            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Why Choose MediTrack Pro?</h2>
                             <p className="mt-4 text-lg text-muted-foreground">
-                                Unlock unparalleled efficiency and control in your hospital management.
+                                Discover the unique features and core advantages that set our platform apart from the rest.
                             </p>
                         </div>
-                        <div className="grid gap-8 mt-12 md:grid-cols-2">
-                             <div className="flex gap-4">
-                                <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
-                                <div>
-                                    <h3 className="font-bold">Centralized Data Management</h3>
-                                    <p className="text-muted-foreground">Access all patient, employee, and inventory data from a single, secure platform, eliminating data silos.</p>
+                        <div className="grid gap-12 mt-12 md:grid-cols-2 lg:gap-16">
+                            <div>
+                                <h3 className="text-2xl font-bold mb-6 text-center md:text-left">What Makes Us Unique</h3>
+                                <div className="space-y-6">
+                                    <div className="flex gap-4">
+                                        <Bot className="h-8 w-8 text-primary mt-1 shrink-0" />
+                                        <div>
+                                            <h4 className="font-bold">AI-Powered Predictive Ordering</h4>
+                                            <p className="text-muted-foreground">Our 'Smart Order' tool analyzes patient trends and historical data to forecast inventory needs, preventing stockouts and reducing waste—a feature rarely found in standard HMS.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <Workflow className="h-8 w-8 text-primary mt-1 shrink-0" />
+                                        <div>
+                                            <h4 className="font-bold">Fully Integrated Role-Based Experience</h4>
+                                            <p className="text-muted-foreground">MediTrack Pro isn't just a collection of modules. It's a cohesive ecosystem where the interface and functionality adapt to each user's role, from receptionist to admin, ensuring a focused and efficient workflow.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <TrendingUp className="h-8 w-8 text-primary mt-1 shrink-0" />
+                                        <div>
+                                            <h4 className="font-bold">Real-Time Hospital-Wide Sync</h4>
+                                            <p className="text-muted-foreground">When a patient is admitted, a bed is occupied, or a bill is generated, the entire system updates instantly. This live synchronization provides unparalleled operational awareness.</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                             <div className="flex gap-4">
-                                <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
-                                <div>
-                                    <h3 className="font-bold">Improved Operational Efficiency</h3>
-                                    <p className="text-muted-foreground">Automate routine tasks like patient admission, billing, and inventory requests, freeing up staff time.</p>
-                                </div>
-                            </div>
-                             <div className="flex gap-4">
-                                <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
-                                <div>
-                                    <h3 className="font-bold">Enhanced Patient Care</h3>
-                                    <p className="text-muted-foreground">Doctors get a complete view of patient history, reports, and prescriptions, leading to better clinical decisions.</p>
-                                </div>
-                            </div>
-                             <div className="flex gap-4">
-                                <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
-                                <div>
-                                    <h3 className="font-bold">Data-Driven Decisions</h3>
-                                    <p className="text-muted-foreground">Leverage AI-powered tools and real-time dashboards to optimize inventory and manage hospital resources effectively.</p>
+                            <div>
+                                <h3 className="text-2xl font-bold mb-6 text-center md:text-left">Core Advantages</h3>
+                                <div className="space-y-6">
+                                    <div className="flex gap-4">
+                                        <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
+                                        <div>
+                                            <h4 className="font-bold">Centralized & Secure Data</h4>
+                                            <p className="text-muted-foreground">Eliminate data silos. Access all patient, employee, and inventory data from a single, secure platform, ensuring consistency and reliability.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
+                                        <div>
+                                            <h4 className="font-bold">Drastically Improved Efficiency</h4>
+                                            <p className="text-muted-foreground">Automate routine tasks like patient admission, billing, and inventory requests. This frees up valuable staff time to focus on what matters most: patient care.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <CheckCircle className="h-8 w-8 text-accent-foreground mt-1 shrink-0" />
+                                        <div>
+                                            <h4 className="font-bold">Enhanced Clinical Decision-Making</h4>
+                                            <p className="text-muted-foreground">Provide doctors with a complete, at-a-glance view of patient history, lab reports, and prescriptions, leading to safer and more informed clinical decisions.</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
