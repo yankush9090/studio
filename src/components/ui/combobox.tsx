@@ -1,10 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { Check, ChevronsUpDown } from "lucide-react"
+import { Check } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -13,11 +12,6 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
 
 export type ComboboxOption = {
   value: string;
@@ -37,76 +31,83 @@ export function Combobox({
   options,
   value,
   onValueChange,
-  placeholder = "Select an option...",
-  searchPlaceholder = "Search...",
+  placeholder,
+  searchPlaceholder,
   noResultsMessage = "No results found.",
 }: ComboboxProps) {
-  const [open, setOpen] = React.useState(false)
-  const [search, setSearch] = React.useState("")
+    const [open, setOpen] = React.useState(false);
+    const containerRef = React.useRef<HTMLDivElement>(null);
+    const [inputValue, setInputValue] = React.useState('');
 
-  // Reset search when the popover is opened
-  React.useEffect(() => {
-    if (open) {
-      setSearch("")
-    }
-  }, [open])
+    // When value prop changes, update the displayed input text
+    React.useEffect(() => {
+        setInputValue(value ? String(options.find(o => o.value === value)?.label ?? '') : '');
+    }, [value, options]);
+
+    // Handle clicks outside the combobox to close it
+    React.useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+                setOpen(false);
+                // On blur, reset input to reflect currently selected value
+                setInputValue(value ? String(options.find(o => o.value === value)?.label ?? '') : '');
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [value, options]);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          className="w-full justify-between"
-        >
-          {value
-            ? options.find((option) => option.value === value)?.label
-            : placeholder}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
-        <Command>
-          <CommandInput
-            placeholder={searchPlaceholder}
-            onValueChange={setSearch}
-          />
-          <CommandList>
-            {search === "" ? (
-              <div className="py-6 text-center text-sm text-muted-foreground">
-                Start typing to see suggestions.
-              </div>
-            ) : (
-              <>
+    <div ref={containerRef}>
+        <Command shouldFilter={false} className="relative overflow-visible bg-transparent">
+        <CommandInput
+            value={inputValue}
+            onValueChange={(search) => {
+                setInputValue(search);
+                setOpen(true);
+                if (search === '' && onValueChange) {
+                    onValueChange('');
+                }
+            }}
+            onFocus={() => setOpen(true)}
+            placeholder={searchPlaceholder || placeholder || 'Search...'}
+            className="w-full"
+        />
+        {open && inputValue.length > 0 && (
+            <div className="absolute w-full z-50 top-full mt-1 rounded-md border bg-popover text-popover-foreground shadow-md">
+            <CommandList>
                 <CommandEmpty>{noResultsMessage}</CommandEmpty>
                 <CommandGroup>
-                  {options.map((option) => (
+                {options
+                    .filter(option =>
+                    String(option.label).toLowerCase().includes(inputValue.toLowerCase())
+                    )
+                    .map(option => (
                     <CommandItem
-                      key={option.value}
-                      value={option.value}
-                      onSelect={(currentValue) => {
-                        if (onValueChange) {
-                          onValueChange(currentValue === value ? "" : currentValue)
-                        }
-                        setOpen(false)
-                      }}
+                        key={option.value}
+                        value={String(option.label)}
+                        onSelect={() => {
+                            if (onValueChange) {
+                                onValueChange(option.value);
+                            }
+                            setInputValue(String(option.label));
+                            setOpen(false);
+                        }}
                     >
-                      <Check
+                        <Check
                         className={cn(
-                          "mr-2 h-4 w-4",
-                          value === option.value ? "opacity-100" : "opacity-0"
+                            "mr-2 h-4 w-4",
+                            value === option.value ? "opacity-100" : "opacity-0"
                         )}
-                      />
-                      {option.label}
+                        />
+                        {option.label}
                     </CommandItem>
-                  ))}
+                    ))}
                 </CommandGroup>
-              </>
-            )}
-          </CommandList>
+            </CommandList>
+            </div>
+        )}
         </Command>
-      </PopoverContent>
-    </Popover>
+    </div>
   )
 }
