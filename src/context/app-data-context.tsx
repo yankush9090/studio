@@ -16,7 +16,8 @@ const generatePatientId = (
 ): string => {
   const existingNumbers = existingPatients
     .map(p => {
-      if (p.id.startsWith('PAT') && p.id.length === 7) {
+      // Allow for IDs longer than 7 characters for future scalability.
+      if (p.id.startsWith('PAT')) {
         const alnumPart = p.id.substring(3);
         // parseInt can handle base 36, converting alphanumeric part to a number
         const numericValue = parseInt(alnumPart, 36);
@@ -30,8 +31,8 @@ const generatePatientId = (
   const maxNumber = existingNumbers.length > 0 ? Math.max(...existingNumbers) : 0;
   const newIdNumber = maxNumber + 1;
   
-  // Convert the new number to a base-36 string, make it uppercase, and pad with leading zeros to 4 characters
-  // This creates a sequence like ..., PAT0009, PAT000A, ..., PAT000Z, PAT0010, ...
+  // The padding remains for consistency with smaller numbers, but `toString(36)` will
+  // naturally create a longer string if the number exceeds 36^4 - 1.
   const newAlnumPart = newIdNumber.toString(36).toUpperCase().padStart(4, '0');
   
   const finalId = `PAT${newAlnumPart}`;
