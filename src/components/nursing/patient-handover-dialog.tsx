@@ -22,13 +22,14 @@ type HandoverFormValues = z.infer<typeof HandoverFormSchema>;
 
 interface PatientHandoverDialogProps {
   patient: Patient | null;
-  currentNurseId: string;
   onOpenChange: (open: boolean) => void;
 }
 
-export function PatientHandoverDialog({ patient, currentNurseId, onOpenChange }: PatientHandoverDialogProps) {
+export function PatientHandoverDialog({ patient, onOpenChange }: PatientHandoverDialogProps) {
   const { employees, assignNurseToPatient } = useAppData();
   const [isLoading, setIsLoading] = useState(false);
+
+  const currentNurseId = patient?.ipdDetails?.assignedNurseId;
 
   const form = useForm<HandoverFormValues>({
     resolver: zodResolver(HandoverFormSchema),

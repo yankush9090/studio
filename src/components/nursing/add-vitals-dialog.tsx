@@ -5,30 +5,36 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useAppData } from '@/context/app-data-context';
-import type { Patient } from '@/lib/types';
+import type { Patient, Employee } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Loader2 } from 'lucide-react';
+import { Combobox, ComboboxOption } from '../ui/combobox';
 
 const VitalsFormSchema = z.object({
   bloodPressure: z.string().regex(/^\d{2,3}\/\d{2,3}$/, { message: 'Enter BP as systolic/diastolic, e.g., 120/80' }),
   heartRate: z.coerce.number().positive({ message: 'Must be a positive number.' }),
   temperature: z.coerce.number().positive({ message: 'Must be a positive number.' }),
   spo2: z.coerce.number().min(0).max(100, { message: 'Must be between 0 and 100.' }),
+  nurseId: z.string().min(1, { message: 'Please select the nurse.' }),
 });
 
 type VitalsFormValues = z.infer<typeof VitalsFormSchema>;
 
 interface AddVitalsDialogProps {
   patient: Patient | null;
+  employees: Employee[];
   onOpenChange: (open: boolean) => void;
 }
 
-export function AddVitalsDialog({ patient, onOpenChange }: AddVitalsDialogProps) {
+export function AddVitalsDialog({ patient, employees, onOpenChange }: AddVitalsDialogProps) {
   const { addVitals } = useAppData();
   const [isLoading, setIsLoading] = useState(false);
+
+  const nurses = employees.filter(e => e.role === 'Nurse');
+  const nurseOptions: ComboboxOption[] = nurses.map(n => ({ value: n.id, label: n.name }));
 
   const form = useForm<VitalsFormValues>({
     resolver: zodResolver(VitalsFormSchema),
@@ -37,11 +43,18 @@ export function AddVitalsDialog({ patient, onOpenChange }: AddVitalsDialogProps)
       heartRate: undefined,
       temperature: undefined,
       spo2: undefined,
+      nurseId: '',
     },
   });
 
   useEffect(() => {
-    form.reset();
+    form.reset({
+      bloodPressure: '',
+      heartRate: undefined,
+      temperature: undefined,
+      spo2: undefined,
+      nurseId: '',
+    });
   }, [patient, form]);
 
   const handleFormSubmit = (data: VitalsFormValues) => {
@@ -66,6 +79,26 @@ export function AddVitalsDialog({ patient, onOpenChange }: AddVitalsDialogProps)
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 pt-4">
+             <FormField
+              control={form.control}
+              name="nurseId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Recorded By</FormLabel>
+                  <FormControl>
+                    <Combobox
+                      options={nurseOptions}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      placeholder="Select a nurse..."
+                      searchPlaceholder="Search nurses..."
+                      noResultsMessage="No nurses found."
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}

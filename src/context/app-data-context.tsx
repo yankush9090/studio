@@ -663,7 +663,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       if (p.id === patientId && p.ipdDetails) {
         patientName = p.fullName;
         oldNurseId = p.ipdDetails.assignedNurseId || 'Unassigned';
-        const newNote = { timestamp: new Date().toISOString(), note: handoverNote, nurseId: oldNurseId }; // Note is from the old nurse
+        const newNote = { timestamp: new Date().toISOString(), note: `Handover from Nurse ID ${oldNurseId}: ${handoverNote}`, nurseId: oldNurseId };
         const nurseNotes = p.ipdDetails.nurseNotes || [];
         
         return {

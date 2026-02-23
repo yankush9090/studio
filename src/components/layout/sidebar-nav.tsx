@@ -12,6 +12,7 @@ import {
   User,
   Users,
   ShoppingCart,
+  HeartPulse,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -19,7 +20,8 @@ import { cn } from '@/lib/utils';
 import type { EmployeeRole } from '@/lib/types';
 
 const allNavItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', roles: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', roles: ['Admin', 'Doctor', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
+  { href: '/nursing-station', icon: HeartPulse, label: 'Nursing Station', roles: ['Admin', 'Nurse', 'Receptionist'] as EmployeeRole[] },
   { href: '/profile', icon: User, label: 'Profile', roles: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
   { href: '/employees', icon: Users, label: 'Employees', roles: ['Admin', 'Receptionist'] as EmployeeRole[] },
   { href: '/inventory', icon: Package, label: 'Inventory', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
@@ -43,6 +45,10 @@ export function SidebarNav() {
   
   const role = (searchParams.get('role') as EmployeeRole) || 'Admin'; // Default to Admin if role not set
   const navItems = allNavItems.filter(item => {
+    // For Nurses, if they land on dashboard, redirect them to nursing-station
+    if (role === 'Nurse' && item.href === '/dashboard') {
+      return false;
+    }
     // Special handling for profile link
     if (item.href === '/profile') {
       const id = searchParams.get('id');

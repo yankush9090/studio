@@ -48,6 +48,7 @@ export type Vitals = {
   heartRate: number;
   temperature: number; // in Celsius
   spo2: number;
+  nurseId: string;
 };
 
 export type LabReport = {
