@@ -10,34 +10,24 @@ const DATA_VERSION = "1.3"; // Increment this version to force-clear local stora
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
-// Helper function to generate a unique patient ID using a base-36 encoding for a more robust alphanumeric sequence.
-const generatePatientId = (
-  existingPatients: Patient[]
-): string => {
-  const existingNumbers = existingPatients
-    .map(p => {
-      // Allow for IDs longer than 7 characters for future scalability.
-      if (p.id.startsWith('PAT')) {
-        const alnumPart = p.id.substring(3);
-        // parseInt can handle base 36, converting alphanumeric part to a number
-        const numericValue = parseInt(alnumPart, 36);
-        if (!isNaN(numericValue)) {
-          return numericValue;
-        }
-      }
-      return 0; // This ID doesn't match the format or is invalid
-    });
-    
-  const maxNumber = existingNumbers.length > 0 ? Math.max(...existingNumbers) : 0;
-  const newIdNumber = maxNumber + 1;
-  
-  // The padding remains for consistency with smaller numbers, but `toString(36)` will
-  // naturally create a longer string if the number exceeds 36^4 - 1.
-  const newAlnumPart = newIdNumber.toString(36).toUpperCase().padStart(4, '0');
-  
-  const finalId = `PAT${newAlnumPart}`;
-  
-  return finalId;
+// Helper function to generate a unique patient ID.
+const generatePatientId = (existingPatients: Patient[]): string => {
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const alphanumeric = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const existingIds = new Set(existingPatients.map(p => p.id));
+
+  let newId = '';
+  // Loop to ensure the generated ID is unique.
+  do {
+    // The first character is always a letter.
+    newId = letters.charAt(Math.floor(Math.random() * letters.length));
+    // The next 4 characters can be letters or numbers.
+    for (let i = 0; i < 4; i++) {
+      newId += alphanumeric.charAt(Math.floor(Math.random() * alphanumeric.length));
+    }
+  } while (existingIds.has(newId));
+
+  return newId;
 };
 
 
