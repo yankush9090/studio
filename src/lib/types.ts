@@ -122,6 +122,8 @@ export type Patient = {
     reasonForVisit: string;
     consultationFee: number;
     paymentMode: 'Cash' | 'UPI' | 'Card';
+    assignedNurseId?: string;
+    nurseNotes?: { timestamp: string; note: string; nurseId: string; }[];
   };
   
   ipdDetails?: {

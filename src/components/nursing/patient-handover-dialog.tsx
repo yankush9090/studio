@@ -29,7 +29,7 @@ export function PatientHandoverDialog({ patient, onOpenChange }: PatientHandover
   const { employees, assignNurseToPatient } = useAppData();
   const [isLoading, setIsLoading] = useState(false);
 
-  const currentNurseId = patient?.ipdDetails?.assignedNurseId;
+  const currentNurseId = patient?.visitType === 'IPD' ? patient.ipdDetails?.assignedNurseId : patient?.opdDetails?.assignedNurseId;
 
   const form = useForm<HandoverFormValues>({
     resolver: zodResolver(HandoverFormSchema),
@@ -58,9 +58,12 @@ export function PatientHandoverDialog({ patient, onOpenChange }: PatientHandover
     <Dialog open={!!patient} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Handover Patient: {patient?.fullName}</DialogTitle>
+          <DialogTitle>{currentNurseId ? 'Handover' : 'Assign'} Patient: {patient?.fullName}</DialogTitle>
           <DialogDescription>
-            Select the next nurse and provide a handover summary.
+            {currentNurseId
+              ? 'Select the next nurse and provide a handover summary.'
+              : 'Select a nurse to assign to this patient and add an initial note.'
+            }
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -90,9 +93,9 @@ export function PatientHandoverDialog({ patient, onOpenChange }: PatientHandover
               name="handoverNote"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Handover Note</FormLabel>
+                  <FormLabel>Note</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="e.g., Patient is stable. Continue monitoring BP every 4 hours. Next dose of Amoxicillin is at 10 PM." rows={5} {...field} />
+                    <Textarea placeholder={currentNurseId ? "e.g., Patient is stable. Continue monitoring BP every 4 hours." : "e.g., Assigned to take initial vitals and assist with consultation."} rows={5} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -102,7 +105,7 @@ export function PatientHandoverDialog({ patient, onOpenChange }: PatientHandover
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
               <Button type="submit" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Confirm Handover
+                {currentNurseId ? 'Confirm Handover' : 'Assign Nurse'}
               </Button>
             </DialogFooter>
           </form>

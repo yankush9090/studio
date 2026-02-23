@@ -6,7 +6,7 @@ import { inventory as initialInventory, patients as initialPatients, employees a
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
-const DATA_VERSION = "1.3"; // Increment this version to force-clear local storage on data structure changes.
+const DATA_VERSION = "1.4"; // Increment this version to force-clear local storage on data structure changes.
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
@@ -379,14 +379,17 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setPatients(prevPatients => prevPatients.map(p => {
         if (p.id === patientId && p.visitType === 'OPD') {
             admittedPatientName = p.fullName;
-            const { opdDetails, ...patientWithoutOpd } = p;
+            const assignedNurseId = p.opdDetails?.assignedNurseId;
+            const nurseNotes = p.opdDetails?.nurseNotes;
             return {
-                ...patientWithoutOpd,
+                ...p,
                 visitType: 'IPD',
                 ward: ipdData.ward,
                 ipdDetails: {
                     ...ipdData,
                     status: 'Admitted',
+                    assignedNurseId: assignedNurseId,
+                    nurseNotes: nurseNotes,
                 }
             };
         }
@@ -410,7 +413,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
             title: 'Patient Admitted',
             description: `Patient ${admittedPatientName} (ID: ${patientId}) has been admitted to ${ipdData.ward}.`,
             href: `/patients/${patientId.toLowerCase()}`,
-            roles: ['Admin', 'Doctor', 'Receptionist'],
+            roles: ['Admin', 'Doctor', 'Receptionist', 'Nurse'],
         });
     }
   };
@@ -634,22 +637,32 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const addNurseNote = (patientId: string, note: string, nurseId: string) => {
     setPatients(prevPatients => prevPatients.map(p => {
-      if (p.id === patientId && p.ipdDetails) {
+      if (p.id === patientId) {
         const newNote = { timestamp: new Date().toISOString(), note, nurseId };
-        const nurseNotes = p.ipdDetails.nurseNotes || [];
-        
         toast({
             title: 'Note Added',
             description: `A new note has been added for ${p.fullName}.`,
         });
 
-        return {
-          ...p,
-          ipdDetails: {
-            ...p.ipdDetails,
-            nurseNotes: [...nurseNotes, newNote],
-          }
-        };
+        if (p.visitType === 'IPD' && p.ipdDetails) {
+            const nurseNotes = p.ipdDetails.nurseNotes || [];
+            return {
+              ...p,
+              ipdDetails: {
+                ...p.ipdDetails,
+                nurseNotes: [...nurseNotes, newNote],
+              }
+            };
+        } else if (p.visitType === 'OPD' && p.opdDetails) {
+            const nurseNotes = p.opdDetails.nurseNotes || [];
+            return {
+                ...p,
+                opdDetails: {
+                    ...p.opdDetails,
+                    nurseNotes: [...nurseNotes, newNote],
+                }
+            };
+        }
       }
       return p;
     }));
@@ -660,20 +673,36 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     let oldNurseId = '';
 
     setPatients(prevPatients => prevPatients.map(p => {
-      if (p.id === patientId && p.ipdDetails) {
+      if (p.id === patientId) {
         patientName = p.fullName;
-        oldNurseId = p.ipdDetails.assignedNurseId || 'Unassigned';
-        const newNote = { timestamp: new Date().toISOString(), note: `Handover from Nurse ID ${oldNurseId}: ${handoverNote}`, nurseId: oldNurseId };
-        const nurseNotes = p.ipdDetails.nurseNotes || [];
         
-        return {
-          ...p,
-          ipdDetails: {
-            ...p.ipdDetails,
-            assignedNurseId: newNurseId,
-            nurseNotes: handoverNote ? [...nurseNotes, newNote] : nurseNotes,
-          }
-        };
+        if (p.visitType === 'IPD' && p.ipdDetails) {
+          oldNurseId = p.ipdDetails.assignedNurseId || 'Unassigned';
+          const newNote = { timestamp: new Date().toISOString(), note: `Handover from Nurse ID ${oldNurseId}: ${handoverNote}`, nurseId: oldNurseId };
+          const nurseNotes = p.ipdDetails.nurseNotes || [];
+          
+          return {
+            ...p,
+            ipdDetails: {
+              ...p.ipdDetails,
+              assignedNurseId: newNurseId,
+              nurseNotes: handoverNote ? [...nurseNotes, newNote] : nurseNotes,
+            }
+          };
+        } else if (p.visitType === 'OPD' && p.opdDetails) {
+          oldNurseId = p.opdDetails.assignedNurseId || 'Unassigned';
+          const newNote = { timestamp: new Date().toISOString(), note: `Handover from Nurse ID ${oldNurseId}: ${handoverNote}`, nurseId: oldNurseId };
+          const nurseNotes = p.opdDetails.nurseNotes || [];
+
+          return {
+            ...p,
+            opdDetails: {
+              ...p.opdDetails,
+              assignedNurseId: newNurseId,
+              nurseNotes: handoverNote ? [...nurseNotes, newNote] : nurseNotes,
+            }
+          };
+        }
       }
       return p;
     }));

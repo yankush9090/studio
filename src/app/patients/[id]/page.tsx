@@ -40,6 +40,7 @@ export default function PatientDetailPage() {
     }
     
     const patientBills = bills.filter(b => b.patientId === patient.id);
+    const nurseNotes = patient.visitType === 'IPD' ? patient.ipdDetails?.nurseNotes : patient.opdDetails?.nurseNotes;
 
     return (
         <AppLayout>
@@ -148,9 +149,9 @@ export default function PatientDetailPage() {
                         <CardDescription>Log of notes and shift handovers from the nursing staff.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {patient.ipdDetails?.nurseNotes?.length ? (
+                        {nurseNotes?.length ? (
                             <div className="space-y-4">
-                                {[...patient.ipdDetails.nurseNotes].reverse().map((note, index) => (
+                                {[...nurseNotes].reverse().map((note, index) => (
                                     <div key={index} className="text-sm">
                                         <p className="font-semibold">{employees.find(e => e.id === note.nurseId)?.name || 'Unknown Nurse'}</p>
                                         <p className="text-muted-foreground whitespace-pre-line">{note.note}</p>
