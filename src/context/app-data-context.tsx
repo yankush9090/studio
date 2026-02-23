@@ -1,39 +1,12 @@
 'use client';
 
 import { createContext, useContext, ReactNode, useEffect, useState } from 'react';
-import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment, Ward } from '@/lib/types';
+import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment, Ward, AppDataContextType } from '@/lib/types';
 import { inventory as initialInventory, patients as initialPatients, employees as initialEmployees, beds as initialBeds, appointments as initialAppointments } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
 const DATA_VERSION = "1.3"; // Increment this version to force-clear local storage on data structure changes.
-
-type AppDataContextType = {
-  inventory: InventoryItem[];
-  orders: Order[];
-  bills: Bill[];
-  patients: Patient[];
-  notifications: Notification[];
-  employees: Employee[];
-  beds: Bed[];
-  appointments: Appointment[];
-  addInventoryItem: (item: Omit<InventoryItem, 'id'>) => void;
-  updateInventoryItem: (itemId: string, data: { quantityToAdd: number; reorderLevel: number }) => boolean;
-  deleteInventoryItem: (itemId: string) => void;
-  addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
-  approveOrderRequest: (orderId: string) => void;
-  addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
-  addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => Patient;
-  admitPatient: (patientId: string, ipdData: { ward: Ward; bedNumber: string; admittingDoctor?: string; advancePayment: number; provisionalDiagnosis: string; }) => void;
-  dischargePatient: (patientId: string) => void;
-  completeOpdVisit: (patientId: string) => void;
-  transferPatient: (patientId: string, newDoctorName: string) => void;
-  addEmployee: (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
-  updateEmployee: (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address' | 'achievements'>>) => void;
-  addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
-  markAllNotificationsAsRead: () => void;
-  isDataLoaded: boolean;
-};
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
@@ -521,6 +494,53 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const reAdmitPatient = (patientId: string, newVisitData: any) => {
+    let patientName = '';
+    setPatients(prevPatients => prevPatients.map(p => {
+        if (p.id === patientId) {
+            patientName = p.fullName;
+            const updatedPatient = {
+                ...p,
+                visitType: newVisitData.visitType,
+                opdDetails: newVisitData.opdDetails,
+                ipdDetails: newVisitData.ipdDetails,
+                ward: newVisitData.visitType === 'IPD' ? newVisitData.ipdDetails.ward : 'OPD',
+                admissionDate: new Date().toLocaleDateString('en-CA'),
+            };
+
+            // This is crucial: if it's an IPD re-admission, set status to 'Admitted'
+            if (updatedPatient.visitType === 'IPD' && updatedPatient.ipdDetails) {
+                updatedPatient.ipdDetails.status = 'Admitted';
+            }
+            
+            return updatedPatient;
+        }
+        return p;
+    }));
+
+    if (newVisitData.visitType === 'IPD') {
+        const bedId = newVisitData.ipdDetails.bedNumber;
+        setBeds(prevBeds => prevBeds.map(bed => 
+            bed.id === bedId
+            ? { ...bed, status: 'Occupied' as const, patientId: patientId }
+            : bed
+        ));
+    }
+
+    if (patientName) {
+        toast({
+            title: 'Patient Re-admitted',
+            description: `${patientName} has started a new visit.`
+        });
+        addNotification({
+            title: 'Patient Re-admitted',
+            description: `Patient ${patientName} (ID: ${patientId}) has started a new ${newVisitData.visitType} visit.`,
+            href: `/patients/${patientId.toLowerCase()}`,
+            roles: ['Admin', 'Doctor', 'Receptionist'],
+        });
+    }
+  };
+
   const addEmployee = (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {
     setEmployees(prev => {
       const maxId = Math.max(0, ...prev.map(e => parseInt(e.id.replace('EMP', '') || '0')));
@@ -564,7 +584,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, transferPatient, addEmployee, updateEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, transferPatient, reAdmitPatient, addEmployee, updateEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>

@@ -16,6 +16,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useState } from 'react';
 import { AdmitPatientDialog } from '@/components/patients/admit-patient-dialog';
 import { TransferPatientDialog } from '@/components/patients/transfer-patient-dialog';
+import { ReAdmitPatientDialog } from '@/components/patients/re-admit-patient-dialog';
 
 export default function PatientsPage() {
   const { patients, isDataLoaded, dischargePatient, employees, admitPatient, completeOpdVisit } = useAppData();
@@ -27,6 +28,7 @@ export default function PatientsPage() {
 
   const [patientToAdmit, setPatientToAdmit] = useState<Patient | null>(null);
   const [patientToTransfer, setPatientToTransfer] = useState<Patient | null>(null);
+  const [patientToReAdmit, setPatientToReAdmit] = useState<Patient | null>(null);
 
   const currentUser = employees.find(e => e.id === currentUserId);
 
@@ -104,6 +106,7 @@ export default function PatientsPage() {
                 ))
               ) : (
                 patientsForDisplay.map((patient) => {
+                  const isDischarged = patient.ward === 'Discharged' || patient.ipdDetails?.status === 'Discharged';
                   return (
                     <TableRow key={patient.id} onClick={() => handleRowClick(patient.id)} className="cursor-pointer">
                       <TableCell className="font-medium">{patient.id}</TableCell>
@@ -111,58 +114,62 @@ export default function PatientsPage() {
                       <TableCell>{patient.age}</TableCell>
                       <TableCell>
                         <Badge 
-                          variant={patient.ward === 'OPD' ? 'secondary' : (patient.ward === 'Discharged' || (patient.ipdDetails && patient.ipdDetails.status === 'Discharged')) ? 'outline' : 'default'} 
-                          className={(patient.ward !== 'OPD' && patient.ward !== 'Discharged' && patient.ipdDetails?.status !== 'Discharged') ? 'bg-accent text-accent-foreground' : ''}>
-                            {(patient.ipdDetails && patient.ipdDetails.status === 'Discharged') ? 'Discharged' : patient.ward}
+                          variant={patient.ward === 'OPD' ? 'secondary' : (isDischarged) ? 'outline' : 'default'} 
+                          className={(!isDischarged && patient.ward !== 'OPD') ? 'bg-accent text-accent-foreground' : ''}>
+                            {isDischarged ? 'Discharged' : patient.ward}
                         </Badge>
                       </TableCell>
                       <TableCell>{getAttendingDoctor(patient)}</TableCell>
                       <TableCell>{patient.admissionDate ? format(new Date(patient.admissionDate), 'dd-MMM-yyyy') : 'N/A'}</TableCell>
                       {(role === 'Admin' || role === 'Receptionist') && (
                           <TableCell className="text-right space-x-2">
-                              {patient.visitType === 'IPD' && patient.ipdDetails?.status === 'Admitted' && (
-                                  <AlertDialog>
-                                      <AlertDialogTrigger asChild>
-                                      <Button variant="outline" size="sm" onClick={(e) => e.stopPropagation()}>Discharge</Button>
-                                      </AlertDialogTrigger>
-                                      <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-                                      <AlertDialogHeader>
-                                          <AlertDialogTitle>Discharge {patient.fullName}?</AlertDialogTitle>
-                                          <AlertDialogDescription>
-                                          This will mark the patient as discharged and free up their bed for cleaning. This action cannot be undone.
-                                          </AlertDialogDescription>
-                                      </AlertDialogHeader>
-                                      <AlertDialogFooter>
-                                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                          <AlertDialogAction onClick={() => dischargePatient(patient.id)}>Confirm Discharge</AlertDialogAction>
-                                      </AlertDialogFooter>
-                                      </AlertDialogContent>
-                                  </AlertDialog>
-                              )}
-                              {patient.visitType === 'OPD' && patient.ward !== 'Discharged' && (
-                                  <>
-                                      <AlertDialog>
-                                          <AlertDialogTrigger asChild>
-                                          <Button variant="outline" size="sm" onClick={(e) => e.stopPropagation()}>Discharge</Button>
-                                          </AlertDialogTrigger>
-                                          <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-                                          <AlertDialogHeader>
-                                              <AlertDialogTitle>Complete OPD Visit for {patient.fullName}?</AlertDialogTitle>
-                                              <AlertDialogDescription>
-                                              This will mark the patient's outpatient visit as complete. This patient can no longer be admitted.
-                                              </AlertDialogDescription>
-                                          </AlertDialogHeader>
-                                          <AlertDialogFooter>
-                                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                              <AlertDialogAction onClick={() => completeOpdVisit(patient.id)}>Confirm</AlertDialogAction>
-                                          </AlertDialogFooter>
-                                          </AlertDialogContent>
-                                      </AlertDialog>
-                                      <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setPatientToAdmit(patient); }}>Admit</Button>
-                                  </>
-                              )}
-                              {patient.ward !== 'Discharged' && patient.ipdDetails?.status !== 'Discharged' && (
-                                <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setPatientToTransfer(patient); }}>Transfer</Button>
+                              {isDischarged ? (
+                                <Button variant="default" size="sm" onClick={(e) => { e.stopPropagation(); setPatientToReAdmit(patient); }}>New Visit</Button>
+                              ) : (
+                                <>
+                                  {patient.visitType === 'IPD' && (
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                        <Button variant="outline" size="sm" onClick={(e) => e.stopPropagation()}>Discharge</Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Discharge {patient.fullName}?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                            This will mark the patient as discharged and free up their bed for cleaning. This action cannot be undone.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => dischargePatient(patient.id)}>Confirm Discharge</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                  )}
+                                  {patient.visitType === 'OPD' && (
+                                      <>
+                                          <AlertDialog>
+                                              <AlertDialogTrigger asChild>
+                                              <Button variant="outline" size="sm" onClick={(e) => e.stopPropagation()}>Discharge</Button>
+                                              </AlertDialogTrigger>
+                                              <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                                              <AlertDialogHeader>
+                                                  <AlertDialogTitle>Complete OPD Visit for {patient.fullName}?</AlertDialogTitle>
+                                                  <AlertDialogDescription>
+                                                  This will mark the patient's outpatient visit as complete. This patient can no longer be admitted.
+                                                  </AlertDialogDescription>
+                                              </AlertDialogHeader>
+                                              <AlertDialogFooter>
+                                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                  <AlertDialogAction onClick={() => completeOpdVisit(patient.id)}>Confirm</AlertDialogAction>
+                                              </AlertDialogFooter>
+                                              </AlertDialogContent>
+                                          </AlertDialog>
+                                          <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setPatientToAdmit(patient); }}>Admit</Button>
+                                      </>
+                                  )}
+                                  <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setPatientToTransfer(patient); }}>Transfer</Button>
+                                </>
                               )}
                           </TableCell>
                       )}
@@ -182,6 +189,10 @@ export default function PatientsPage() {
       <TransferPatientDialog
         patient={patientToTransfer}
         onOpenChange={(open) => !open && setPatientToTransfer(null)}
+      />
+      <ReAdmitPatientDialog
+        patient={patientToReAdmit}
+        onOpenChange={(open) => !open && setPatientToReAdmit(null)}
       />
     </AppLayout>
   );

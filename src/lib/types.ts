@@ -220,3 +220,31 @@ export type Dealer = {
   contactPerson: string;
   phone: string;
 };
+
+export type AppDataContextType = {
+  inventory: InventoryItem[];
+  orders: Order[];
+  bills: Bill[];
+  patients: Patient[];
+  notifications: Notification[];
+  employees: Employee[];
+  beds: Bed[];
+  appointments: Appointment[];
+  addInventoryItem: (item: Omit<InventoryItem, 'id'>) => void;
+  updateInventoryItem: (itemId: string, data: { quantityToAdd: number; reorderLevel: number }) => boolean;
+  deleteInventoryItem: (itemId: string) => void;
+  addOrder: (order: Omit<Order, 'id' | 'date' | 'status'>) => void;
+  approveOrderRequest: (orderId: string) => void;
+  addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => void;
+  addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => Patient;
+  admitPatient: (patientId: string, ipdData: { ward: Ward; bedNumber: string; admittingDoctor?: string; advancePayment: number; provisionalDiagnosis: string; }) => void;
+  dischargePatient: (patientId: string) => void;
+  completeOpdVisit: (patientId: string) => void;
+  transferPatient: (patientId: string, newDoctorName: string) => void;
+  reAdmitPatient: (patientId: string, newVisitData: any) => void;
+  addEmployee: (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
+  updateEmployee: (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address' | 'achievements'>>) => void;
+  addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
+  markAllNotificationsAsRead: () => void;
+  isDataLoaded: boolean;
+};
