@@ -166,7 +166,7 @@ export type Appointment = {
 
 export type Bed = {
   id: string;
-  ward: 'General' | 'ICU' | 'Maternity' | 'Pediatric' | 'Private Ward';
+  ward: 'General' | 'ICU' | 'Maternity' | 'Pediatric' | 'Private Ward' | 'Semi-Private' | 'Twin-Sharing';
   floor: number;
   status: 'Available' | 'Occupied' | 'Cleaning';
   patientId?: string;
@@ -254,5 +254,7 @@ export type AppDataContextType = {
   addVitals: (patientId: string, vitalsData: Omit<Vitals, 'timestamp'>) => void;
   assignNurseToPatient: (patientId: string, newNurseId: string, handoverNote: string) => void;
   addNurseNote: (patientId: string, note: string, nurseId: string) => void;
+  addBed: (bedData: { id: string; ward: Bed['ward']; floor: number }) => void;
+  removeBed: (bedId: string) => void;
   isDataLoaded: boolean;
 };

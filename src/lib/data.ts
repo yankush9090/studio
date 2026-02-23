@@ -22,7 +22,7 @@ export const inventory: InventoryItem[] = [
 
 export const patients: Patient[] = [
   {
-    id: 'PAT0001',
+    id: 'A1B2C',
     fullName: 'Rajesh Kumar',
     name: 'Rajesh Kumar',
     age: 45,
@@ -53,7 +53,7 @@ export const patients: Patient[] = [
     },
     medicalRecord: {
       vitals: [
-        { timestamp: '2024-07-29 09:00 AM', bloodPressure: '130/85', heartRate: 88, temperature: 38.5, spo2: 97 },
+        { timestamp: '2024-07-29 09:00 AM', bloodPressure: '130/85', heartRate: 88, temperature: 38.5, spo2: 97, nurseId: 'EMP002' },
       ],
       labReports: [
         { id: 'LAB001', testName: 'Complete Blood Count (CBC)', result: 'Within Normal Limits', referenceRange: 'N/A', date: '2024-07-29' }
@@ -67,7 +67,7 @@ export const patients: Patient[] = [
     }
   },
   {
-    id: 'PAT0002',
+    id: 'D4E5F',
     fullName: 'Priya Singh',
     name: 'Priya Singh',
     age: 32,
@@ -81,7 +81,7 @@ export const patients: Patient[] = [
     visitType: 'IPD',
     registrationDate: '2024-07-22',
     admissionDate: '2024-07-22',
-    ward: 'Private Ward',
+    ward: 'Private',
     ipdDetails: {
       ward: 'Private',
       bedNumber: 'PVT401',
@@ -97,7 +97,7 @@ export const patients: Patient[] = [
      medicalHistory: { allergies: 'Penicillin' },
   },
   {
-    id: 'PAT0003',
+    id: 'G7H8I',
     fullName: 'Anjali Desai',
     name: 'Anjali Desai',
     age: 28,
@@ -121,7 +121,7 @@ export const patients: Patient[] = [
     }
   },
   {
-    id: 'PAT0004',
+    id: 'J9K1L',
     fullName: 'Amit Sharma',
     name: 'Amit Sharma',
     age: 55,
@@ -159,14 +159,14 @@ const allBeds: Bed[] = Array.from({ length: 24 }, (_, i) => {
         wardCode = 'ICU';
         bedIndex = i + 1;
     } else if (i < 8) {
-        ward = 'Maternity';
+        ward = 'Semi-Private';
         floor = 2;
-        wardCode = 'MAT';
+        wardCode = 'SPR';
         bedIndex = i - 4 + 1;
     } else if (i < 12) {
-        ward = 'Pediatric';
+        ward = 'Twin-Sharing';
         floor = 2;
-        wardCode = 'PED';
+        wardCode = 'TWS';
         bedIndex = i - 8 + 1;
     } else if (i < 18) {
         ward = 'General';

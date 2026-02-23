@@ -6,7 +6,7 @@ import { inventory as initialInventory, patients as initialPatients, employees a
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
-const DATA_VERSION = "1.4"; // Increment this version to force-clear local storage on data structure changes.
+const DATA_VERSION = "1.5"; // Increment this version to force-clear local storage on data structure changes.
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
@@ -103,7 +103,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       // Get a set of beds that are currently being cleaned to preserve their status
       const cleaningBeds = new Set(beds.filter(b => b.status === 'Cleaning').map(b => b.id));
 
-      const syncedBeds = initialBeds.map(bed => {
+      const syncedBeds = beds.map(bed => {
         if (occupiedBedsMap.has(bed.id)) {
           return { ...bed, status: 'Occupied' as const, patientId: occupiedBedsMap.get(bed.id) };
         }
@@ -724,6 +724,47 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const addBed = (bedData: { id: string; ward: Bed['ward']; floor: number; }) => {
+    setBeds(prev => {
+        if (prev.some(bed => bed.id.toLowerCase() === bedData.id.toLowerCase())) {
+            toast({
+                title: 'Error: Bed ID already exists',
+                description: `A bed with ID ${bedData.id} already exists. Please use a unique ID.`,
+                variant: 'destructive',
+            });
+            return prev;
+        }
+        const newBed: Bed = {
+            ...bedData,
+            status: 'Available',
+        };
+        toast({
+            title: 'Bed Added',
+            description: `Bed ${bedData.id} has been added to the ${bedData.ward} ward on Floor ${bedData.floor}.`,
+        });
+        return [...prev, newBed].sort((a, b) => a.id.localeCompare(b.id));
+    });
+  };
+
+  const removeBed = (bedId: string) => {
+    const bedToRemove = beds.find(bed => bed.id === bedId);
+
+    if (bedToRemove?.status !== 'Available') {
+        toast({
+            title: 'Action Denied',
+            description: `Bed ${bedId} is currently ${bedToRemove?.status}. Only available beds can be removed.`,
+            variant: 'destructive',
+        });
+        return;
+    }
+
+    setBeds(prev => prev.filter(bed => bed.id !== bedId));
+    toast({
+        title: 'Bed Removed',
+        description: `Bed ${bedId} has been successfully removed.`,
+    });
+  };
+
   if (!isDataReady) {
     // You can render a loading spinner here to prevent flash of old content
     return null;
@@ -731,7 +772,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, transferPatient, reAdmitPatient, addEmployee, updateEmployee, addAppointment, markAllNotificationsAsRead, addVitals, assignNurseToPatient, addNurseNote, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, transferPatient, reAdmitPatient, addEmployee, updateEmployee, addAppointment, markAllNotificationsAsRead, addVitals, assignNurseToPatient, addNurseNote, addBed, removeBed, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>
