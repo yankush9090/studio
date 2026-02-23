@@ -241,8 +241,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setInventory(prev => prev.filter(item => item.id !== itemId));
   };
   
-  const addBill = (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => {
+  const addBill = (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>): Bill => {
     const newBillDate = new Date().toISOString();
+    let createdBill: Bill | null = null;
+
     setBills(prev => {
         const maxBillId = prev.length > 0 ? Math.max(...prev.map(b => parseInt(b.id.replace('B', '') || '0'))) : 0;
         const newBillId = `B${(maxBillId + 1).toString().padStart(3, '0')}`;
@@ -256,7 +258,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
           invoiceNumber: newInvoiceNumber,
           date: newBillDate,
         };
-        
+        createdBill = newBill;
         return [newBill, ...prev];
     });
 
@@ -340,6 +342,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
             return p;
         });
     });
+
+    return createdBill!;
   };
 
   const addPatient = (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>): Patient => {

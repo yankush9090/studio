@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { AppLayout } from '@/components/layout/app-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,117 +12,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/hooks/use-toast';
 import { useAppData } from '@/context/app-data-context';
 import type { Bill, BillItem, Patient } from '@/lib/types';
-import { PlusCircle, Trash2, Loader2, Printer } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { PlusCircle, Trash2, Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import { format } from 'date-fns';
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 
-// A component to render the final invoice
-function Invoice({ data }: { data: { bill: Bill; patient: Patient } | null }) {
-    if (!data) return null;
-    const { bill, patient } = data;
-
-    const handlePrint = () => {
-        window.print();
-    };
-
-    return (
-        <div className="printable-invoice">
-            <style jsx global>{`
-                @media print {
-                    body * {
-                        visibility: hidden;
-                    }
-                    .printable-invoice, .printable-invoice * {
-                        visibility: visible;
-                    }
-                    .printable-invoice {
-                        position: absolute;
-                        left: 0;
-                        top: 0;
-                        width: 100%;
-                    }
-                    .no-print {
-                        display: none;
-                    }
-                }
-            `}</style>
-            <DialogHeader>
-                <DialogTitle>Invoice #{bill.invoiceNumber}</DialogTitle>
-                <CardDescription>Date: {format(new Date(bill.date), 'dd MMM yyyy, hh:mm a')}</CardDescription>
-            </DialogHeader>
-            <div className="my-4 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                    <div>
-                        <h4 className="font-semibold">Billed to:</h4>
-                        <p>{patient.fullName}</p>
-                        <p className="text-sm text-muted-foreground">Age: {patient.age}, Gender: {patient.gender}</p>
-                        <p className="text-sm text-muted-foreground">ID: {patient.id}</p>
-                    </div>
-                    <div>
-                        <h4 className="font-semibold">Prescribed by:</h4>
-                        <p>{bill.doctorName}</p>
-                    </div>
-                </div>
-                <Separator />
-                <div className="space-y-2">
-                    <h4 className="font-semibold">Items:</h4>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Item</TableHead>
-                                <TableHead className="text-center">Qty</TableHead>
-                                <TableHead className="text-right">Price</TableHead>
-                                <TableHead className="text-right">Total</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {bill.items.map(item => (
-                                <TableRow key={item.itemId}>
-                                    <TableCell>
-                                        <div>{item.name}</div>
-                                        <div className="text-xs text-muted-foreground">{item.brand}</div>
-                                    </TableCell>
-                                    <TableCell className="text-center">{item.quantity}</TableCell>
-                                    <TableCell className="text-right">₹{item.unitPrice.toFixed(2)}</TableCell>
-                                    <TableCell className="text-right">₹{item.total.toFixed(2)}</TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
-                <Separator />
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                    <div className="text-right">Subtotal:</div>
-                    <div className="text-right font-medium">₹{bill.subTotal.toFixed(2)}</div>
-
-                    <div className="text-right">Discount:</div>
-                    <div className="text-right font-medium text-destructive">- ₹{bill.discountAmount.toFixed(2)}</div>
-                    
-                    <div className="text-right">GST:</div>
-                    <div className="text-right font-medium">₹{bill.gstAmount.toFixed(2)}</div>
-
-                    <div className="text-right font-bold text-lg">Grand Total:</div>
-                    <div className="text-right font-bold text-lg">₹{bill.grandTotal.toFixed(2)}</div>
-                </div>
-                <Separator />
-                <div className="text-center text-sm text-muted-foreground">
-                    <p>Payment Mode: {bill.paymentMode}</p>
-                    <p className="font-semibold">No Return/Exchange on medicines.</p>
-                    <p>Store medicines as per instructions.</p>
-                </div>
-            </div>
-            <div className="mt-6 flex justify-end gap-2 no-print">
-                 <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Print</Button>
-            </div>
-        </div>
-    )
-}
-
 export default function BillingPage() {
-    const { inventory, patients, addBill, bills, employees } = useAppData();
+    const { inventory, patients, addBill, employees } = useAppData();
     const searchParams = useSearchParams();
+    const router = useRouter();
     const { toast } = useToast();
 
     const pharmacistId = searchParams.get('id') || 'UNKNOWN';
@@ -139,7 +36,6 @@ export default function BillingPage() {
     const [paymentMode, setPaymentMode] = useState<'Cash' | 'UPI' | 'Card'>('Cash');
     
     const [isLoading, setIsLoading] = useState(false);
-    const [invoiceData, setInvoiceData] = useState<{ bill: Bill; patient: Patient } | null>(null);
 
     const doctors = employees.filter(emp => emp.role === 'Doctor');
     const doctorOptions: ComboboxOption[] = doctors.map(doctor => ({
@@ -230,38 +126,26 @@ export default function BillingPage() {
             paymentMode,
         };
         
-        addBill(newBillData);
+        const newBill = addBill(newBillData);
 
-        // Simulate a delay for effect
-        setTimeout(() => {
-            const maxInvNum = bills.length > 0 ? Math.max(...bills.map(b => parseInt(b.invoiceNumber.replace('INV', '')))) : 0;
-            const newInvoiceNumber = `INV${(maxInvNum + 1).toString().padStart(4, '0')}`;
+        toast({ title: 'Invoice Generated', description: 'Redirecting to invoice page...' });
 
-            const billForDialog: Bill = {
-                ...newBillData,
-                id: '', // these are generated in context, but needed for type
-                invoiceNumber: newInvoiceNumber,
-                date: new Date().toISOString()
-            };
-            setInvoiceData({ bill: billForDialog, patient: foundPatient });
+        // Redirect to the new invoice page
+        router.push(`/invoices/${newBill.id}?${searchParams.toString()}`);
 
-            toast({ title: 'Invoice Generated', description: 'The inventory has been updated.' });
-            setIsLoading(false);
-
-            // Reset form
-            setPatientId('');
-            setFoundPatient(null);
-            setDoctorName('');
-            setCart([]);
-            setDiscount(0);
-
-        }, 1000);
+        // Reset form - this happens automatically on navigation, but good practice
+        setPatientId('');
+        setFoundPatient(null);
+        setDoctorName('');
+        setCart([]);
+        setDiscount(0);
+        setIsLoading(false);
     };
 
     return (
         <AppLayout>
             <div>
-                <h1 className="text-2xl font-bold tracking-tight">Pharmacy Billing</h1>
+                <h1 className="text-2xl font-bold tracking-tight">Create Bill</h1>
                 <p className="text-muted-foreground">Create a new bill for a patient and dispense medicines.</p>
             </div>
 
@@ -388,17 +272,10 @@ export default function BillingPage() {
                                         </Select>
                                     </div>
 
-                                    <Dialog open={!!invoiceData} onOpenChange={(open) => !open && setInvoiceData(null)}>
-                                        <DialogTrigger asChild>
-                                            <Button className="w-full" disabled={isLoading} onClick={handleGenerateBill}>
-                                                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                                                Generate Invoice
-                                            </Button>
-                                        </DialogTrigger>
-                                        <DialogContent className="sm:max-w-lg">
-                                            <Invoice data={invoiceData} />
-                                        </DialogContent>
-                                    </Dialog>
+                                    <Button className="w-full" disabled={isLoading} onClick={handleGenerateBill}>
+                                        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                        Generate Invoice
+                                    </Button>
                                 </div>
                             )}
                         </CardContent>
