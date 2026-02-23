@@ -70,9 +70,7 @@ export default function InventoryPage() {
             <DialogHeader>
               <DialogTitle>Add New Inventory Item</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-3 -mr-3">
-              <AddItemForm setDialogOpen={setIsAddDialogOpen} />
-            </div>
+            <AddItemForm setDialogOpen={setIsAddDialogOpen} />
           </DialogContent>
         </Dialog>
       </div>
