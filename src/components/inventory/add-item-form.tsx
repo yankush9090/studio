@@ -38,6 +38,7 @@ export function AddItemForm({ setDialogOpen }: { setDialogOpen: (open: boolean) 
       unit: '',
       mrp: 0,
       gst: 0,
+      tabletsPerStrip: undefined,
     },
   });
 
@@ -68,7 +69,13 @@ export function AddItemForm({ setDialogOpen }: { setDialogOpen: (open: boolean) 
               <FormItem>
                 <FormLabel>Tablets per Strip (if applicable)</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="e.g., 10" {...field} onChange={e => field.onChange(e.target.value === '' ? undefined : e.target.value)} />
+                  <Input
+                    type="number"
+                    placeholder="e.g., 10"
+                    {...field}
+                    value={field.value ?? ''}
+                    onChange={e => field.onChange(e.target.value === '' ? undefined : e.target.value)}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
