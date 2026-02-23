@@ -142,7 +142,7 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
                                         mode="single"
                                         selected={field.value}
                                         onSelect={field.onChange}
-                                        captionLayout="dropdown-buttons"
+                                        captionLayout="dropdown"
                                         fromYear={new Date().getFullYear() - 60}
                                         toYear={new Date().getFullYear()}
                                         disabled={(date) =>

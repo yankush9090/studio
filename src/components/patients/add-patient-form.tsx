@@ -274,7 +274,7 @@ export function AddPatientForm() {
                             mode="single"
                             selected={field.value}
                             onSelect={field.onChange}
-                            captionLayout="dropdown-buttons"
+                            captionLayout="dropdown"
                             fromYear={1920}
                             toYear={new Date().getFullYear()}
                             disabled={(date) =>
