@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -14,11 +13,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AddVitalsDialog } from '@/components/nursing/add-vitals-dialog';
 import { AddNoteDialog } from '@/components/nursing/add-note-dialog';
 import { PatientHandoverDialog } from '@/components/nursing/patient-handover-dialog';
-import { HeartPulse, FilePenLine, UserRoundCheck } from 'lucide-react';
+import { HeartPulse, FilePenLine, UserRoundCheck, BedDouble, Users, UserX, ClipboardList } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function NursingStationPage() {
-  const { patients, employees, isDataLoaded } = useAppData();
+  const { patients, employees, beds, isDataLoaded } = useAppData();
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
 
@@ -31,6 +30,13 @@ export default function NursingStationPage() {
   );
 
   const opdPatients = patients.filter(p => p.visitType === 'OPD' && p.ward !== 'Discharged');
+
+  // Stats calculation
+  const totalAdmitted = admittedPatients.length;
+  const totalOpd = opdPatients.length;
+  const totalBedsOccupied = beds.filter(b => b.status === 'Occupied').length;
+  const unassignedPatientsCount = admittedPatients.filter(p => !p.ipdDetails?.assignedNurseId).length + opdPatients.filter(p => !p.opdDetails?.assignedNurseId).length;
+
 
   const patientsByWard = admittedPatients.reduce((acc, patient) => {
     const ward = patient.ipdDetails?.ward || 'Unknown';
@@ -154,6 +160,65 @@ export default function NursingStationPage() {
         <h1 className="text-2xl font-bold tracking-tight">Nursing Station</h1>
       </div>
       <p className="text-muted-foreground">Central hub for managing in-patient care, vitals, and shift handovers.</p>
+      
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Admitted Patients</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {isDataLoaded ? (
+              <div className="text-2xl font-bold">{totalAdmitted}</div>
+            ) : (
+              <Skeleton className="h-8 w-12" />
+            )}
+            <p className="text-xs text-muted-foreground">Currently in IPD</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">OPD Patients</CardTitle>
+            <ClipboardList className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+             {isDataLoaded ? (
+              <div className="text-2xl font-bold">{totalOpd}</div>
+            ) : (
+              <Skeleton className="h-8 w-12" />
+            )}
+            <p className="text-xs text-muted-foreground">Under nursing observation</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Beds Occupied</CardTitle>
+            <BedDouble className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {isDataLoaded ? (
+                <div className="text-2xl font-bold">{totalBedsOccupied} / {beds.length}</div>
+            ) : (
+                <Skeleton className="h-8 w-20" />
+            )}
+            <p className="text-xs text-muted-foreground">Total bed occupancy</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Unassigned Patients</CardTitle>
+            <UserX className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {isDataLoaded ? (
+              <div className="text-2xl font-bold">{unassignedPatientsCount}</div>
+            ) : (
+                <Skeleton className="h-8 w-12" />
+            )}
+            <p className="text-xs text-muted-foreground">Require nurse assignment</p>
+          </CardContent>
+        </Card>
+      </div>
       
       <Tabs defaultValue={wardOrder[0]} className="mt-6">
         <TabsList className="grid w-full grid-cols-4 md:w-[600px]">
