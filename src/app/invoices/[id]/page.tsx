@@ -2,12 +2,12 @@
 
 import { AppLayout } from '@/components/layout/app-layout';
 import { useAppData } from '@/context/app-data-context';
-import { notFound, useParams, useRouter, useSearchParams } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { notFound, useParams, useSearchParams } from 'next/navigation';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Printer, ArrowLeft } from 'lucide-react';
+import { Printer, ArrowLeft, Stethoscope } from 'lucide-react';
 import { format } from 'date-fns';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,12 +15,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 function InvoicePageContents() {
     const params = useParams();
     const searchParams = useSearchParams();
-    const { bills, patients } = useAppData();
+    const { bills, patients, employees } = useAppData();
 
     const billId = params.id as string;
     
     const bill = bills.find(b => b.id === billId);
     const patient = bill ? patients.find(p => p.id === bill.patientId) : undefined;
+    const pharmacist = bill ? employees.find(e => e.id === bill.pharmacistId) : undefined;
 
     if (!bill || !patient) {
         // This case is handled by the parent component with notFound()
@@ -77,8 +78,21 @@ function InvoicePageContents() {
 
             <Card className="mt-6 printable-invoice">
                 <CardHeader>
-                    <CardTitle>Invoice #{bill.invoiceNumber}</CardTitle>
-                    <CardDescription>Date: {format(new Date(bill.date), 'dd MMM yyyy, hh:mm a')}</CardDescription>
+                    <div className="flex justify-between items-start mb-4">
+                        <div>
+                            <div className="flex items-center gap-2 font-bold text-2xl text-primary">
+                                <Stethoscope className="h-8 w-8" />
+                                <span>MediTrack Pro</span>
+                            </div>
+                            <p className="text-xs text-muted-foreground">123 Medi-Tech Avenue, Health City, Mumbai, India</p>
+                            <p className="text-xs text-muted-foreground">Phone: +91 98765 43210 | Email: contact@meditrack.pro</p>
+                        </div>
+                        <div className="text-right">
+                            <h2 className="text-2xl font-bold">Invoice</h2>
+                            <p className="text-sm">Invoice #: <span className="font-medium">{bill.invoiceNumber}</span></p>
+                            <p className="text-sm">Date: <span className="font-medium">{format(new Date(bill.date), 'dd MMM yyyy')}</span></p>
+                        </div>
+                    </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="grid grid-cols-2 gap-4">
@@ -136,8 +150,9 @@ function InvoicePageContents() {
                     </div>
                     <Separator />
                     <div className="text-center text-sm text-muted-foreground">
+                        <p>Pharmacist: {pharmacist?.name || 'N/A'} (ID: {bill.pharmacistId})</p>
                         <p>Payment Mode: {bill.paymentMode}</p>
-                        <p className="font-semibold">No Return/Exchange on medicines.</p>
+                        <p className="font-semibold mt-2">No Return/Exchange on medicines.</p>
                         <p>Store medicines as per instructions.</p>
                     </div>
                 </CardContent>
