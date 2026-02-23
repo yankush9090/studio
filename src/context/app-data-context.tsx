@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, ReactNode, useEffect, useState } from 'react';
-import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment, Ward, AppDataContextType } from '@/lib/types';
+import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment, Ward, AppDataContextType, Prescription } from '@/lib/types';
 import { inventory as initialInventory, patients as initialPatients, employees as initialEmployees, beds as initialBeds, appointments as initialAppointments } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
@@ -242,6 +242,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   };
   
   const addBill = (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => {
+    const newBillDate = new Date().toISOString();
     setBills(prev => {
         const maxBillId = prev.length > 0 ? Math.max(...prev.map(b => parseInt(b.id.replace('B', '') || '0'))) : 0;
         const newBillId = `B${(maxBillId + 1).toString().padStart(3, '0')}`;
@@ -253,24 +254,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
           ...billData,
           id: newBillId,
           invoiceNumber: newInvoiceNumber,
-          date: new Date().toISOString(),
+          date: newBillDate,
         };
         
         return [newBill, ...prev];
     });
 
-    // This logic needs to run *after* the state has been updated.
-    // We'll pass the new bill directly to the inventory update logic.
-    const tempNewBill: Bill = {
-      ...billData,
-      id: '', // dummy
-      invoiceNumber: '', // dummy
-      date: new Date().toISOString(),
-    };
-
+    // Update inventory stock based on the bill
     setInventory(prevInventory => {
       const newInventory = [...prevInventory];
-      tempNewBill.items.forEach(billedItem => {
+      billData.items.forEach(billedItem => {
         const itemIndex = newInventory.findIndex(invItem => invItem.id === billedItem.itemId);
         if (itemIndex !== -1) {
             const originalItem = newInventory[itemIndex];
@@ -303,6 +296,49 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         }
       });
       return newInventory;
+    });
+
+    // Add dispensed medications to the patient's prescription history
+    setPatients(prevPatients => {
+        return prevPatients.map(p => {
+            if (p.id === billData.patientId) {
+                const medicationItems = billData.items.filter(billedItem => {
+                    const inventoryItem = inventory.find(inv => inv.id === billedItem.itemId);
+                    return inventoryItem?.category === 'Medication';
+                });
+
+                if (medicationItems.length === 0) {
+                    return p;
+                }
+
+                const medicalRecord = p.medicalRecord || { vitals: [], labReports: [], imagingReports: [], prescriptions: [] };
+                const prescriptions = medicalRecord.prescriptions || [];
+
+                const maxPrescriptionId = Math.max(0, ...[...initialPatients, ...patients].flatMap(p => p.medicalRecord?.prescriptions || []).map(pr => parseInt(pr.id.replace('PRE', '')) || 0));
+                let nextId = maxPrescriptionId + 1;
+                
+                const newPrescriptions: Prescription[] = medicationItems.map(medItem => {
+                    const inventoryDetails = inventory.find(inv => inv.id === medItem.itemId);
+                    return {
+                        id: `PRE${(nextId++).toString().padStart(3, '0')}`,
+                        date: newBillDate,
+                        medication: medItem.name,
+                        dosage: `${medItem.quantity} ${inventoryDetails?.unit || ''}`.trim(),
+                        frequency: 'Dispensed from Pharmacy',
+                        duration: 'As per bill',
+                    };
+                });
+
+                return {
+                    ...p,
+                    medicalRecord: {
+                        ...medicalRecord,
+                        prescriptions: [...prescriptions, ...newPrescriptions],
+                    }
+                };
+            }
+            return p;
+        });
     });
   };
 
