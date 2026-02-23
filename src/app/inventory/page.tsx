@@ -107,7 +107,7 @@ export default function InventoryPage() {
                     <TableCell>{item.category}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-4">
-                        <span>{item.stock} (Reorder: {item.reorderLevel})</span>
+                        <span>{item.stock} {item.unit} (Reorder: {item.reorderLevel})</span>
                         <Progress value={status.progress} className="h-2 w-24" />
                       </div>
                     </TableCell>
