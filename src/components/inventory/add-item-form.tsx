@@ -89,7 +89,7 @@ export function AddItemForm({ setDialogOpen }: { setDialogOpen: (open: boolean) 
               <FormField name="reorderLevel" render={({ field }) => (<FormItem><FormLabel>Reorder Level</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <FormField name="unit" render={({ field }) => (<FormItem><FormLabel>Measuring Unit</FormLabel><FormControl><Input placeholder="e.g., Strips, Boxes" {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField name="unit" render={({ field }) => (<FormItem><FormLabel>Measuring Unit</FormLabel><FormControl><Input placeholder="e.g., Strips, Pieces, Units" {...field} /></FormControl><FormMessage /></FormItem>)} />
               <FormField name="mrp" render={({ field }) => (<FormItem><FormLabel>MRP (per unit)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
             </div>
             <FormField name="gst" render={({ field }) => (<FormItem><FormLabel>GST (%)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
