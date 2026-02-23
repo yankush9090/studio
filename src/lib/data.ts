@@ -7,6 +7,8 @@ export const employees: Employee[] = [
   { id: 'EMP004', name: 'Leo Martinez', email: 'l.martinez@meditrack.pro', role: 'Pharmacist', status: 'Active', lastLogin: '2024-07-29 08:30 AM', password: 'password123', phone: '9123456789', address: '5, Green Park, Chembur, Mumbai', department: 'Pharmacy', dateOfJoining: '2022-09-20', shift: '8 AM - 4 PM', bgvStatus: 'Pending', leaveBalance: { sick: 3, personal: 8 }, baseSalary: 95000, overtimeHours: 0 },
   { id: 'EMP005', name: 'Dr. Kenji Tanaka', email: 'k.tanaka@meditrack.pro', role: 'Doctor', status: 'On Leave', lastLogin: '2024-07-25 05:00 PM', password: 'password123', phone: '9821098210', address: 'C-301, Royal Palms, Goregaon (E), Mumbai', department: 'Orthopedics', dateOfJoining: '2018-11-05', shift: '12 PM - 8 PM', bgvStatus: 'Completed', leaveBalance: { sick: 0, personal: 2 }, baseSalary: 275000, overtimeHours: 0, achievements: 'Pioneered a new knee replacement technique. Voted "Top Orthopedic Surgeon" by City Medical Association.' },
   { id: 'EMP006', name: 'Sofia Rossi', email: 's.rossi@meditrack.pro', role: 'Receptionist', status: 'Active', lastLogin: '2024-07-29 07:48 AM', password: 'password123', phone: '9870098700', alternatePhone: '9870198701', address: '15, Gulmohar Society, Vile Parle (E), Mumbai', department: 'Front Desk', dateOfJoining: '2023-02-18', shift: '9 AM - 5 PM', bgvStatus: 'Not Started', leaveBalance: { sick: 7, personal: 10 }, baseSalary: 60000, overtimeHours: 8 },
+  { id: 'EMP007', name: 'Chloe Lim', email: 'c.lim@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:58 AM', password: 'password123', phone: '9876543212', address: 'D-707, Imperial Heights, Oshiwara, Mumbai', department: 'ICU', dateOfJoining: '2022-11-10', shift: '7 PM - 7 AM', bgvStatus: 'Completed', leaveBalance: { sick: 6, personal: 10 }, baseSalary: 82000, overtimeHours: 4 },
+  { id: 'EMP008', name: 'Ben Carter', email: 'b.carter@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 03:05 PM', password: 'password123', phone: '9876543213', address: 'A-1102, Hiranandani Estate, Thane West', department: 'Private Ward', dateOfJoining: '2023-08-01', shift: '3 PM - 11 PM', bgvStatus: 'Pending', leaveBalance: { sick: 4, personal: 9 }, baseSalary: 78000, overtimeHours: 10 },
 ];
 
 export const inventory: InventoryItem[] = [
@@ -42,6 +44,8 @@ export const patients: Patient[] = [
       advancePayment: 5000,
       provisionalDiagnosis: 'Viral Fever',
       status: 'Admitted',
+      assignedNurseId: 'EMP002',
+      nurseNotes: [],
     },
     medicalHistory: {
       allergies: 'None',
@@ -85,6 +89,10 @@ export const patients: Patient[] = [
       advancePayment: 12000,
       provisionalDiagnosis: 'Minor surgery follow-up',
       status: 'Admitted',
+      assignedNurseId: 'EMP008',
+      nurseNotes: [
+        { timestamp: '2024-07-29 03:00 PM', note: 'Patient settled in. Vitals stable. Handing over to Ben Carter for evening shift.', nurseId: 'EMP002' }
+      ],
     },
      medicalHistory: { allergies: 'Penicillin' },
   },

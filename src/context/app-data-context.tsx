@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, ReactNode, useEffect, useState } from 'react';
-import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment, Ward, AppDataContextType, Prescription } from '@/lib/types';
+import type { InventoryItem, Order, Bill, Patient, Notification, Employee, Bed, Appointment, Ward, AppDataContextType, Prescription, Vitals } from '@/lib/types';
 import { inventory as initialInventory, patients as initialPatients, employees as initialEmployees, beds as initialBeds, appointments as initialAppointments } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
@@ -608,6 +608,93 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const addVitals = (patientId: string, vitalsData: Omit<Vitals, 'timestamp'>) => {
+    setPatients(prevPatients => prevPatients.map(p => {
+      if (p.id === patientId) {
+        const newVitals: Vitals = { ...vitalsData, timestamp: new Date().toISOString() };
+        const medicalRecord = p.medicalRecord || { vitals: [], labReports: [], imagingReports: [], prescriptions: [] };
+        const updatedVitals = [...(medicalRecord.vitals || []), newVitals];
+        
+        toast({
+            title: 'Vitals Recorded',
+            description: `Vitals for ${p.fullName} have been updated.`,
+        });
+
+        return {
+          ...p,
+          medicalRecord: {
+            ...medicalRecord,
+            vitals: updatedVitals,
+          }
+        };
+      }
+      return p;
+    }));
+  };
+
+  const addNurseNote = (patientId: string, note: string, nurseId: string) => {
+    setPatients(prevPatients => prevPatients.map(p => {
+      if (p.id === patientId && p.ipdDetails) {
+        const newNote = { timestamp: new Date().toISOString(), note, nurseId };
+        const nurseNotes = p.ipdDetails.nurseNotes || [];
+        
+        toast({
+            title: 'Note Added',
+            description: `A new note has been added for ${p.fullName}.`,
+        });
+
+        return {
+          ...p,
+          ipdDetails: {
+            ...p.ipdDetails,
+            nurseNotes: [...nurseNotes, newNote],
+          }
+        };
+      }
+      return p;
+    }));
+  };
+
+  const assignNurseToPatient = (patientId: string, newNurseId: string, handoverNote: string) => {
+    let patientName = '';
+    let oldNurseId = '';
+
+    setPatients(prevPatients => prevPatients.map(p => {
+      if (p.id === patientId && p.ipdDetails) {
+        patientName = p.fullName;
+        oldNurseId = p.ipdDetails.assignedNurseId || 'Unassigned';
+        const newNote = { timestamp: new Date().toISOString(), note: handoverNote, nurseId: oldNurseId }; // Note is from the old nurse
+        const nurseNotes = p.ipdDetails.nurseNotes || [];
+        
+        return {
+          ...p,
+          ipdDetails: {
+            ...p.ipdDetails,
+            assignedNurseId: newNurseId,
+            nurseNotes: handoverNote ? [...nurseNotes, newNote] : nurseNotes,
+          }
+        };
+      }
+      return p;
+    }));
+    
+    if (patientName) {
+        const newNurse = employees.find(e => e.id === newNurseId);
+        if (newNurse) {
+            toast({
+                title: 'Patient Handover Complete',
+                description: `${patientName} has been assigned to ${newNurse.name}.`,
+            });
+            addNotification({
+                title: 'Patient Assignment',
+                description: `You have been assigned to patient ${patientName}.`,
+                href: `/patients/${patientId.toLowerCase()}`,
+                roles: ['Nurse'],
+            });
+        }
+    }
+  };
+
   if (!isDataReady) {
     // You can render a loading spinner here to prevent flash of old content
     return null;
@@ -615,7 +702,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext.Provider
-      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, transferPatient, reAdmitPatient, addEmployee, updateEmployee, addAppointment, markAllNotificationsAsRead, isDataLoaded }}
+      value={{ inventory, orders, bills, patients, notifications, employees, beds, appointments, addInventoryItem, updateInventoryItem, addOrder, approveOrderRequest, deleteInventoryItem, addBill, addPatient, admitPatient, dischargePatient, completeOpdVisit, transferPatient, reAdmitPatient, addEmployee, updateEmployee, addAppointment, markAllNotificationsAsRead, addVitals, assignNurseToPatient, addNurseNote, isDataLoaded }}
     >
       {children}
     </AppDataContext.Provider>

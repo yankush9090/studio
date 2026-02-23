@@ -9,6 +9,7 @@ import { ReceptionistDashboard } from '@/components/dashboards/receptionist-dash
 import { DoctorDashboard } from '@/components/dashboards/doctor-dashboard';
 import { PharmacistDashboard } from '@/components/dashboards/pharmacist-dashboard';
 import { Skeleton } from '@/components/ui/skeleton';
+import { NurseDashboard } from '@/components/dashboards/nurse-dashboard';
 
 function DashboardView() {
   const searchParams = useSearchParams();
@@ -24,6 +25,8 @@ function DashboardView() {
         return <DoctorDashboard />;
       case 'Pharmacist':
         return <PharmacistDashboard />;
+      case 'Nurse':
+        return <NurseDashboard />;
       default:
         // Default to Admin dashboard if role is not specified or invalid
         return <AdminDashboard />;

@@ -131,6 +131,8 @@ export type Patient = {
     provisionalDiagnosis: string;
     status: 'Admitted' | 'Discharged';
     dischargeDate?: string;
+    assignedNurseId?: string;
+    nurseNotes?: { timestamp: string; note: string; nurseId: string; }[];
   };
   
   // 7. Medical History
@@ -246,5 +248,8 @@ export type AppDataContextType = {
   updateEmployee: (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address' | 'achievements'>>) => void;
   addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
   markAllNotificationsAsRead: () => void;
+  addVitals: (patientId: string, vitalsData: Omit<Vitals, 'timestamp'>) => void;
+  assignNurseToPatient: (patientId: string, newNurseId: string, handoverNote: string) => void;
+  addNurseNote: (patientId: string, note: string, nurseId: string) => void;
   isDataLoaded: boolean;
 };

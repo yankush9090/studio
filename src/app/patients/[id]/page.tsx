@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
-import { HeartPulse, FileText, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft } from 'lucide-react';
+import { FileText, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
@@ -27,7 +27,7 @@ function DetailItem({ label, value }: { label: string; value?: string | number |
 }
 
 export default function PatientDetailPage() {
-    const { patients, bills } = useAppData();
+    const { patients, bills, employees } = useAppData();
     const params = useParams();
     const searchParams = useSearchParams();
     const queryString = searchParams.toString();
@@ -40,8 +40,6 @@ export default function PatientDetailPage() {
     }
     
     const patientBills = bills.filter(b => b.patientId === patient.id);
-
-    const latestVitals = patient.medicalRecord?.vitals?.[patient.medicalRecord.vitals.length - 1];
 
     return (
         <AppLayout>
@@ -133,42 +131,6 @@ export default function PatientDetailPage() {
                 
                 <Card className="lg:col-span-3">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><HeartPulse/>Vitals Log</CardTitle>
-                        <CardDescription>Latest vital signs recorded for the patient.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                         {latestVitals ? (
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-                                <div className="p-4 bg-secondary rounded-lg">
-                                    <p className="text-sm text-muted-foreground">Blood Pressure</p>
-                                    <p className="text-2xl font-bold">{latestVitals.bloodPressure}</p>
-                                    <p className="text-xs text-muted-foreground">mmHg</p>
-                                </div>
-                                <div className="p-4 bg-secondary rounded-lg">
-                                    <p className="text-sm text-muted-foreground">Heart Rate</p>
-                                    <p className="text-2xl font-bold">{latestVitals.heartRate}</p>
-                                    <p className="text-xs text-muted-foreground">BPM</p>
-                                </div>
-                                <div className="p-4 bg-secondary rounded-lg">
-                                    <p className="text-sm text-muted-foreground">Temperature</p>
-                                    <p className="text-2xl font-bold">{latestVitals.temperature}°C</p>
-                                    <p className="text-xs text-muted-foreground">Celsius</p>
-                                </div>
-                                <div className="p-4 bg-secondary rounded-lg">
-                                    <p className="text-sm text-muted-foreground">SpO2</p>
-                                    <p className="text-2xl font-bold">{latestVitals.spo2}%</p>
-                                    <p className="text-xs text-muted-foreground">Oxygen Saturation</p>
-                                </div>
-                                <p className="col-span-full text-center text-xs text-muted-foreground mt-2">Last updated: {format(new Date(latestVitals.timestamp), "dd MMM yyyy, hh:mm a")}</p>
-                            </div>
-                         ) : (
-                             <p className="text-sm text-muted-foreground text-center py-4">No vital signs recorded.</p>
-                         )}
-                    </CardContent>
-                </Card>
-
-                <Card className="lg:col-span-3">
-                    <CardHeader>
                         <CardTitle className="flex items-center gap-2"><Stethoscope/>Medical History</CardTitle>
                         <CardDescription>Allergies and pre-existing conditions.</CardDescription>
                     </CardHeader>
@@ -177,6 +139,28 @@ export default function PatientDetailPage() {
                         <div><h4 className="font-semibold text-sm">Existing Chronic Diseases</h4><p className="text-sm text-muted-foreground">{patient.medicalHistory?.existingDiseases || 'None'}</p></div>
                         <div><h4 className="font-semibold text-sm">Current Medications</h4><p className="text-sm text-muted-foreground">{patient.medicalHistory?.currentMedications || 'None'}</p></div>
                         <div><h4 className="font-semibold text-sm">Past Surgeries</h4><p className="text-sm text-muted-foreground">{patient.medicalHistory?.pastSurgeries || 'None'}</p></div>
+                    </CardContent>
+                </Card>
+
+                <Card className="lg:col-span-3">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><BookOpen/>Nurse Notes & Handover</CardTitle>
+                        <CardDescription>Log of notes and shift handovers from the nursing staff.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {patient.ipdDetails?.nurseNotes?.length ? (
+                            <div className="space-y-4">
+                                {[...patient.ipdDetails.nurseNotes].reverse().map((note, index) => (
+                                    <div key={index} className="text-sm">
+                                        <p className="font-semibold">{employees.find(e => e.id === note.nurseId)?.name || 'Unknown Nurse'}</p>
+                                        <p className="text-muted-foreground whitespace-pre-line">{note.note}</p>
+                                        <p className="text-xs text-muted-foreground mt-1">{format(new Date(note.timestamp), "dd MMM yyyy, hh:mm a")}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-sm text-muted-foreground text-center py-4">No nursing notes recorded.</p>
+                        )}
                     </CardContent>
                 </Card>
                 
