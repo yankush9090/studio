@@ -10,27 +10,6 @@ const DATA_VERSION = "1.5"; // Increment this version to force-clear local stora
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
-// Helper function to generate a unique patient ID.
-const generatePatientId = (existingPatients: Patient[]): string => {
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const alphanumeric = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  const existingIds = new Set(existingPatients.map(p => p.id));
-
-  let newId = '';
-  // Loop to ensure the generated ID is unique.
-  do {
-    // The first character is always a letter.
-    newId = letters.charAt(Math.floor(Math.random() * letters.length));
-    // The next 4 characters can be letters or numbers.
-    for (let i = 0; i < 4; i++) {
-      newId += alphanumeric.charAt(Math.floor(Math.random() * alphanumeric.length));
-    }
-  } while (existingIds.has(newId));
-
-  return newId;
-};
-
-
 // Helper to calculate age from DOB
 const calculateAge = (dateOfBirth: string): number => {
     const dob = new Date(dateOfBirth);
@@ -350,10 +329,41 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }
 
     setPatients(prev => {
-        const generatedId = generatePatientId(prev);
+        // --- NEW ID GENERATION LOGIC ---
+        let prefix = 'PAT'; // Fallback
+        if (processedPatientData.visitType === 'OPD') {
+            prefix = 'OPD';
+        } else if (processedPatientData.visitType === 'IPD' && processedPatientData.ipdDetails?.bedNumber) {
+            const selectedBed = beds.find(b => b.id === processedPatientData.ipdDetails!.bedNumber);
+            if (selectedBed) {
+                switch(selectedBed.ward) {
+                    case 'ICU': prefix = 'ICU'; break;
+                    case 'General': prefix = 'GEN'; break;
+                    case 'Private Ward': prefix = 'PVT'; break;
+                    case 'Semi-Private':
+                    case 'Twin-Sharing':
+                        prefix = 'SHR'; break;
+                    case 'Maternity': prefix = 'MAT'; break;
+                    case 'Pediatric': prefix = 'PED'; break;
+                    default: prefix = 'IPD';
+                }
+            } else {
+                 prefix = 'IPD'; // Fallback if bed not found
+            }
+        }
+
+        const patientsWithPrefix = prev.filter(p => p.id.startsWith(prefix));
+        const maxNum = patientsWithPrefix.reduce((max, p) => {
+            const numPart = parseInt(p.id.substring(prefix.length), 10);
+            return isNaN(numPart) ? max : Math.max(max, numPart);
+        }, 0);
+        
+        const newId = `${prefix}${(maxNum + 1).toString().padStart(4, '0')}`;
+        // --- END NEW ID GENERATION LOGIC ---
+        
         newPatient = {
             ...processedPatientData,
-            id: generatedId,
+            id: newId,
             registrationDate: registrationDate,
             age: calculateAge(processedPatientData.dateOfBirth),
             // Compatibility fields
