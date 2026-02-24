@@ -41,6 +41,8 @@ export default function PatientDetailPage() {
     
     const patientBills = bills.filter(b => b.patientId === patient.id);
     const nurseNotes = patient.visitType === 'IPD' ? patient.ipdDetails?.nurseNotes : patient.opdDetails?.nurseNotes;
+    const sortedPrescriptions = [...(patient.medicalRecord?.prescriptions || [])].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
 
     return (
         <AppLayout>
@@ -151,7 +153,7 @@ export default function PatientDetailPage() {
                     <CardContent>
                         {nurseNotes?.length ? (
                             <div className="space-y-4">
-                                {[...nurseNotes].reverse().map((note, index) => (
+                                {[...(nurseNotes || [])].reverse().map((note, index) => (
                                     <div key={index} className="text-sm">
                                         <p className="font-semibold">{employees.find(e => e.id === note.nurseId)?.name || 'Unknown Nurse'}</p>
                                         <p className="text-muted-foreground whitespace-pre-line">{note.note}</p>
@@ -202,7 +204,7 @@ export default function PatientDetailPage() {
                         <CardTitle className="flex items-center gap-2"><ClipboardPlus/>Prescription History</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        {patient.medicalRecord?.prescriptions?.length ? (
+                        {sortedPrescriptions.length > 0 ? (
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -214,9 +216,9 @@ export default function PatientDetailPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {patient.medicalRecord.prescriptions.map(p => (
+                                    {sortedPrescriptions.map(p => (
                                         <TableRow key={p.id}>
-                                            <TableCell>{format(new Date(p.date), 'dd-MMM-yyyy')}</TableCell>
+                                            <TableCell>{format(new Date(p.date), 'dd-MMM-yyyy, hh:mm a')}</TableCell>
                                             <TableCell className="font-medium">{p.medication}</TableCell>
                                             <TableCell>{p.dosage}</TableCell>
                                             <TableCell>{p.frequency}</TableCell>
