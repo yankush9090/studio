@@ -1,4 +1,4 @@
-export type EmployeeRole = 'Admin' | 'Doctor' | 'Nurse' | 'Pharmacist' | 'Receptionist';
+export type EmployeeRole = 'Admin' | 'Doctor' | 'Nurse' | 'Pharmacist' | 'Receptionist' | 'Insurance Manager';
 
 export type Employee = {
   id: string;
@@ -76,6 +76,9 @@ export type Prescription = {
   frequency: string;
   duration: string;
   date: string;
+  doctorName: string;
+  dispensedByPharmacistId: string;
+  collectedByNurseId?: string;
 };
 
 export type MedicalRecord = {
@@ -138,6 +141,12 @@ export type Patient = {
     nurseNotes?: { timestamp: string; note: string; nurseId: string; }[];
   };
   
+  // 6. Insurance Details
+  insuranceDetails?: {
+    provider: string;
+    policyNumber: string;
+  };
+
   // 7. Medical History
   medicalHistory?: {
     allergies?: string;
@@ -201,12 +210,13 @@ export type Bill = {
   patientName: string;
   doctorName: string;
   pharmacistId: string;
+  collectedByNurseId?: string;
   items: BillItem[];
   subTotal: number;
   discountAmount: number;
   gstAmount: number;
   grandTotal: number;
-  paymentMode: 'Cash' | 'UPI' | 'Card';
+  paymentMode: 'Cash' | 'UPI' | 'Card' | 'Insurance';
 };
 
 export type Notification = {

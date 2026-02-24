@@ -319,6 +319,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
                         dosage: `${medItem.quantity} ${inventoryDetails?.unit || ''}`.trim(),
                         frequency: 'Dispensed from Pharmacy',
                         duration: 'As per bill',
+                        doctorName: billData.doctorName,
+                        dispensedByPharmacistId: billData.pharmacistId,
+                        collectedByNurseId: billData.collectedByNurseId,
                     };
                 });
 

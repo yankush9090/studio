@@ -22,6 +22,7 @@ function InvoicePageContents() {
     const bill = bills.find(b => b.id === billId);
     const patient = bill ? patients.find(p => p.id === bill.patientId) : undefined;
     const pharmacist = bill ? employees.find(e => e.id === bill.pharmacistId) : undefined;
+    const nurse = bill && bill.collectedByNurseId ? employees.find(e => e.id === bill.collectedByNurseId) : undefined;
 
     if (!bill || !patient) {
         // This case is handled by the parent component with notFound()
@@ -151,6 +152,7 @@ function InvoicePageContents() {
                     <Separator />
                     <div className="text-center text-sm text-muted-foreground">
                         <p>Pharmacist: {pharmacist?.name || 'N/A'} (ID: {bill.pharmacistId})</p>
+                        {nurse && <p>Medicines Collected By: {nurse.name}</p>}
                         <p>Payment Mode: {bill.paymentMode}</p>
                         <p className="font-semibold mt-2">No Return/Exchange on medicines.</p>
                         <p>Store medicines as per instructions.</p>

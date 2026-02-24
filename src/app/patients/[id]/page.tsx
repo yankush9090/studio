@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
-import { FileText, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft, BookOpen } from 'lucide-react';
+import { FileText, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft, BookOpen, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
@@ -145,6 +145,18 @@ export default function PatientDetailPage() {
                     </CardContent>
                 </Card>
 
+                {patient.insuranceDetails && (
+                     <Card className="lg:col-span-3">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><ShieldCheck />Insurance Details</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                            <DetailItem label="Provider" value={patient.insuranceDetails.provider} />
+                            <DetailItem label="Policy Number" value={patient.insuranceDetails.policyNumber} />
+                        </CardContent>
+                    </Card>
+                )}
+
                 <Card className="lg:col-span-3">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><BookOpen/>Nurse Notes & Handover</CardTitle>
@@ -202,29 +214,35 @@ export default function PatientDetailPage() {
                 <Card className="lg:col-span-3">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><ClipboardPlus/>Prescription History</CardTitle>
+                        <CardDescription>Record of all medications dispensed from the pharmacy.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         {sortedPrescriptions.length > 0 ? (
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Date</TableHead>
+                                        <TableHead>Dispensed On</TableHead>
                                         <TableHead>Medication</TableHead>
-                                        <TableHead>Dosage</TableHead>
-                                        <TableHead>Frequency</TableHead>
-                                        <TableHead>Duration</TableHead>
+                                        <TableHead>Prescribed By</TableHead>
+                                        <TableHead>Dispensed By</TableHead>
+                                        <TableHead>Collected By</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {sortedPrescriptions.map(p => (
-                                        <TableRow key={p.id}>
-                                            <TableCell>{format(new Date(p.date), 'dd-MMM-yyyy, hh:mm a')}</TableCell>
-                                            <TableCell className="font-medium">{p.medication}</TableCell>
-                                            <TableCell>{p.dosage}</TableCell>
-                                            <TableCell>{p.frequency}</TableCell>
-                                            <TableCell>{p.duration}</TableCell>
-                                        </TableRow>
-                                    ))}
+                                    {sortedPrescriptions.map(p => {
+                                        const doctor = employees.find(e => e.name === p.doctorName);
+                                        const pharmacist = employees.find(e => e.id === p.dispensedByPharmacistId);
+                                        const nurse = p.collectedByNurseId ? employees.find(e => e.id === p.collectedByNurseId) : null;
+                                        return (
+                                            <TableRow key={p.id}>
+                                                <TableCell>{format(new Date(p.date), 'dd-MMM-yyyy, hh:mm a')}</TableCell>
+                                                <TableCell className="font-medium">{p.medication} ({p.dosage})</TableCell>
+                                                <TableCell>{doctor?.name || p.doctorName}</TableCell>
+                                                <TableCell>{pharmacist?.name || 'N/A'}</TableCell>
+                                                <TableCell>{nurse?.name || 'N/A'}</TableCell>
+                                            </TableRow>
+                                        );
+                                    })}
                                 </TableBody>
                             </Table>
                         ) : (
