@@ -5,7 +5,7 @@ import Image from 'next/image';
 import * as React from 'react';
 import Autoplay from 'embla-carousel-autoplay';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, CheckCircle, Mail, Phone, MapPin, HeartPulse, Workflow, TrendingUp } from 'lucide-react';
+import { Stethoscope, CheckCircle, Mail, Phone, MapPin, HeartPulse, Workflow, TrendingUp, LayoutDashboard, Users, Receipt, DollarSign, Package } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 
@@ -27,6 +27,18 @@ function FeatureCard({ imageUrl, imageHint, title, description }: { imageUrl: st
       </div>
     </div>
   );
+}
+
+function DetailedFeature({ icon: Icon, title, description }: { icon: React.ElementType, title: string, description: string }) {
+    return (
+        <div className="flex gap-4">
+            <Icon className="h-8 w-8 text-primary mt-1 shrink-0" />
+            <div>
+                <h4 className="font-bold">{title}</h4>
+                <p className="text-muted-foreground text-sm">{description}</p>
+            </div>
+        </div>
+    );
 }
 
 export default function LandingPage() {
@@ -183,6 +195,50 @@ export default function LandingPage() {
                     </div>
                 </section>
 
+                {/* New Feature List Section */}
+                <section id="core-features" className="py-16 md:py-24 bg-background">
+                    <div className="container mx-auto px-4 md:px-6">
+                        <div className="text-center max-w-3xl mx-auto">
+                            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">A Feature for Every Need</h2>
+                            <p className="mt-4 text-lg text-muted-foreground">
+                                MediTrack Pro is packed with powerful tools to cover every aspect of hospital management.
+                            </p>
+                        </div>
+                        <div className="grid gap-x-8 gap-y-10 mt-12 md:grid-cols-2 lg:grid-cols-3">
+                            <DetailedFeature 
+                                icon={LayoutDashboard}
+                                title="Role-Based Dashboards"
+                                description="Custom-tailored dashboards for Admins, Doctors, Pharmacists, and Receptionists, providing relevant data at a glance."
+                            />
+                            <DetailedFeature 
+                                icon={HeartPulse}
+                                title="Centralized Nursing Station"
+                                description="A floor-wise command center for nurses to manage patient care, vitals, notes, and shift handovers efficiently."
+                            />
+                            <DetailedFeature 
+                                icon={Users}
+                                title="Complete Patient Lifecycle"
+                                description="Manage everything from patient registration (OPD/IPD), admission, transfers, to final discharge and medical history access."
+                            />
+                            <DetailedFeature 
+                                icon={Receipt}
+                                title="Integrated Pharmacy & Billing"
+                                description="Generate invoices, dispense medicines, and automatically update inventory and patient prescription records in one seamless flow."
+                            />
+                            <DetailedFeature 
+                                icon={DollarSign}
+                                title="Real-Time Financial Dashboard"
+                                description="Track daily revenue, analyze payment modes, and manage transactions with a live financial overview for administrators."
+                            />
+                            <DetailedFeature 
+                                icon={Package}
+                                title="Inventory & Order Management"
+                                description="Smart stock tracking with reorder-level alerts, plus a full workflow for creating and approving new stock orders."
+                            />
+                        </div>
+                    </div>
+                </section>
+
                 {/* Why Choose Us Section */}
                 <section id="advantages" className="py-16 md:py-24 bg-secondary/50">
                     <div className="container mx-auto px-4 md:px-6">
@@ -292,7 +348,7 @@ export default function LandingPage() {
                         <div>
                             <h4 className="font-semibold mb-2">Quick Links</h4>
                             <nav className="flex flex-col gap-1">
-                                <Link href="#features" className="text-sm hover:underline text-muted-foreground">Features</Link>
+                                <Link href="#core-features" className="text-sm hover:underline text-muted-foreground">Features</Link>
                                 <Link href="#advantages" className="text-sm hover:underline text-muted-foreground">Advantages</Link>
                                 <Link href="#contact" className="text-sm hover:underline text-muted-foreground">Contact</Link>
                             </nav>
