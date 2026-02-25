@@ -26,7 +26,7 @@ export default function LoginPage() {
     // Simulate API call
     setTimeout(() => {
       const employee = employees.find(
-        (emp) => emp.email.trim().toLowerCase() === email.trim().toLowerCase() && emp.password === password
+        (emp) => emp.email && emp.email.trim().toLowerCase() === email.trim().toLowerCase() && emp.password === password
       );
 
       if (employee) {
@@ -34,7 +34,15 @@ export default function LoginPage() {
           title: 'Login Successful',
           description: `Welcome back, ${employee.name}!`,
         });
-        router.push(`/dashboard?role=${employee.role}&id=${employee.id}`);
+        
+        let redirectPath = `/dashboard?role=${employee.role}&id=${employee.id}`;
+        // Special redirect for the shared nursing station login
+        if (employee.name === 'Nursing Station') {
+            redirectPath = `/nursing-station?role=${employee.role}&id=${employee.id}`;
+        }
+        
+        router.push(redirectPath);
+
       } else {
         toast({
           variant: 'destructive',

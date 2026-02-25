@@ -3,7 +3,7 @@ export type EmployeeRole = 'Admin' | 'Doctor' | 'Nurse' | 'Pharmacist' | 'Recept
 export type Employee = {
   id: string;
   name: string;
-  email: string;
+  email?: string;
   phone?: string;
   alternatePhone?: string;
   address?: string;

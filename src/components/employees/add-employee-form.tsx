@@ -14,19 +14,20 @@ import type { Employee, EmployeeRole } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const availableRoles: Record<EmployeeRole, EmployeeRole[]> = {
-  Admin: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'],
+  Admin: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist', 'Insurance Manager'],
   Receptionist: ['Doctor', 'Nurse', 'Pharmacist'],
   Doctor: [],
   Nurse: [],
   Pharmacist: [],
+  'Insurance Manager': [],
 };
 
-const allRoles: [EmployeeRole, ...EmployeeRole[]] = ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'];
+const allRoles: [EmployeeRole, ...EmployeeRole[]] = ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist', 'Insurance Manager'];
 
 const FormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  email: z.string().email({ message: 'Please enter a valid email.' }),
-  password: z.string().min(8, { message: 'Password must be at least 8 characters.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }).optional(),
+  password: z.string().optional(),
   role: z.enum(allRoles, { required_error: "Role is required."}),
   phone: z.string().optional(),
   alternatePhone: z.string().optional(),
@@ -34,7 +35,26 @@ const FormSchema = z.object({
   department: z.string().optional(),
   dateOfJoining: z.string().min(1, { message: "Date of joining is required." }),
   shift: z.string().optional(),
+}).refine(data => {
+    // Password is required for all roles except Nurse
+    if (data.role !== 'Nurse' && (!data.password || data.password.length < 8)) {
+        return false;
+    }
+    return true;
+}, {
+    message: "Password must be at least 8 characters.",
+    path: ["password"],
+}).refine(data => {
+    // Email is required for all roles except Nurse
+    if (data.role !== 'Nurse' && !data.email) {
+        return false;
+    }
+    return true;
+}, {
+    message: "Email is required for this role.",
+    path: ["email"],
 });
+
 
 type AddEmployeeFormValues = z.infer<typeof FormSchema>;
 
@@ -62,6 +82,7 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
   });
 
   const rolesToCreate = availableRoles[currentUserRole] || [];
+  const watchedRole = form.watch('role');
 
   function onSubmit(data: AddEmployeeFormValues) {
     onAddEmployee(data);
@@ -80,9 +101,13 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
                 <AccordionContent>
                     <div className="grid pt-4 gap-4 md:grid-cols-2">
                         <FormField name="name" render={({ field }) => ( <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="e.g., Alok Nath" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="e.g., a.nath@meditrack.pro" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem> )} />
                         <FormField name="role" render={({ field }) => ( <FormItem><FormLabel>Role</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value} disabled={rolesToCreate.length === 0}><FormControl><SelectTrigger><SelectValue placeholder={rolesToCreate.length === 0 ? "No roles available to create" : "Select a role"} /></SelectTrigger></FormControl><SelectContent>{rolesToCreate.map((role) => ( <SelectItem key={role} value={role}>{role}</SelectItem> ))}</SelectContent></Select><FormMessage /></FormItem> )} />
+                        {watchedRole !== 'Nurse' && (
+                            <>
+                                <FormField name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="e.g., a.nath@meditrack.pro" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                                <FormField name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                            </>
+                        )}
                     </div>
                 </AccordionContent>
             </AccordionItem>
