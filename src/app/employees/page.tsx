@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Employee, EmployeeRole } from '@/lib/types';
-import { PlusCircle, Search, User, Nurse } from 'lucide-react';
+import { PlusCircle, Search, User, HeartPulse } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAppData } from '@/context/app-data-context';
 import Link from 'next/link';
@@ -120,7 +120,7 @@ function EmployeesPageContent() {
 
         <Card>
           <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Nurse /> Nursing Staff</CardTitle>
+              <CardTitle className="flex items-center gap-2"><HeartPulse /> Nursing Staff</CardTitle>
               <CardDescription>All registered nurses. Nurses use a shared login for the Nursing Station and do not have individual profiles.</CardDescription>
           </CardHeader>
           <CardContent className="pt-0">
