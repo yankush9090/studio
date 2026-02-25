@@ -5,7 +5,7 @@ import Image from 'next/image';
 import * as React from 'react';
 import Autoplay from 'embla-carousel-autoplay';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, CheckCircle, Mail, Phone, MapPin, Bot, Workflow, TrendingUp } from 'lucide-react';
+import { Stethoscope, CheckCircle, Mail, Phone, MapPin, HeartPulse, Workflow, TrendingUp } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 
@@ -197,10 +197,10 @@ export default function LandingPage() {
                                 <h3 className="text-2xl font-bold mb-6 text-center md:text-left">What Makes Us Unique</h3>
                                 <div className="space-y-6">
                                     <div className="flex gap-4">
-                                        <Bot className="h-8 w-8 text-primary mt-1 shrink-0" />
+                                        <HeartPulse className="h-8 w-8 text-primary mt-1 shrink-0" />
                                         <div>
-                                            <h4 className="font-bold">AI-Powered Predictive Ordering</h4>
-                                            <p className="text-muted-foreground">Our 'Smart Order' tool analyzes patient trends and historical data to forecast inventory needs, preventing stockouts and reducing waste—a feature rarely found in standard HMS.</p>
+                                            <h4 className="font-bold">Centralized Nursing Command Center</h4>
+                                            <p className="text-muted-foreground">Our unified Nursing Station provides a real-time overview of all wards and OPD, enabling nurses to manage patient assignments, record vitals, and execute detailed shift handovers seamlessly.</p>
                                         </div>
                                     </div>
                                     <div className="flex gap-4">
