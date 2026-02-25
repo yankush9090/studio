@@ -21,7 +21,7 @@ export default function FinancialsPage() {
     const today = new Date();
     const todayStart = new Date(today.setHours(0, 0, 0, 0));
 
-    const dailyTransactions = transactions.filter(t => new Date(t.date) >= todayStart);
+    const dailyTransactions = (transactions || []).filter(t => new Date(t.date) >= todayStart);
     
     const dailyRevenue = dailyTransactions.reduce((acc, t) => acc + t.amount, 0);
 
