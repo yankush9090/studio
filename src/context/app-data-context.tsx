@@ -6,7 +6,7 @@ import { inventory as initialInventory, patients as initialPatients, employees a
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
-const DATA_VERSION = "1.5"; // Increment this version to force-clear local storage on data structure changes.
+const DATA_VERSION = "1.6"; // Increment this version to force-clear local storage on data structure changes.
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
