@@ -8,7 +8,6 @@ import {
   Package,
   Pill,
   Receipt,
-  User,
   Users,
   ShoppingCart,
   HeartPulse,
@@ -23,7 +22,6 @@ import type { EmployeeRole } from '@/lib/types';
 const allNavItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', roles: ['Admin', 'Doctor', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
   { href: '/nursing-station', icon: HeartPulse, label: 'Nursing Station', roles: ['Admin', 'Nurse', 'Receptionist'] as EmployeeRole[] },
-  { href: '/profile', icon: User, label: 'Profile', roles: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
   { href: '/employees', icon: Users, label: 'Employees', roles: ['Admin', 'Receptionist'] as EmployeeRole[] },
   { href: '/hospital-layout', icon: Building2, label: 'Hospital Layout', roles: ['Admin'] as EmployeeRole[] },
   { href: '/inventory', icon: Package, label: 'Inventory', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
@@ -51,22 +49,10 @@ export function SidebarNav() {
     if (role === 'Nurse' && item.href === '/dashboard') {
       return false;
     }
-    // Special handling for profile link
-    if (item.href === '/profile') {
-      const id = searchParams.get('id');
-      if (id) {
-        return item.roles.includes(role);
-      }
-      return false; // Don't show profile link if there's no ID
-    }
     return item.roles.includes(role)
   });
 
   const getFinalHref = (baseHref: string) => {
-    if (baseHref === '/profile') {
-      const id = searchParams.get('id');
-      return id ? `/profile/${id}?${queryString}` : '/dashboard'; // Fallback to dashboard
-    }
     return `${baseHref}?${queryString}`;
   }
 
