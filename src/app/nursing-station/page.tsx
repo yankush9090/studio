@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AddVitalsDialog } from '@/components/nursing/add-vitals-dialog';
 import { AddNoteDialog } from '@/components/nursing/add-note-dialog';
 import { PatientHandoverDialog } from '@/components/nursing/patient-handover-dialog';
-import { HeartPulse, FilePenLine, UserRoundCheck, BedDouble, Users, UserX, ClipboardList } from 'lucide-react';
+import { HeartPulse, FilePenLine, UserRoundCheck, BedDouble, Users, UserX, ClipboardList, Building } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function NursingStationPage() {
@@ -38,18 +38,34 @@ export default function NursingStationPage() {
   const unassignedPatientsCount = admittedPatients.filter(p => !p.ipdDetails?.assignedNurseId).length + opdPatients.filter(p => !p.opdDetails?.assignedNurseId).length;
 
 
-  const patientsByWard = admittedPatients.reduce((acc, patient) => {
-    const ward = patient.ipdDetails?.ward || 'Unknown';
-    if (!acc[ward]) {
-      acc[ward] = [];
+  // Grouping patients by floor
+  const patientsByFloor = admittedPatients.reduce((acc, patient) => {
+    if (!patient.ipdDetails?.bedNumber) return acc;
+    const bed = beds.find(b => b.id === patient.ipdDetails!.bedNumber);
+    if (!bed) return acc;
+    
+    const floorKey = `Floor ${bed.floor}`;
+    if (!acc[floorKey]) {
+      acc[floorKey] = [];
     }
-    acc[ward].push(patient);
+    acc[floorKey].push(patient);
     return acc;
   }, {} as Record<string, Patient[]>);
   
-  patientsByWard['OPD'] = opdPatients;
+  // Add OPD as its own "floor" for tabbing purposes
+  patientsByFloor['OPD'] = opdPatients;
 
-  const wardOrder: (keyof typeof patientsByWard)[] = ['ICU', 'Private', 'General', 'OPD'];
+  // Sort floors numerically, and keep OPD at the end
+  const sortedFloors = Object.keys(patientsByFloor)
+    .filter(key => key.startsWith('Floor'))
+    .sort((a, b) => {
+        const floorA = parseInt(a.replace('Floor ', ''));
+        const floorB = parseInt(b.replace('Floor ', ''));
+        return floorA - floorB;
+    });
+
+  const floorOrder = [...sortedFloors, 'OPD'];
+
 
   const getAssignedNurseName = (nurseId?: string) => {
     if (!nurseId) return <span className="text-muted-foreground">Unassigned</span>;
@@ -159,7 +175,7 @@ export default function NursingStationPage() {
         <HeartPulse className="h-6 w-6 text-primary" />
         <h1 className="text-2xl font-bold tracking-tight">Nursing Station</h1>
       </div>
-      <p className="text-muted-foreground">Central hub for managing in-patient care, vitals, and shift handovers.</p>
+      <p className="text-muted-foreground">Central hub for managing in-patient care, vitals, and shift handovers, organized by floor.</p>
       
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -220,30 +236,33 @@ export default function NursingStationPage() {
         </Card>
       </div>
       
-      <Tabs defaultValue={wardOrder[0]} className="mt-6">
-        <TabsList className="grid w-full grid-cols-4 md:w-[600px]">
-          {wardOrder.map(ward => (
-            <TabsTrigger key={ward} value={ward}>{ward} ({patientsByWard[ward]?.length || 0})</TabsTrigger>
+      <Tabs defaultValue={floorOrder[0]} className="mt-6">
+        <TabsList className="grid w-full grid-cols-5 md:w-[600px]">
+          {floorOrder.map(floor => (
+            <TabsTrigger key={floor} value={floor}>{floor} ({patientsByFloor[floor]?.length || 0})</TabsTrigger>
           ))}
         </TabsList>
 
-        {wardOrder.map(ward => (
-            <TabsContent key={ward} value={ward} className="mt-4">
+        {floorOrder.map(floor => (
+            <TabsContent key={floor} value={floor} className="mt-4">
                 <Card>
                     <CardHeader>
-                        <CardTitle>{ward === 'OPD' ? 'OPD - Nurse Assigned' : `${ward} Ward`}</CardTitle>
-                        <CardDescription>{ward === 'OPD' ? 'Outpatients requiring nursing assistance.' : `Patients currently admitted in the ${ward} ward.`}</CardDescription>
+                        <CardTitle className="flex items-center gap-2">
+                            {floor === 'OPD' ? <ClipboardList /> : <Building />} 
+                            {floor === 'OPD' ? 'OPD - Nurse Assigned' : `${floor}`}
+                        </CardTitle>
+                        <CardDescription>{floor === 'OPD' ? 'Outpatients requiring nursing assistance.' : `Patients currently admitted on ${floor}.`}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {(patientsByWard[ward]?.length || 0) === 0 ? (
+                        {(patientsByFloor[floor]?.length || 0) === 0 ? (
                              <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-12 text-center">
                                 <p className="font-semibold">No Patients</p>
                                 <p className="text-sm text-muted-foreground">There are no patients in this section.</p>
                             </div>
                         ) : (
-                           ward === 'OPD' 
-                            ? <OpdPatientTable patientList={patientsByWard[ward]} />
-                            : <IpdPatientTable patientList={patientsByWard[ward]} />
+                           floor === 'OPD' 
+                            ? <OpdPatientTable patientList={patientsByFloor[floor]} />
+                            : <IpdPatientTable patientList={patientsByFloor[floor]} />
                         )}
                     </CardContent>
                 </Card>
