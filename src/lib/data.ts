@@ -9,7 +9,6 @@ export const employees: Employee[] = [
   { id: 'EMP006', name: 'Sofia Rossi', email: 's.rossi@meditrack.pro', role: 'Receptionist', status: 'Active', lastLogin: '2024-07-29 07:48 AM', password: 'password123', phone: '9870098700', alternatePhone: '9870198701', address: '15, Gulmohar Society, Vile Parle (E), Mumbai', department: 'Front Desk', dateOfJoining: '2023-02-18', shift: '9 AM - 5 PM', bgvStatus: 'Not Started', leaveBalance: { sick: 7, personal: 10 }, baseSalary: 60000, overtimeHours: 8 },
   { id: 'EMP007', name: 'Chloe Lim', email: 'c.lim@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 07:58 AM', password: 'password123', phone: '9876543212', address: 'D-707, Imperial Heights, Oshiwara, Mumbai', department: 'ICU', dateOfJoining: '2022-11-10', shift: '7 PM - 7 AM', bgvStatus: 'Completed', leaveBalance: { sick: 6, personal: 10 }, baseSalary: 82000, overtimeHours: 4 },
   { id: 'EMP008', name: 'Ben Carter', email: 'b.carter@meditrack.pro', role: 'Nurse', status: 'Active', lastLogin: '2024-07-29 03:05 PM', password: 'password123', phone: '9876543213', address: 'A-1102, Hiranandani Estate, Thane West', department: 'Private Ward', dateOfJoining: '2023-08-01', shift: '3 PM - 11 PM', bgvStatus: 'Pending', leaveBalance: { sick: 4, personal: 9 }, baseSalary: 78000, overtimeHours: 10 },
-  { id: 'EMP009', name: 'Isha Mehta', email: 'i.mehta@meditrack.pro', role: 'Insurance Manager', status: 'Active', lastLogin: '2024-07-29 10:00 AM', password: 'password123', phone: '9876543214', address: 'E-501, Hiranandani Gardens, Powai, Mumbai', department: 'Billing', dateOfJoining: '2023-10-01', shift: '9 AM - 5 PM', bgvStatus: 'Completed', leaveBalance: { sick: 5, personal: 10 }, baseSalary: 110000, overtimeHours: 0 },
 ];
 
 export const inventory: InventoryItem[] = [
@@ -47,10 +46,6 @@ export const patients: Patient[] = [
       status: 'Admitted',
       assignedNurseId: 'EMP002',
       nurseNotes: [],
-    },
-    insuranceDetails: {
-      provider: 'Star Health Insurance',
-      policyNumber: 'SHI123456789',
     },
     medicalHistory: {
       allergies: 'None',

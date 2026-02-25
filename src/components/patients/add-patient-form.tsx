@@ -36,34 +36,20 @@ const basePatientSchema = z.object({
     pincode: z.string().min(6, { message: 'Pincode must be 6 digits.' }),
   }),
   
-  // 3. Insurance
-  insuranceDetails: z.object({
-      provider: z.string(),
-      policyNumber: z.string(),
-  }).optional(),
-  
-  // 4. Emergency Contact
+  // 3. Emergency Contact
   emergencyContact: z.object({
     name: z.string().min(2, { message: 'Emergency contact name is required.' }),
     relationship: z.string().min(2, { message: 'Relationship is required.' }),
     contactNumber: z.string().min(10, { message: 'Must be a valid 10-digit mobile number.' }),
   }),
   
-  // 7. Medical History
+  // 4. Medical History
   medicalHistory: z.object({
       allergies: z.string().optional(),
       existingDiseases: z.string().optional(),
       currentMedications: z.string().optional(),
       pastSurgeries: z.string().optional(),
   }).optional(),
-}).refine(data => {
-    // If one insurance field is filled, the other must be too.
-    if (data.insuranceDetails?.provider && !data.insuranceDetails?.policyNumber) return false;
-    if (!data.insuranceDetails?.provider && data.insuranceDetails?.policyNumber) return false;
-    return true;
-}, {
-    message: "Provider and Policy Number are both required for insurance.",
-    path: ["insuranceDetails.policyNumber"], 
 });
 
 const opdVisitSchema = z.object({
@@ -209,7 +195,6 @@ export function AddPatientForm() {
       bloodGroup: '',
       address: { street: '', city: '', state: '', pincode: '' },
       emergencyContact: { name: '', relationship: '', contactNumber: '' },
-      insuranceDetails: { provider: '', policyNumber: ''},
       medicalHistory: {
         allergies: '',
         existingDiseases: '',
@@ -224,11 +209,6 @@ export function AddPatientForm() {
   const availableBeds = beds.filter(bed => bed.status === 'Available');
 
   function onSubmit(data: AddPatientFormValues) {
-    // If insurance details are empty, remove the object
-    if (data.insuranceDetails && !data.insuranceDetails.provider && !data.insuranceDetails.policyNumber) {
-        delete data.insuranceDetails;
-    }
-
     const newPatient = addPatient(data);
     
     toast({
@@ -255,7 +235,7 @@ export function AddPatientForm() {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
         
-        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-4', 'item-5']} className="w-full">
+        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3', 'item-4']} className="w-full">
             <AccordionItem value="item-1">
                 <AccordionTrigger>1. Personal Details</AccordionTrigger>
                 <AccordionContent>
@@ -302,16 +282,7 @@ export function AddPatientForm() {
                  </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-3">
-                <AccordionTrigger>3. Insurance Details (Optional)</AccordionTrigger>
-                <AccordionContent>
-                    <div className="grid pt-4 gap-4 md:grid-cols-2">
-                        <FormField name="insuranceDetails.provider" render={({ field }) => ( <FormItem><FormLabel>Insurance Provider</FormLabel><FormControl><Input placeholder="e.g., Star Health" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="insuranceDetails.policyNumber" render={({ field }) => ( <FormItem><FormLabel>Policy Number</FormLabel><FormControl><Input placeholder="e.g., SH12345678" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    </div>
-                </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="item-4">
-                <AccordionTrigger>4. Visit & Admission Details</AccordionTrigger>
+                <AccordionTrigger>3. Visit & Admission Details</AccordionTrigger>
                 <AccordionContent>
                     <div className="space-y-4 pt-4">
                     <FormField
@@ -385,8 +356,8 @@ export function AddPatientForm() {
                     </div>
                 </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="item-5">
-                <AccordionTrigger>5. Medical History (Optional)</AccordionTrigger>
+            <AccordionItem value="item-4">
+                <AccordionTrigger>4. Medical History (Optional)</AccordionTrigger>
                 <AccordionContent>
                     <div className="space-y-4 pt-4">
                         <FormField name="medicalHistory.allergies" render={({ field }) => ( <FormItem><FormLabel>Known Allergies</FormLabel><FormControl><Textarea placeholder="e.g., Penicillin, Peanuts" {...field} /></FormControl><FormMessage /></FormItem> )} />

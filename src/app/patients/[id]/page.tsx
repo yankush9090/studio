@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
-import { FileText, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft, BookOpen, ShieldCheck } from 'lucide-react';
+import { FileText, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
@@ -144,18 +144,6 @@ export default function PatientDetailPage() {
                         <div><h4 className="font-semibold text-sm">Past Surgeries</h4><p className="text-sm text-muted-foreground">{patient.medicalHistory?.pastSurgeries || 'None'}</p></div>
                     </CardContent>
                 </Card>
-
-                {patient.insuranceDetails && (
-                     <Card className="lg:col-span-3">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><ShieldCheck />Insurance Details</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                            <DetailItem label="Provider" value={patient.insuranceDetails.provider} />
-                            <DetailItem label="Policy Number" value={patient.insuranceDetails.policyNumber} />
-                        </CardContent>
-                    </Card>
-                )}
 
                 <Card className="lg:col-span-3">
                     <CardHeader>

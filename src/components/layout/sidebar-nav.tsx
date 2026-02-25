@@ -2,7 +2,6 @@
 
 import {
   BedDouble,
-  Bot,
   ClipboardList,
   FileText,
   LayoutDashboard,
@@ -14,7 +13,6 @@ import {
   ShoppingCart,
   HeartPulse,
   Building2,
-  ShieldCheck,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -24,7 +22,7 @@ import type { EmployeeRole } from '@/lib/types';
 const allNavItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', roles: ['Admin', 'Doctor', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
   { href: '/nursing-station', icon: HeartPulse, label: 'Nursing Station', roles: ['Admin', 'Nurse', 'Receptionist'] as EmployeeRole[] },
-  { href: '/profile', icon: User, label: 'Profile', roles: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist', 'Insurance Manager'] as EmployeeRole[] },
+  { href: '/profile', icon: User, label: 'Profile', roles: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'] as EmployeeRole[] },
   { href: '/employees', icon: Users, label: 'Employees', roles: ['Admin', 'Receptionist'] as EmployeeRole[] },
   { href: '/hospital-layout', icon: Building2, label: 'Hospital Layout', roles: ['Admin'] as EmployeeRole[] },
   { href: '/inventory', icon: Package, label: 'Inventory', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
@@ -34,8 +32,6 @@ const allNavItems = [
   { href: '/orders', icon: Pill, label: 'Orders', roles: ['Pharmacist'] as EmployeeRole[] },
   { href: '/billing', icon: Receipt, label: 'Create Bill', roles: ['Pharmacist'] as EmployeeRole[] },
   { href: '/invoices', icon: FileText, label: 'Invoices', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
-  { href: '/insurance-claims', icon: ShieldCheck, label: 'Insurance Claims', roles: ['Admin', 'Insurance Manager'] as EmployeeRole[] },
-  { href: '/smart-order', icon: Bot, label: 'Smart Order', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
 ];
 
 export function SidebarNav() {

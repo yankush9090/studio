@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/hooks/use-toast';
 import { useAppData } from '@/context/app-data-context';
 import type { Bill, BillItem, Patient } from '@/lib/types';
-import { PlusCircle, Trash2, Loader2, Badge, ShieldCheck } from 'lucide-react';
+import { PlusCircle, Trash2, Loader2, Badge } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 
@@ -34,7 +34,7 @@ export default function BillingPage() {
     const [quantity, setQuantity] = useState<number | ''>(1);
 
     const [discount, setDiscount] = useState(0);
-    const [paymentMode, setPaymentMode] = useState<'Cash' | 'UPI' | 'Card' | 'Insurance'>('Cash');
+    const [paymentMode, setPaymentMode] = useState<'Cash' | 'UPI' | 'Card'>('Cash');
     
     const [isLoading, setIsLoading] = useState(false);
 
@@ -59,9 +59,6 @@ export default function BillingPage() {
         const patient = patients.find(p => p.id.toLowerCase() === patientId.toLowerCase().trim());
         if (patient) {
             setFoundPatient(patient);
-            if (patient.insuranceDetails) {
-                setPaymentMode('Insurance');
-            }
         } else {
             setFoundPatient(null);
             toast({
@@ -180,12 +177,6 @@ export default function BillingPage() {
                                     <div className="text-sm text-muted-foreground mt-2 p-2 bg-secondary rounded-md space-y-1">
                                         <p className="font-semibold">{foundPatient.fullName}</p>
                                         <p>Age: {foundPatient.age}, Blood Type: {foundPatient.bloodGroup}</p>
-                                        {foundPatient.insuranceDetails && (
-                                            <div className='flex items-center gap-2 pt-1'>
-                                                <ShieldCheck className='h-4 w-4 text-accent-foreground'/>
-                                                <span className="font-medium text-accent-foreground text-xs">INSURANCE: {foundPatient.insuranceDetails.provider}</span>
-                                            </div>
-                                        )}
                                     </div>
                                 )}
                             </div>
@@ -290,13 +281,12 @@ export default function BillingPage() {
                                     </div>
                                     <div className="space-y-2">
                                         <Label>Payment Mode</Label>
-                                        <Select value={paymentMode} onValueChange={(v: 'Cash' | 'UPI' | 'Card' | 'Insurance') => setPaymentMode(v)}>
+                                        <Select value={paymentMode} onValueChange={(v: 'Cash' | 'UPI' | 'Card') => setPaymentMode(v)}>
                                             <SelectTrigger><SelectValue /></SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="Cash">Cash</SelectItem>
                                                 <SelectItem value="UPI">UPI</SelectItem>
                                                 <SelectItem value="Card">Card</SelectItem>
-                                                <SelectItem value="Insurance">Insurance</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
