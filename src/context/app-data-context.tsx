@@ -6,7 +6,7 @@ import { inventory as initialInventory, patients as initialPatients, employees a
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
-const DATA_VERSION = "1.6"; // Increment this version to force-clear local storage on data structure changes.
+const DATA_VERSION = "1.7"; // Increment this version to force-clear local storage on data structure changes.
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
@@ -588,7 +588,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const addEmployee = (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => {
+  const addEmployee = (employeeData: Omit<Employee, 'id' | 'status'>) => {
     setEmployees(prev => {
       const maxId = Math.max(0, ...prev.map(e => parseInt(e.id.replace('EMP', '') || '0')));
       const newId = `EMP${(maxId + 1).toString().padStart(3, '0')}`;
@@ -596,7 +596,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         ...employeeData,
         id: newId,
         status: 'Active',
-        lastLogin: new Date().toLocaleDateString(),
       };
       return [...prev, newEmployee];
     });

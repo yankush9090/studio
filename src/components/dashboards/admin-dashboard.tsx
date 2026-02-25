@@ -1,7 +1,6 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { ArrowUpRight, Bed, Pill, Users } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -14,7 +13,6 @@ import {
 } from 'recharts';
 import { Button } from '@/components/ui/button';
 import { useAppData } from '@/context/app-data-context';
-import { Badge } from '@/components/ui/badge';
 
 const patientAdmissionsData = [
     { name: 'Jan', total: 186 },
@@ -35,10 +33,6 @@ export function AdminDashboard() {
   const activeEmployees = employees.filter(emp => emp.status === 'Active').length;
   const pendingOrders = orders.filter(o => o.status === 'Pending');
   const approvedOrders = orders.filter(o => o.status === 'Approved');
-
-  const recentEmployeeActivity = [...employees]
-    .sort((a, b) => new Date(b.lastLogin).getTime() - new Date(a.lastLogin).getTime())
-    .slice(0, 5);
 
   return (
     <div className="flex flex-col gap-6">
@@ -110,43 +104,7 @@ export function AdminDashboard() {
         </Card>
       </div>
       <div className="grid gap-4 md:gap-8 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex flex-row items-center">
-            <div className="grid gap-2">
-              <CardTitle>Employee Activity</CardTitle>
-              <CardDescription>Recent employee logins and status.</CardDescription>
-            </div>
-            <Button asChild size="sm" className="ml-auto gap-1">
-              <Link href="/employees">
-                View All
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableBody>
-                {recentEmployeeActivity.map((employee) => (
-                  <TableRow key={employee.id}>
-                    <TableCell>
-                      <div className="font-medium">{employee.name}</div>
-                      <div className="hidden text-sm text-muted-foreground md:inline">
-                        {employee.role}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={employee.status === 'Active' ? 'default' : 'secondary'} className={employee.status === 'Active' ? 'bg-accent text-accent-foreground' : ''}>
-                        {employee.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">{employee.lastLogin}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-        <Card>
+        <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center">
             <div className="grid gap-2">
               <CardTitle>Order Requests</CardTitle>

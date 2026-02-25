@@ -34,14 +34,13 @@ const FormSchema = z.object({
   department: z.string().optional(),
   dateOfJoining: z.string().min(1, { message: "Date of joining is required." }),
   shift: z.string().optional(),
-  baseSalary: z.coerce.number().positive().optional(),
 });
 
 type AddEmployeeFormValues = z.infer<typeof FormSchema>;
 
 interface AddEmployeeFormProps {
   currentUserRole: EmployeeRole;
-  onAddEmployee: (employee: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
+  onAddEmployee: (employee: Omit<Employee, 'id' | 'status'>) => void;
 }
 
 export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeFormProps) {
@@ -59,7 +58,6 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
       department: '',
       dateOfJoining: '',
       shift: '',
-      baseSalary: undefined,
     },
   });
 
@@ -119,7 +117,6 @@ export function AddEmployeeForm({ currentUserRole, onAddEmployee }: AddEmployeeF
                             )}
                         />
                         <FormField name="shift" render={({ field }) => ( <FormItem><FormLabel>Shift</FormLabel><FormControl><Input placeholder="e.g., 9 AM - 5 PM" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                        <FormField name="baseSalary" render={({ field }) => ( <FormItem><FormLabel>Base Salary (per month)</FormLabel><FormControl><Input type="number" placeholder="e.g., 50000" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     </div>
                 </AccordionContent>
             </AccordionItem>

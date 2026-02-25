@@ -11,18 +11,8 @@ export type Employee = {
   department?: string;
   status: 'Active' | 'On Leave';
   dateOfJoining?: string;
-  lastLogin: string;
   password?: string;
-  overtimeHours?: number;
-
-  // New fields for more detail
-  shift?: string; // e.g. "9 AM - 5 PM"
-  bgvStatus?: 'Completed' | 'Pending' | 'Not Started';
-  leaveBalance?: {
-    sick: number;
-    personal: number;
-  };
-  baseSalary?: number;
+  shift?: string;
   achievements?: string;
 };
 
@@ -251,7 +241,7 @@ export type AppDataContextType = {
   completeOpdVisit: (patientId: string) => void;
   transferPatient: (patientId: string, newDoctorName: string) => void;
   reAdmitPatient: (patientId: string, newVisitData: any) => void;
-  addEmployee: (employeeData: Omit<Employee, 'id' | 'status' | 'lastLogin'>) => void;
+  addEmployee: (employeeData: Omit<Employee, 'id' | 'status'>) => void;
   updateEmployee: (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address' | 'achievements'>>) => void;
   addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
   markAllNotificationsAsRead: () => void;

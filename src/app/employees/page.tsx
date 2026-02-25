@@ -90,7 +90,7 @@ function EmployeesPageContent() {
                 <TableHead>Name</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Last Login</TableHead>
+                <TableHead>Department</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -116,7 +116,7 @@ function EmployeesPageContent() {
                         {employee.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>{employee.lastLogin}</TableCell>
+                    <TableCell>{employee.department}</TableCell>
                   </TableRow>
                 ))
               )}

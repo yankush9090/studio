@@ -2,32 +2,17 @@
 
 import { AppLayout } from '@/components/layout/app-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Mail, Briefcase, CalendarCheck, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ShieldCheck, CalendarOff, ArrowLeft, Pencil, BookOpen } from 'lucide-react';
+import { Mail, Briefcase, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ArrowLeft, Pencil, BookOpen } from 'lucide-react';
 import { notFound, useParams, useSearchParams } from 'next/navigation';
-import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
-import { Employee } from '@/lib/types';
 import { useAppData } from '@/context/app-data-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { EditProfileForm } from '@/components/employees/edit-profile-form';
-
-
-function DetailItem({ label, value, children }: { label: string; value?: string | number | null; children?: React.ReactNode }) {
-    if (!value && !children) return null;
-    return (
-        <div className="flex items-start gap-3 text-sm">
-            <span className="w-28 text-muted-foreground">{label}</span>
-            {value && <span className="font-medium break-all">{value}</span>}
-            {children}
-        </div>
-    );
-}
 
 function IconDetailItem({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value?: string | React.ReactNode }) {
   if (!value && typeof value !== 'number') return null;
@@ -83,16 +68,6 @@ export default function ProfilePage() {
     notFound();
   }
   
-  const getBgvStatusBadge = (status?: 'Completed' | 'Pending' | 'Not Started') => {
-      switch (status) {
-          case 'Completed': return <Badge className="bg-accent text-accent-foreground">{status}</Badge>;
-          case 'Pending': return <Badge variant="secondary">{status}</Badge>;
-          case 'Not Started':
-          default:
-            return <Badge variant="destructive">{status || 'Not Started'}</Badge>;
-      }
-  }
-
   return (
     <AppLayout>
       <div className="flex items-start justify-between">
@@ -174,43 +149,6 @@ export default function ProfilePage() {
              <IconDetailItem icon={Building2} label="Department" value={employee.department} />
              <IconDetailItem icon={Calendar} label="Joining Date" value={employee.dateOfJoining} />
              <IconDetailItem icon={Clock} label="Shift" value={employee.shift} />
-             <Separator />
-             <p className="text-xs text-muted-foreground pt-2">Mock attendance data showing recent activity.</p>
-            <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
-                <li>Present (logged in) - Today</li>
-                <li>Present (logged in) - Yesterday</li>
-                <li>Absent - 2 days ago</li>
-                <li>Present (logged in) - 3 days ago</li>
-            </ul>
-          </CardContent>
-        </Card>
-        
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle>HR & Admin Info</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <IconDetailItem icon={CalendarCheck} label="Last login" value={employee.lastLogin} />
-            <Separator />
-            <div className="flex items-center justify-between text-sm">
-                <div className="flex items-center gap-3">
-                    <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-                    <span>BGV Status:</span>
-                </div>
-                {getBgvStatusBadge(employee.bgvStatus)}
-            </div>
-            {employee.leaveBalance && (
-                <div className="space-y-2 pt-2">
-                    <div className="flex items-center gap-3 text-sm">
-                        <CalendarOff className="h-4 w-4 text-muted-foreground" />
-                        <p className="font-medium">Leave Balance:</p>
-                    </div>
-                    <div className="pl-9 space-y-1 text-sm">
-                        <DetailItem label="Sick Leave" value={`${employee.leaveBalance.sick} days`} />
-                        <DetailItem label="Personal Leave" value={`${employee.leaveBalance.personal} days`} />
-                    </div>
-                </div>
-            )}
           </CardContent>
         </Card>
 
