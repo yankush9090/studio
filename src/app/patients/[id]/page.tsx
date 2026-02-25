@@ -11,13 +11,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
-import { FileText, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft, BookOpen } from 'lucide-react';
+import { FileText, Scan, ClipboardPlus, Microscope, Stethoscope, ArrowLeft, BookOpen, User, Briefcase, Phone, Mail, Shield, CircleDollarSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 
 function DetailItem({ label, value }: { label: string; value?: string | number | null; }) {
-    if (!value) return null;
+    if (!value && value !== 0) return null;
     return (
         <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">{label}:</span>
@@ -42,7 +42,8 @@ export default function PatientDetailPage() {
     const patientBills = bills.filter(b => b.patientId === patient.id);
     const nurseNotes = patient.visitType === 'IPD' ? patient.ipdDetails?.nurseNotes : patient.opdDetails?.nurseNotes;
     const sortedPrescriptions = [...(patient.medicalRecord?.prescriptions || [])].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
+    
+    const outstandingBalance = (patient.financials?.totalBilled || 0) - (patient.financials?.totalPaid || 0);
 
     return (
         <AppLayout>
@@ -61,9 +62,7 @@ export default function PatientDetailPage() {
             
             <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 <Card className="lg:col-span-1">
-                    <CardHeader>
-                        <CardTitle>Personal Information</CardTitle>
-                    </CardHeader>
+                    <CardHeader><CardTitle className="flex items-center gap-2"><User /> Personal Information</CardTitle></CardHeader>
                     <CardContent className="space-y-3">
                         <DetailItem label="Age" value={patient.age} />
                         <DetailItem label="Gender" value={patient.gender} />
@@ -73,9 +72,7 @@ export default function PatientDetailPage() {
                     </CardContent>
                 </Card>
                 <Card className="lg:col-span-1">
-                    <CardHeader>
-                        <CardTitle>Contact Details</CardTitle>
-                    </CardHeader>
+                    <CardHeader><CardTitle className="flex items-center gap-2"><Phone /> Contact Details</CardTitle></CardHeader>
                     <CardContent className="space-y-3">
                         <DetailItem label="Mobile" value={patient.mobileNumber} />
                         <Separator />
@@ -99,9 +96,7 @@ export default function PatientDetailPage() {
                     </CardContent>
                 </Card>
                 <Card className="lg:col-span-1">
-                     <CardHeader>
-                        <CardTitle>Visit & Admission</CardTitle>
-                    </CardHeader>
+                     <CardHeader><CardTitle className="flex items-center gap-2"><Briefcase/> Visit & Admission</CardTitle></CardHeader>
                     <CardContent className="space-y-3">
                         <div className="flex justify-between items-center">
                             <span className="text-sm text-muted-foreground">Visit Type:</span>
@@ -131,6 +126,34 @@ export default function PatientDetailPage() {
                         )}
                     </CardContent>
                 </Card>
+
+                 {patient.insurance?.provider && (
+                    <Card className="lg:col-span-1">
+                        <CardHeader><CardTitle className="flex items-center gap-2"><Shield/> Insurance Details</CardTitle></CardHeader>
+                        <CardContent className="space-y-3">
+                            <DetailItem label="Provider" value={patient.insurance.provider} />
+                            <DetailItem label="Policy Number" value={patient.insurance.policyNumber} />
+                        </CardContent>
+                    </Card>
+                )}
+                
+                {patient.visitType === 'IPD' && patient.financials && (
+                    <Card className="lg:col-span-2">
+                        <CardHeader><CardTitle className="flex items-center gap-2"><CircleDollarSign/> Financial Summary (IPD)</CardTitle></CardHeader>
+                        <CardContent className="space-y-3">
+                            <DetailItem label="Total Billed Amount" value={`₹${patient.financials.totalBilled.toFixed(2)}`} />
+                            <DetailItem label="Total Paid (incl. Advance)" value={`₹${patient.financials.totalPaid.toFixed(2)}`} />
+                            <DetailItem label="Advance Balance" value={`₹${patient.financials.advanceBalance.toFixed(2)}`} />
+                            <Separator/>
+                            <div className="flex justify-between text-sm font-bold">
+                                <span>Outstanding Due:</span>
+                                <span className={outstandingBalance > 0 ? 'text-destructive' : 'text-green-600'}>
+                                    ₹{outstandingBalance.toFixed(2)}
+                                </span>
+                            </div>
+                        </CardContent>
+                    </Card>
+                )}
                 
                 <Card className="lg:col-span-3">
                     <CardHeader>

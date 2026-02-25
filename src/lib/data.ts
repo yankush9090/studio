@@ -1,4 +1,4 @@
-import type { Employee, InventoryItem, Patient, Bed, Appointment, Dealer } from './types';
+import type { Employee, InventoryItem, Patient, Bed, Appointment, Dealer, FinancialTransaction } from './types';
 
 export const employees: Employee[] = [
   { id: 'EMP001', name: 'Dr. Vikram Singh', email: 'v.singh@meditrack.pro', role: 'Doctor', status: 'Active', password: 'password123', phone: '9820098200', alternatePhone: '9820198201', address: '12, A-Wing, Sunrise Apartments, J.P. Road, Andheri (W), Mumbai', department: 'Cardiology', dateOfJoining: '2020-01-15', shift: '10 AM - 6 PM' },
@@ -9,6 +9,7 @@ export const employees: Employee[] = [
   { id: 'EMP006', name: 'Sunita Patil', email: 's.patil@meditrack.pro', role: 'Receptionist', status: 'Active', password: 'password123', phone: '9870098700', alternatePhone: '9870198701', address: '15, Gulmohar Society, Vile Parle (E), Mumbai', department: 'Front Desk', dateOfJoining: '2023-02-18', shift: '9 AM - 5 PM' },
   { id: 'EMP007', name: 'Chitra Iyer', email: 'c.iyer@meditrack.pro', role: 'Nurse', status: 'Active', password: 'password123', phone: '9876543212', address: 'D-707, Imperial Heights, Oshiwara, Mumbai', department: 'ICU', dateOfJoining: '2022-11-10', shift: '7 PM - 7 AM' },
   { id: 'EMP008', name: 'Balaji Rao', email: 'b.rao@meditrack.pro', role: 'Nurse', status: 'Active', password: 'password123', phone: '9876543213', address: 'A-1102, Hiranandani Estate, Thane West', department: 'Private Ward', dateOfJoining: '2023-08-01', shift: '3 PM - 11 PM' },
+  { id: 'EMP009', name: 'Rajesh Verma', email: 'r.verma@meditrack.pro', role: 'Insurance Manager', status: 'Active', password: 'password123', phone: '9876543214', address: 'C-501, Lodha Amara, Kolshet Road, Thane', department: 'Finance', dateOfJoining: '2021-03-15', shift: '9 AM - 5 PM' }
 ];
 
 export const inventory: InventoryItem[] = [
@@ -47,6 +48,7 @@ export const patients: Patient[] = [
       assignedNurseId: 'EMP002',
       nurseNotes: [],
     },
+    financials: { totalBilled: 5000, totalPaid: 5000, advanceBalance: 5000 },
     medicalHistory: {
       allergies: 'None',
       existingDiseases: 'Hypertension (controlled)',
@@ -76,6 +78,7 @@ export const patients: Patient[] = [
     mobileNumber: '9988771122',
     bloodGroup: 'A-',
     maritalStatus: 'Single',
+    insurance: { provider: 'Star Health', policyNumber: 'SH12345678' },
     address: { street: 'H-5, Green Park Main', city: 'New Delhi', state: 'Delhi', pincode: '110016' },
     emergencyContact: { name: 'Anil Patel', relationship: 'Father', contactNumber: '9988771123' },
     visitType: 'IPD',
@@ -94,6 +97,7 @@ export const patients: Patient[] = [
         { timestamp: '2024-07-29 03:00 PM', note: 'Patient settled in. Vitals stable. Handing over to Balaji Rao for evening shift.', nurseId: 'EMP002' }
       ],
     },
+    financials: { totalBilled: 12000, totalPaid: 12000, advanceBalance: 12000 },
      medicalHistory: { allergies: 'Penicillin' },
   },
   {
@@ -112,6 +116,7 @@ export const patients: Patient[] = [
     registrationDate: '2024-07-28',
     admissionDate: '2024-07-28',
     ward: 'OPD',
+    financials: { totalBilled: 500, totalPaid: 500, advanceBalance: 0 },
     opdDetails: {
       department: 'General Medicine',
       doctorName: 'Dr. Vikram Singh',
@@ -136,6 +141,7 @@ export const patients: Patient[] = [
     registrationDate: '2024-07-29',
     admissionDate: '2024-07-29',
     ward: 'OPD',
+    financials: { totalBilled: 750, totalPaid: 750, advanceBalance: 0 },
     opdDetails: {
       department: 'Cardiology',
       doctorName: 'Dr. Vikram Singh',
@@ -221,3 +227,5 @@ export const dealers: Dealer[] = [
   { id: 'DLR002', name: 'Swasthya Medical Supplies', contactPerson: 'Savita Singh', phone: '9871234567' },
   { id: 'DLR003', name: 'Arogya Healthcare', contactPerson: 'Ashok Verma', phone: '9988776655' },
 ];
+
+export const transactions: FinancialTransaction[] = [];

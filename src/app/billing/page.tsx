@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { useAppData } from '@/context/app-data-context';
-import type { Bill, BillItem, Patient } from '@/lib/types';
+import type { Bill, BillItem, Patient, PaymentMode } from '@/lib/types';
 import { PlusCircle, Trash2, Loader2, Badge } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
@@ -34,7 +34,8 @@ export default function BillingPage() {
     const [quantity, setQuantity] = useState<number | ''>(1);
 
     const [discount, setDiscount] = useState(0);
-    const [paymentMode, setPaymentMode] = useState<'Cash' | 'UPI' | 'Card'>('Cash');
+    const [paymentMode, setPaymentMode] = useState<PaymentMode>('Cash');
+    const [transactionId, setTransactionId] = useState('');
     
     const [isLoading, setIsLoading] = useState(false);
 
@@ -132,6 +133,7 @@ export default function BillingPage() {
             gstAmount,
             grandTotal,
             paymentMode,
+            transactionId: transactionId || undefined,
         };
         
         const newBill = addBill(newBillData);
@@ -177,6 +179,7 @@ export default function BillingPage() {
                                     <div className="text-sm text-muted-foreground mt-2 p-2 bg-secondary rounded-md space-y-1">
                                         <p className="font-semibold">{foundPatient.fullName}</p>
                                         <p>Age: {foundPatient.age}, Blood Type: {foundPatient.bloodGroup}</p>
+                                        {foundPatient.insurance?.provider && <p className="text-primary font-medium">Insured: {foundPatient.insurance.provider}</p>}
                                     </div>
                                 )}
                             </div>
@@ -281,15 +284,24 @@ export default function BillingPage() {
                                     </div>
                                     <div className="space-y-2">
                                         <Label>Payment Mode</Label>
-                                        <Select value={paymentMode} onValueChange={(v: 'Cash' | 'UPI' | 'Card') => setPaymentMode(v)}>
+                                        <Select value={paymentMode} onValueChange={(v: PaymentMode) => setPaymentMode(v)}>
                                             <SelectTrigger><SelectValue /></SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="Cash">Cash</SelectItem>
                                                 <SelectItem value="UPI">UPI</SelectItem>
                                                 <SelectItem value="Card">Card</SelectItem>
+                                                <SelectItem value="Insurance">Insurance</SelectItem>
+                                                <SelectItem value="Corporate">Corporate</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
+
+                                    {paymentMode !== 'Cash' && (
+                                        <div className="space-y-2">
+                                            <Label htmlFor="transactionId">Transaction ID / Reference</Label>
+                                            <Input id="transactionId" value={transactionId} onChange={e => setTransactionId(e.target.value)} placeholder="Enter reference ID" />
+                                        </div>
+                                    )}
 
                                     <Button className="w-full" disabled={isLoading} onClick={handleGenerateBill}>
                                         {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}

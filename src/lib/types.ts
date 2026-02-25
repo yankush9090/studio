@@ -1,4 +1,4 @@
-export type EmployeeRole = 'Admin' | 'Doctor' | 'Nurse' | 'Pharmacist' | 'Receptionist';
+export type EmployeeRole = 'Admin' | 'Doctor' | 'Nurse' | 'Pharmacist' | 'Receptionist' | 'Insurance Manager';
 
 export type Employee = {
   id: string;
@@ -17,7 +17,7 @@ export type Employee = {
 
 export type InventoryItem = {
   id: string;
-  name: string;
+  name:string;
   category: 'Medication' | 'Supply' | 'Equipment';
   stock: number;
   reorderLevel: number;
@@ -77,6 +77,18 @@ export type MedicalRecord = {
   prescriptions: Prescription[];
 };
 
+export type FinancialTransaction = {
+    id: string;
+    patientId: string;
+    type: 'Registration' | 'Consultation' | 'Pharmacy' | 'Lab' | 'Procedure' | 'AdmissionAdvance' | 'Refund';
+    amount: number;
+    paymentMode: PaymentMode;
+    transactionId?: string;
+    date: string;
+    handlerId: string; // Employee ID
+    notes?: string;
+};
+
 export type Patient = {
   id: string; // Auto-generated UHID
   
@@ -97,6 +109,12 @@ export type Patient = {
     pincode: string;
   };
 
+  // 3. Insurance Details
+  insurance?: {
+    provider: string;
+    policyNumber: string;
+  };
+
   // 4. Emergency Contact
   emergencyContact: {
     name: string;
@@ -113,7 +131,7 @@ export type Patient = {
     doctorName?: string;
     reasonForVisit: string;
     consultationFee: number;
-    paymentMode: 'Cash' | 'UPI' | 'Card';
+    paymentMode: PaymentMode;
     assignedNurseId?: string;
     nurseNotes?: { timestamp: string; note: string; nurseId: string; }[];
   };
@@ -129,6 +147,12 @@ export type Patient = {
     assignedNurseId?: string;
     nurseNotes?: { timestamp: string; note: string; nurseId: string; }[];
   };
+
+  financials?: {
+    totalBilled: number;
+    totalPaid: number;
+    advanceBalance: number;
+  }
   
   // 7. Medical History
   medicalHistory?: {
@@ -185,6 +209,8 @@ export type BillItem = {
   total: number;
 }
 
+export type PaymentMode = 'Cash' | 'UPI' | 'Card' | 'Insurance' | 'Corporate';
+
 export type Bill = {
   id: string;
   invoiceNumber: string;
@@ -199,7 +225,8 @@ export type Bill = {
   discountAmount: number;
   gstAmount: number;
   grandTotal: number;
-  paymentMode: 'Cash' | 'UPI' | 'Card';
+  paymentMode: PaymentMode;
+  transactionId?: string;
 };
 
 export type Notification = {
@@ -228,6 +255,7 @@ export type AppDataContextType = {
   employees: Employee[];
   beds: Bed[];
   appointments: Appointment[];
+  transactions: FinancialTransaction[];
   addInventoryItem: (item: Omit<InventoryItem, 'id'>) => void;
   updateInventoryItem: (itemId: string, data: { quantityToAdd: number; reorderLevel: number }) => boolean;
   deleteInventoryItem: (itemId: string) => void;
@@ -236,7 +264,7 @@ export type AppDataContextType = {
   addBill: (billData: Omit<Bill, 'id' | 'invoiceNumber' | 'date'>) => Bill;
   addPatient: (patientData: Omit<Patient, 'id' | 'registrationDate' | 'age' | 'name' | 'admissionDate' | 'ward'>) => Patient;
   admitPatient: (patientId: string, ipdData: { ward: Ward; bedNumber: string; admittingDoctor?: string; advancePayment: number; provisionalDiagnosis: string; }) => void;
-  dischargePatient: (patientId: string) => void;
+  dischargePatient: (patientId: string) => boolean; // Returns true on success, false on failure (e.g. pending balance)
   completeOpdVisit: (patientId: string) => void;
   transferPatient: (patientId: string, newDoctorName: string) => void;
   reAdmitPatient: (patientId: string, newVisitData: any) => void;

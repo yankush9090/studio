@@ -36,14 +36,20 @@ const basePatientSchema = z.object({
     pincode: z.string().min(6, { message: 'Pincode must be 6 digits.' }),
   }),
   
-  // 3. Emergency Contact
+  // 3. Insurance Details
+  insurance: z.object({
+    provider: z.string().optional(),
+    policyNumber: z.string().optional(),
+  }).optional(),
+
+  // 4. Emergency Contact
   emergencyContact: z.object({
     name: z.string().min(2, { message: 'Emergency contact name is required.' }),
     relationship: z.string().min(2, { message: 'Relationship is required.' }),
     contactNumber: z.string().min(10, { message: 'Must be a valid 10-digit mobile number.' }),
   }),
   
-  // 4. Medical History
+  // 5. Medical History
   medicalHistory: z.object({
       allergies: z.string().optional(),
       existingDiseases: z.string().optional(),
@@ -59,7 +65,7 @@ const opdVisitSchema = z.object({
     doctorName: z.string().optional(),
     reasonForVisit: z.string().min(1, { message: 'Reason for visit is required.' }),
     consultationFee: z.coerce.number().positive({ message: 'Consultation fee must be a positive number.' }),
-    paymentMode: z.enum(['Cash', 'UPI', 'Card'], { required_error: 'Payment mode is required.' }),
+    paymentMode: z.enum(['Cash', 'UPI', 'Card', 'Insurance', 'Corporate'], { required_error: 'Payment mode is required.' }),
   }),
   ipdDetails: z.undefined().optional(),
 });
@@ -194,6 +200,7 @@ export function AddPatientForm() {
       mobileNumber: '',
       bloodGroup: '',
       address: { street: '', city: '', state: '', pincode: '' },
+      insurance: { provider: '', policyNumber: '' },
       emergencyContact: { name: '', relationship: '', contactNumber: '' },
       medicalHistory: {
         allergies: '',
@@ -235,7 +242,7 @@ export function AddPatientForm() {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
         
-        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3', 'item-4']} className="w-full">
+        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3', 'item-4', 'item-5']} className="w-full">
             <AccordionItem value="item-1">
                 <AccordionTrigger>1. Personal Details</AccordionTrigger>
                 <AccordionContent>
@@ -282,7 +289,16 @@ export function AddPatientForm() {
                  </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-3">
-                <AccordionTrigger>3. Visit & Admission Details</AccordionTrigger>
+                <AccordionTrigger>3. Insurance Details (Optional)</AccordionTrigger>
+                <AccordionContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+                        <FormField name="insurance.provider" render={({ field }) => ( <FormItem><FormLabel>Insurance Provider</FormLabel><FormControl><Input placeholder="e.g., Star Health" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                        <FormField name="insurance.policyNumber" render={({ field }) => ( <FormItem><FormLabel>Policy / Member ID</FormLabel><FormControl><Input placeholder="e.g., SH12345" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-4">
+                <AccordionTrigger>4. Visit & Admission Details</AccordionTrigger>
                 <AccordionContent>
                     <div className="space-y-4 pt-4">
                     <FormField
@@ -318,7 +334,7 @@ export function AddPatientForm() {
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <FormField control={form.control} name="opdDetails.consultationFee" render={({ field }) => ( <FormItem><FormLabel>Consultation Fee</FormLabel><FormControl><Input type="number" placeholder="e.g., 500" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                                    <FormField control={form.control} name="opdDetails.paymentMode" render={({ field }) => ( <FormItem><FormLabel>Payment Mode</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Mode" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Cash">Cash</SelectItem><SelectItem value="UPI">UPI</SelectItem><SelectItem value="Card">Card</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                                    <FormField control={form.control} name="opdDetails.paymentMode" render={({ field }) => ( <FormItem><FormLabel>Payment Mode</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select Mode" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Cash">Cash</SelectItem><SelectItem value="UPI">UPI</SelectItem><SelectItem value="Card">Card</SelectItem><SelectItem value="Insurance">Insurance</SelectItem><SelectItem value="Corporate">Corporate</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
                             </div>
                             <FormField control={form.control} name="opdDetails.reasonForVisit" render={({ field }) => ( <FormItem><FormLabel>Reason for Visit</FormLabel><FormControl><Textarea placeholder="Chief complaints / symptoms" {...field} /></FormControl><FormMessage /></FormItem> )} />
                         </div>
@@ -356,8 +372,8 @@ export function AddPatientForm() {
                     </div>
                 </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="item-4">
-                <AccordionTrigger>4. Medical History (Optional)</AccordionTrigger>
+            <AccordionItem value="item-5">
+                <AccordionTrigger>5. Medical History (Optional)</AccordionTrigger>
                 <AccordionContent>
                     <div className="space-y-4 pt-4">
                         <FormField name="medicalHistory.allergies" render={({ field }) => ( <FormItem><FormLabel>Known Allergies</FormLabel><FormControl><Textarea placeholder="e.g., Penicillin, Peanuts" {...field} /></FormControl><FormMessage /></FormItem> )} />

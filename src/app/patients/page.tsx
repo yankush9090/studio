@@ -19,7 +19,7 @@ import { TransferPatientDialog } from '@/components/patients/transfer-patient-di
 import { ReAdmitPatientDialog } from '@/components/patients/re-admit-patient-dialog';
 
 export default function PatientsPage() {
-  const { patients, isDataLoaded, dischargePatient, employees, admitPatient, completeOpdVisit } = useAppData();
+  const { patients, isDataLoaded, dischargePatient, employees, admitPatient, completeOpdVisit, toast } = useAppData();
   const searchParams = useSearchParams();
   const router = useRouter();
   const queryString = searchParams.toString();
@@ -60,6 +60,18 @@ export default function PatientsPage() {
     admitPatient(patientId, ipdData);
     setPatientToAdmit(null);
   };
+
+  const handleDischarge = (patient: Patient) => {
+    const success = dischargePatient(patient.id);
+    if (!success) {
+      const balance = (patient.financials?.totalBilled || 0) - (patient.financials?.totalPaid || 0);
+      toast({
+        variant: 'destructive',
+        title: 'Discharge Blocked: Pending Balance',
+        description: `Cannot discharge ${patient.fullName}. There is an outstanding balance of ₹${balance.toFixed(2)}. Please clear dues before proceeding.`,
+      });
+    }
+  }
 
   return (
     <AppLayout>
@@ -141,7 +153,7 @@ export default function PatientsPage() {
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                            <AlertDialogAction onClick={() => dischargePatient(patient.id)}>Confirm Discharge</AlertDialogAction>
+                                            <AlertDialogAction onClick={() => handleDischarge(patient)}>Confirm Discharge</AlertDialogAction>
                                         </AlertDialogFooter>
                                         </AlertDialogContent>
                                     </AlertDialog>
