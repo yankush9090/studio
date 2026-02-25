@@ -306,7 +306,7 @@ export default function LandingPage() {
                         </div>
                     </div>
                     <div className="mt-8 border-t pt-4 text-center">
-                         <p className="text-sm text-muted-foreground">&copy; 2024 MediTrack Pro. All rights reserved.</p>
+                         <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} MediTrack Pro. All rights reserved.</p>
                     </div>
                 </div>
             </footer>
