@@ -13,7 +13,6 @@ export type Employee = {
   dateOfJoining?: string;
   password?: string;
   shift?: string;
-  achievements?: string;
 };
 
 export type InventoryItem = {
@@ -242,7 +241,7 @@ export type AppDataContextType = {
   transferPatient: (patientId: string, newDoctorName: string) => void;
   reAdmitPatient: (patientId: string, newVisitData: any) => void;
   addEmployee: (employeeData: Omit<Employee, 'id' | 'status'>) => void;
-  updateEmployee: (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address' | 'achievements'>>) => void;
+  updateEmployee: (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address'>>) => void;
   addAppointment: (appointmentData: Omit<Appointment, 'id'>) => void;
   markAllNotificationsAsRead: () => void;
   addVitals: (patientId: string, vitalsData: Omit<Vitals, 'timestamp'>) => void;

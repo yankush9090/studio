@@ -6,7 +6,7 @@ import { inventory as initialInventory, patients as initialPatients, employees a
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
-const DATA_VERSION = "1.7"; // Increment this version to force-clear local storage on data structure changes.
+const DATA_VERSION = "1.8"; // Increment this version to force-clear local storage on data structure changes.
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 
@@ -601,7 +601,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const updateEmployee = (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address' | 'achievements'>>) => {
+  const updateEmployee = (employeeId: string, updatedData: Partial<Pick<Employee, 'phone' | 'address'>>) => {
     setEmployees(prev =>
       prev.map(emp =>
         emp.id === employeeId ? { ...emp, ...updatedData } : emp

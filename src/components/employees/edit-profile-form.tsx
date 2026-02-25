@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { useAppData } from '@/context/app-data-context';
 import { Loader2 } from 'lucide-react';
 import type { Employee } from '@/lib/types';
@@ -14,7 +13,6 @@ import type { Employee } from '@/lib/types';
 const FormSchema = z.object({
   phone: z.string().optional(),
   address: z.string().optional(),
-  achievements: z.string().optional(),
 });
 
 type EditProfileFormValues = z.infer<typeof FormSchema>;
@@ -31,7 +29,6 @@ export function EditProfileForm({ employee, setDialogOpen }: EditProfileFormProp
     defaultValues: {
       phone: employee.phone || '',
       address: employee.address || '',
-      achievements: employee.achievements || '',
     },
   });
 
@@ -64,19 +61,6 @@ export function EditProfileForm({ employee, setDialogOpen }: EditProfileFormProp
               <FormLabel>Address</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., 123 Main St, Mumbai" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="achievements"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Achievements & Publications</FormLabel>
-              <FormControl>
-                <Textarea placeholder="List your professional achievements, awards, or publications here." {...field} rows={5} />
               </FormControl>
               <FormMessage />
             </FormItem>

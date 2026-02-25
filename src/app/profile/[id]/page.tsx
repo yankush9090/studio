@@ -4,7 +4,7 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Mail, Briefcase, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ArrowLeft, Pencil, BookOpen } from 'lucide-react';
+import { Mail, Briefcase, Phone, MapPin, Building2, Calendar, Smartphone, Clock, ArrowLeft, Pencil } from 'lucide-react';
 import { notFound, useParams, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useAppData } from '@/context/app-data-context';
@@ -78,7 +78,7 @@ export default function ProfilePage() {
               <span className="sr-only">Back</span>
             </Link>
           </Button>
-          <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left sm:gap-4">
+          <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:gap-4">
             <Avatar className="h-24 w-24 border-4 border-card">
               {userAvatar && <AvatarImage src={userAvatar.imageUrl} data-ai-hint={userAvatar.imageHint} alt={employee.name} />}
               <AvatarFallback className="text-3xl">{employee.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
@@ -93,7 +93,7 @@ export default function ProfilePage() {
           </div>
         </div>
         
-        {isOwnProfile && employee.role === 'Doctor' && (
+        {isOwnProfile && (
           <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <DialogTrigger asChild>
               <Button variant="outline">
@@ -149,17 +149,6 @@ export default function ProfilePage() {
              <IconDetailItem icon={Building2} label="Department" value={employee.department} />
              <IconDetailItem icon={Calendar} label="Joining Date" value={employee.dateOfJoining} />
              <IconDetailItem icon={Clock} label="Shift" value={employee.shift} />
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><BookOpen /> Achievements & Publications</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground whitespace-pre-line">
-                {employee.achievements || 'No achievements listed.'}
-            </p>
           </CardContent>
         </Card>
 
