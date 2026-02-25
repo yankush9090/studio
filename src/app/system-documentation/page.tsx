@@ -3,6 +3,7 @@
 import { AppLayout } from '@/components/layout/app-layout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { ArrowDown } from 'lucide-react';
 
 function Section({ title, description, children }: { title: string, description: string, children: React.ReactNode }) {
     return (
@@ -99,12 +100,19 @@ export default function SystemDocumentationPage() {
                     </div>
                 </Section>
                 
-                <Section title="4. System Workflows (Flowchart)" description="Text-based description of the primary user flows.">
-                     <div className="space-y-6">
-                        <div>
-                            <h4>4.1 New Patient Registration (OPD)</h4>
-                            <ol className="list-decimal list-inside">
-                                <li>A Receptionist logs in and navigates to the "Patients" page.</li>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>4. System Workflows</CardTitle>
+                        <CardDescription>A visual breakdown of the primary user flows within MediTrack Pro.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <div className="rounded-lg border bg-secondary/30 p-6">
+                            <div className="flex items-center gap-4">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">1</div>
+                                <h4 className="text-lg font-semibold">New Patient Registration (OPD)</h4>
+                            </div>
+                            <ol className="mt-4 list-decimal space-y-2 pl-16 text-sm">
+                                <li>A <strong>Receptionist</strong> logs in and navigates to the "Patients" page.</li>
                                 <li>They click "Add Patient" to open the registration form.</li>
                                 <li>They fill in personal details and select "OPD" as the visit type.</li>
                                 <li>They complete the OPD-specific fields (department, fee, reason for visit).</li>
@@ -112,43 +120,60 @@ export default function SystemDocumentationPage() {
                                 <li>The new patient now appears in the "OPD" tab of the Nursing Station.</li>
                             </ol>
                         </div>
-                        <Separator />
-                         <div>
-                            <h4>4.2 Patient Admission (OPD to IPD)</h4>
-                            <ol className="list-decimal list-inside">
-                                <li>A Receptionist navigates to the "Patients" list and finds an existing OPD patient.</li>
+                        
+                        <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground" /></div>
+
+                        <div className="rounded-lg border bg-secondary/30 p-6">
+                            <div className="flex items-center gap-4">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">2</div>
+                                <h4 className="text-lg font-semibold">Patient Admission (OPD to IPD)</h4>
+                            </div>
+                            <ol className="mt-4 list-decimal space-y-2 pl-16 text-sm">
+                                <li>A <strong>Receptionist</strong> finds an existing OPD patient in the "Patients" list.</li>
                                 <li>They click the "Admit" button for that patient.</li>
                                 <li>A dialog appears, prompting for IPD details (Ward, Bed Number, Admitting Doctor, etc.).</li>
-                                <li>Upon submission, the patient's status is changed from OPD to IPD, and their assigned bed becomes "Occupied".</li>
+                                <li>Upon submission, the patient's status changes from OPD to IPD.</li>
+                                <li>The patient's assigned bed status becomes "Occupied".</li>
                                 <li>The patient is now visible in the appropriate ward on the Nursing Station page.</li>
                             </ol>
                         </div>
-                        <Separator />
-                         <div>
-                            <h4>4.3 Pharmacy Billing & Dispensing</h4>
-                            <ol className="list-decimal list-inside">
-                                <li>A Pharmacist logs in and navigates to "Create Bill".</li>
+                        
+                        <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground" /></div>
+                        
+                        <div className="rounded-lg border bg-secondary/30 p-6">
+                             <div className="flex items-center gap-4">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">3</div>
+                                <h4 className="text-lg font-semibold">Pharmacy Billing & Dispensing</h4>
+                            </div>
+                            <ol className="mt-4 list-decimal space-y-2 pl-16 text-sm">
+                                <li>A <strong>Pharmacist</strong> logs in and navigates to "Create Bill".</li>
                                 <li>They enter the patient's ID to fetch their details.</li>
-                                <li>They add the required medications/supplies to the bill cart from the inventory.</li>
+                                <li>They add medications to the bill cart from inventory.</li>
                                 <li>They select the collecting nurse from a dropdown.</li>
-                                <li>They finalize the payment and click "Generate Invoice".</li>
-                                <li>The system deducts the item quantities from inventory stock.</li>
-                                <li>A permanent prescription record (medication, quantity, date/time, dispenser, collector) is added to the patient's medical file.</li>
+                                <li>They click "Generate Invoice" to finalize the bill.</li>
+                                <li>The system deducts item quantities from inventory stock.</li>
+                                <li>A permanent prescription record is added to the patient's medical file.</li>
                             </ol>
                         </div>
-                        <Separator />
-                        <div>
-                            <h4>4.4 Nursing Shift Handover</h4>
-                            <ol className="list-decimal list-inside">
-                                <li>A Nurse views their assigned patients in the "Nursing Station".</li>
-                                <li>At the end of their shift, for a specific patient, they click "Handover".</li>
-                                <li>A dialog opens. The nurse searches for and selects the incoming nurse.</li>
-                                <li>They write a summary note detailing the patient's current status and any pending tasks.</li>
-                                <li>Upon submission, the patient's `assignedNurseId` is updated, and the handover note is logged in the patient's history.</li>
+
+                        <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground" /></div>
+
+                        <div className="rounded-lg border bg-secondary/30 p-6">
+                             <div className="flex items-center gap-4">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">4</div>
+                                <h4 className="text-lg font-semibold">Nursing Shift Handover</h4>
+                            </div>
+                            <ol className="mt-4 list-decimal space-y-2 pl-16 text-sm">
+                                <li>A <strong>Nurse</strong> views their assigned patients in the "Nursing Station".</li>
+                                <li>For a specific patient, they click "Handover".</li>
+                                <li>A dialog opens. The nurse selects the incoming nurse.</li>
+                                <li>They write a summary note detailing the patient's current status.</li>
+                                <li>Upon submission, the patient's `assignedNurseId` is updated.</li>
+                                <li>The handover note is logged in the patient's history.</li>
                             </ol>
                         </div>
-                    </div>
-                </Section>
+                    </CardContent>
+                </Card>
             </div>
         </AppLayout>
     );
