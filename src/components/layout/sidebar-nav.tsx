@@ -13,6 +13,7 @@ import {
   ShoppingCart,
   HeartPulse,
   Building2,
+  BookText,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -32,6 +33,7 @@ const allNavItems = [
   { href: '/orders', icon: Pill, label: 'Orders', roles: ['Pharmacist'] as EmployeeRole[] },
   { href: '/billing', icon: Receipt, label: 'Create Bill', roles: ['Pharmacist'] as EmployeeRole[] },
   { href: '/invoices', icon: FileText, label: 'Invoices', roles: ['Admin', 'Pharmacist'] as EmployeeRole[] },
+  { href: '/system-documentation', icon: BookText, label: 'System Docs', roles: ['Admin'] as EmployeeRole[] },
 ];
 
 export function SidebarNav() {
