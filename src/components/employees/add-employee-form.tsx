@@ -14,15 +14,14 @@ import type { Employee, EmployeeRole } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const availableRoles: Record<EmployeeRole, EmployeeRole[]> = {
-  Admin: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist', 'Insurance Manager'],
+  Admin: ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'],
   Receptionist: ['Doctor', 'Nurse', 'Pharmacist'],
   Doctor: [],
   Nurse: [],
   Pharmacist: [],
-  'Insurance Manager': [],
 };
 
-const allRoles: [EmployeeRole, ...EmployeeRole[]] = ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist', 'Insurance Manager'];
+const allRoles: [EmployeeRole, ...EmployeeRole[]] = ['Admin', 'Doctor', 'Nurse', 'Pharmacist', 'Receptionist'];
 
 const FormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
